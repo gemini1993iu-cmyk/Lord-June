@@ -33,7 +33,7 @@ static const char *answerLine(int n){
  case 106:return "My thanks.";
  case 107:return "By the well. Aye.";
  case GUARD:return g.guard==2?"Until my return.":g.mission?"A highwayman?":"Aye, Sir Alden.";
- case 201:case 205:return "Two strokes. Ready?";
+ case 201:case 205:return "Aye. Strike, parry, strike.";
  case 202:return "Watch his shoulders.";
  case 203:return "I shall try words first.";
  case WATCH:return "On foot? Good heavens.";
@@ -41,7 +41,7 @@ static const char *answerLine(int n){
  case 702:return g.bell?"What lay in the cart?":"And did they stop?";
  case 703:return "An empty cart that lows?";
  case 705:return "Fare thee well.";
- case 706:return "See that thou dost.";
+ case 706:return "Drop the knife.";
  case CHIEF:return g.mission==3?"At first light.":g.news?"Aye, good chief.":"Breathe, Kirodu.";
  case 601:return "Did the watch see aught?";
  case 602:return "What scares a wolf?";

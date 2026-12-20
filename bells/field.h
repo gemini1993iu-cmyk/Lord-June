@@ -53,7 +53,9 @@ static int reading(){
   for(int i=0;i<2;i++)title(1,576,395+i*36,i?"Leave":b,i==choice?GOLD:SILVER);
   diamond(460,395+choice*36,6,GOLD);return 1;
  }
- if(n>=52&&n<=61){
+ if(n==62||n==63){
+  ex=16;head=places[g.zone];body=n==62?"A sprig of wild rose lies between the sheets. For a few hours, no bells.":"Someone has scratched a name into the bedpost, then cut it away. Sleep comes late.";
+ }else if(n>=52&&n<=61){
   ex=13+(n-52)%5;
   head=places[g.zone];
   body=((const char*[]){
@@ -74,7 +76,7 @@ static int reading(){
  case 27:head="A knight's rule";body="A knight may sleep at noon if he calls it a vigil.\n\n          Lord June";break;
  case 33:head="Royal decree";body="By mine own hand, let no man put turnips in a pie.\n\n          The King";break;
  case 49:head="The smith's order";body="One axle pin for Edrin. No charge.\nKeep a sample of the red clay on the wheel.";break;
- case 30:head="At the Ford";body="D     F sharp     A     E";margin="Let the last note linger until the glass sings. The river will carry it home.";break;
+ case 30:head="At the Ford";body="D     F sharp     A     E";margin="Press P in the chapel to play the bells. Try 1, 3, 5, 2.";break;
  case 31:head="Kitchen roll";body="Seven loaves for the hall. One for the nameless traveller.\n\nThus ends the tally.";margin="Each eighth loaf is his. Keep the old custom, even in the leanest winter.";break;
  case 48:head="Spring tally";body="Mondu paid no cattle tithe this week. The collector found the pens locked from within.";margin="Send no man alone. The dogs refuse the road after dusk.";break;
  case 47:head="The royal clock";ex=0;body="At the sixth bell the east gate opens. At dusk the watch changes hands.";break;

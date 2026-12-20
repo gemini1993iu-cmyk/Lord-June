@@ -15,9 +15,9 @@ manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
     ('Melior.mp4','The war of Melior','battle','1:08','Eight illustrated leaves under moonlight'),
-    ('Chapter-One.mp4','The road to Mondu','audience','2:44','June’s summons, a visit to the forge and the road to Mondu'),
+    ('Chapter-One.mp4','The road to Mondu','audience','2:53','The summons, the forge and a duel on the King’s Way'),
 ]
-scenes = [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('stalls','Guild street in Aster'),('trade','Moon Apothecary'),('royalforge','Royal Forge'),('inn','Brass Hart Inn'),('storefront','Mondu lane'),('loom','Wool & Linen'),('armoury','Oak & Iron'),('reading','Kitchen ledger'),('letter','A knight’s rule'),('clock','The royal clock'),('music','At the Ford'),('wagon','The abandoned cart'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
+scenes = [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('inventory','Stowing the oak shield'),('bells','Chapel arrangement'),('duelfield','The highwayman'),('stag','Stag chamber'),('loft','Loft at the Bell'),('stalls','Guild street in Aster'),('trade','Moon Apothecary'),('royalforge','Royal Forge'),('inn','Brass Hart Inn'),('storefront','Mondu lane'),('loom','Wool & Linen'),('armoury','Oak & Iron'),('reading','Kitchen ledger'),('letter','A knight’s rule'),('clock','The royal clock'),('music','At the Ford'),('wagon','The abandoned cart'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
           ('summons','The summons'),('gallery','High gallery'),('stairs','Crown landing'),('audience','The King’s Hall'),('duel','The lesson'),
           ('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]
 
@@ -46,7 +46,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/cover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 2.6.1</button>','Download Build 2.6.1</a>')
+    html = html.replace('Download Build 2.7.0</button>','Download Build 2.7.0</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

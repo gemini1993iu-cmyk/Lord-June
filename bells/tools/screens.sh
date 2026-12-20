@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
-for pair in stalls:612 inn:640 reading:602 trade:637 royalforge:638 clock:604 letter:603 loom:644 armoury:646 storefront:613 wagon:615 music:606 battle:107 demon:101 omnia:105 seal:113 return:115 summons:200 audience:203 capital:207 forest:210 road:211 village:212 quarters:201 duel:205 stairs:225 carter:227 gallery:202; do
+for pair in inventory:710 bells:711 duelfield:704 stag:712 loft:714 stalls:612 inn:640 reading:602 trade:637 royalforge:638 clock:604 letter:603 loom:644 armoury:646 storefront:613 wagon:615 music:606 battle:107 demon:101 omnia:105 seal:113 return:115 summons:200 audience:203 capital:207 forest:210 road:211 village:212 quarters:201 duel:205 stairs:225 carter:227 gallery:202; do
  convert "img${pair#*:}.ppm" -quality 85 "tools/art/${pair%:*}.webp"
 done
 convert img201.ppm notes/Teal-Hood.png

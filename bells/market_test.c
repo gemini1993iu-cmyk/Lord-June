@@ -25,22 +25,29 @@ int main(){
  int ids2[]={0,1,2,3,5,7,8,17,18,22,23};
  each(i,ids2)for(int j=0;j<4;j++)figure(ids2[i],54+104*i,142+153*j,j,0,0);
  grab(616);
- // Pixels behind an opaque pillar must be identical to the scenery before lighting.
+ // Only June gets a translucent silhouette behind a foreground column.
  zone(0,73,320,0);g.gear=4;
  camx=depthX=0;camy=depthY=160;cover=depth[0];
  for(int face=0;face<4;face++){
   sprite(maps[0],0,0,W,H,camx,camy,W/2,H/2,0,0);
-  figure(0,X(g.x),Y(g.y),face,4,0);int checked=0;
+  figure(6,X(g.x),Y(g.y),face,4,0);int checked=0;
   for(int y=Y(269);y<Y(312);y++)for(int x=X(48);x<X(98);x++){
    int p=(y/2+camy)*cover.w+x/2;
    if((cover.p[p]&65535)>320){assert(pix[y*W+x]==maps[0].p[p]);checked++;}
   }
   assert(checked>2000);
+  figure(0,X(g.x),Y(g.y),face,4,0);
+  int revealed=0;
+  for(int y=Y(269);y<Y(312);y++)for(int x=X(48);x<X(98);x++){
+   int p=(y/2+camy)*cover.w+x/2;
+   if((cover.p[p]&65535)>320&&pix[y*W+x]!=maps[0].p[p])revealed++;
+  }
+  assert(revealed>100&&revealed<checked);
  }
  zone(10,874,633,0);play(0);assert(!solid(g.x,g.y));
  g.face=3;for(int j=0;j<17;j++)update();
  assert(fabsf(cosf(bearing))<.01&&sinf(bearing)<-.99);
  assert(clips[58].n>3*24000&&clips[58].ch==2);
- assert(countof(doors)==46&&countof(obj)==62);
+ assert(countof(doors)==54&&countof(obj)==64);
  fprintf(stderr,"Ten trades, ten room inspections and gate cue passed.\n");
 }

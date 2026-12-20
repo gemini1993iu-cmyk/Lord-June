@@ -14,12 +14,12 @@ pak = checked(exe[base:base+pack["bytes"]], pack)
 Path("out").mkdir(exist_ok=True)
 Path("out",manifest["file"]).write_bytes(exe)
 Path("assets").mkdir(exist_ok=True)
-# Only replace unmodified 2.6 content when upgrading. Leave custom work in place.
+# Compare prior release bytes before updating a locally restored asset.
 previous={}
-if not Path('assets/zone23.png').exists() and Path('assets/zone13.png').exists():
-    old=b''.join(p.read_bytes() for p in sorted(Path('release').glob('Lord-June-Build-2.6.exe.??')))
-    if hashlib.sha256(old).hexdigest()=='f998130f53f97d05b7496519762502aff3d33b2fe47485b644e05cfc4972e4bd':
-        off=326464
+if not Path('assets/zone27.png').exists() and Path('assets/zone13.png').exists():
+    version,expected,off=('2.6.1','1d91c516c3aa08f7dc500872008171f1042c59d630ac23c6f0744e61714b7820',326976) if Path('assets/zone23.png').exists() else ('2.6','f998130f53f97d05b7496519762502aff3d33b2fe47485b644e05cfc4972e4bd',326464)
+    old=b''.join(p.read_bytes() for p in sorted(Path('release').glob(f'Lord-June-Build-{version}.exe.??')))
+    if hashlib.sha256(old).hexdigest()==expected:
         while True:
             key,n=struct.unpack_from('<24sI',old,off)
             if not n:break

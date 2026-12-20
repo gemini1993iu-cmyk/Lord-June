@@ -35,12 +35,15 @@ int main(){
  }
  assert(terrain==126);
  zone(10,300,325,2);
- int blocked[][2]={{298,232},{585,231},{813,235},{1188,231},{1451,235},{209,402},{420,422},{1356,440},{568,448}};
+ int blocked[][2]={{298,232},{585,231},{813,235},{1188,231},{1451,235},{209,402},{420,465},{1356,440},{568,448}};
  each(j,blocked)assert(solid(blocked[j][0],blocked[j][1]));
+ assert(!solid(420,422)); // open ground in the gap between the higher casks
+ assert(!solid(730,618)&&!solid(1440,727)&&!solid(1010,612));
+ assert(solid(122,175)&&!solid(192,178)&&!solid(86,180)&&!solid(862,280));
  zone(11,810,350,3);g.pass=0;key[ACT]=1;assert(travel(11)&&g.zone==11);g.pass=1;assert(travel(11)&&g.zone==11);
  zone(2,1191,350,3);g.mission=2;assert(travel(2)&&g.zone==2);
- zone(4,300,229,0);moveby(0,-490);assert(g.y>=137&&g.y<141);
- zone(0,351,300,0);moveby(0,-490);assert(g.y>=200);
+ zone(4,300,229,0);moveby(0,-490);assert(g.y>=136&&g.y<141);
+ zone(0,351,300,0);moveby(0,-490);assert(g.y>=184&&g.y<=187);
  for(int i=75;i<99;i++){assert(clips[i].n>640&&clips[i].n<=12000);int peak=0;for(int j=0;j<clips[i].n;j++)peak=hi(peak,abs(clips[i].p[j]));assert(peak>11500);}
- fprintf(stderr,"PASS 24 maps, 46 directed passages, 61 interaction points, gate locks, walls, market footprints, 6 surfaces and 24 impact recordings.\n");
+ fprintf(stderr,"PASS 28 maps, 54 directed passages, 63 interaction points, gate locks, walls, market footprints, 6 surfaces and 24 impact recordings.\n");
 }

@@ -1,4 +1,6 @@
-Current release • [Build 2.6.1](BUILD261.md)
+Current release · [Build 2.7.0 guide, tests and handoff](BUILD270.md)
+
+The older notes below document Build 2.5.
 
 # Build 2.5 verification
 

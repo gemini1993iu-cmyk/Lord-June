@@ -63,6 +63,22 @@ static void speak(int id,int x,int y){
  walk(x,y);waitfor(.15);if(nearest()!=id)fail("expected interaction",id);
  press(ACT,.23);if(dialog!=id)fail("expected line",id);
 }
+static void fence(){
+ int seen=0;
+ for(int i=0;i<24*60&&!dialog;i++){
+  if(duel){
+   float d=dist(g.x,g.y,botx,boty);
+   if(warning>0&&warning<.27&&attack!=2){int phase=duel>12?1:duel>6?2:4;
+    if(!(seen&phase)){ss(700+phase);seen|=phase;}}
+   if(botblade>.25&&parry<=0)key[PARRY]=1;
+   if(stagger>.30&&post<=0&&d<=57)key[HIT]=1;
+   if(d>52)down[(int) (botx>g.x?RIGHT:LEFT)]=1;
+  }
+  tick();memset(down,0,sizeof down);
+ }
+ if(dialog!=706||seen!=7)fail("duel",duel);
+ finish(708,0);assert(g.toll==3&&g.clue&&g.judgment==1);
+}
 static void story(){
  play(1);waitfor(.81);ss(201);waitfor(.55);assert(dialog==90);ss(200);
  finish(0,0);
@@ -72,12 +88,13 @@ static void story(){
  cross(12,448,391);ss(225);cross(0,176,159);
  walk(336,254);ss(203);walk(350,220);speak(KING,350,220);finish(0,0);assert(g.mission);
  speak(GUARD,352,423);finish(0,0);assert(g.guard==1);waitfor(.32);
- press(HIT,.21);ss(205);waitfor(.52);press(HIT,.57);assert(dialog==202);finish(0,0);
+ press(HIT,.21);ss(205);waitfor(.52);assert(practiced==1);while(warning>.22)tick();press(PARRY,.3);assert(practiced==2);press(HIT,.57);assert(dialog==202);finish(0,0);
  waitfor(.76);assert(g.guard==2);
  cross(12,352,556);walk(452,283);cross(13,448,439);ss(206);
  cross(10,448,413);walk(341,324);ss(207);
  walk(335,745);cross(15,529,742);
  speak(38,320,260);waitfor(1.05);press(ACT,.75);assert(g.gear&2);
+ if(movie){press(PACK,.35);press(ACT,1.04);press(ACT,.63);press(PACK,.23);}
  speak(53,505,302);waitfor(1.5);press(ACT,.2);
  cross(10,320,401);walk(1034,754);walk(1034,328);walk(913,325);ss(226);
  if(!movie){speak(21,1158,341);finish(0,0);}
@@ -86,7 +103,7 @@ static void story(){
  speak(23,653,354);ss(209);finish(0,0);assert(g.pass==3);waitfor(1.6);
  cross(1,801,341);walk(470,296);ss(210);speak(CART,802,306);finish(0,0);assert(g.bell);
  walk(928,301);if(dialog!=TOLL)fail("highwayman",dialog);ss(211);
- finish(0,0);assert(g.toll==1);cross(2,1368,304);
+ if(movie){finish(701,2);fence();}else{finish(0,0);assert(g.toll==1);}cross(2,1368,304);
  walk(582,342);ss(212);
  if(movie){speak(CHIEF,582,342);waitfor(2);ss(213);return;}
  speak(CHIEF,582,342);finish(603,2);assert(g.news);
@@ -124,8 +141,7 @@ static void branches(){
  zone(1,900,302,3);talk(TOLL);finish(701,1);assert(g.toll==2&&g.potion==1);
  g.toll=0;talk(TOLL);finish(701,2);g.hp=1;waitfor(6);assert(g.x==467&&dialog==707);finish(0,0);
  zone(1,902,302,3);talk(TOLL);finish(701,2);waitfor(.83);
- for(int i=0;i<8&&duel;i++){press(HIT,.62);if(dialog)break;}
- assert(dialog==706);finish(0,0);assert(g.toll==3);
+ fence();
  zone(2,468,381,0);g.vigil=1;assert(nearest()==WELL);talk(WELL);finish(0,0);assert(g.vigil==2&&g.clue);
  talk(CHIEF);finish(603,1);assert(g.outcome==2&&g.mission==3);
  fprintf(stderr,"PASS alternate oath, shrine, toll, defeat, sword duel, vigil and alternate counsel\n");

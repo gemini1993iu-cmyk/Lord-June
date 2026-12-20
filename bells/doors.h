@@ -47,7 +47,15 @@ static const Passage doors[]={
  {2,902,701,22,320,333,0,"Enter The Bell Inn"},
  {22,320,422,2,902,782,2,"Return to Mondu"},
  {2,1072,701,23,320,333,0,"Enter Oak & Iron"},
- {23,320,422,2,1072,782,2,"Return to Mondu"}
+ {23,320,422,2,1072,782,2,"Return to Mondu"},
+ {17,123,132,24,320,333,0,"Stag chamber"},
+ {17,515,132,25,320,333,0,"Rose chamber"},
+ {22,123,132,26,320,333,0,"Loft chamber"},
+ {22,515,132,27,320,333,0,"Pilgrim chamber"},
+ {24,320,422,17,123,210,2,"Brass Hart reception"},
+ {25,320,422,17,515,210,2,"Brass Hart reception"},
+ {26,320,422,22,123,210,2,"Bell Inn reception"},
+ {27,320,422,22,515,210,2,"Bell Inn reception"}
 };
 static int gateNear(){
  each(i,doors){

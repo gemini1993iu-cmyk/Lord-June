@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <math.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -25,7 +26,8 @@ extern int stb_vorbis_decode_memory(byte*,int,int*,int*,short**);
 #define MINT 0x83ebcc
 #define countof(a) (sizeof(a)/sizeof(*(a)))
 #define each(i,a) for(int i=0;i<(int)countof(a);i++)
-static U pix[W*H];
+static U pix[W*H],roomPixels[1792*1216],*targetPixels=pix;
+static int rw=W,rh=H;
 static Asset *assets;
 static double now,age;
 static float dt;
@@ -47,12 +49,12 @@ static Img load(char*name){
  return im;
 }
 static void loadPrints(void);
-static Img trainer,raider,tempered,mounts[33],icons[33],exhibit[20],codex,vellum,mariner,depth[24];
+static Img trainer,raider,tempered,mounts[33],icons[33],exhibit[20],codex,vellum,mariner,depth[28];
 // A single per-actor depth test covers clothes, both hands and weapons.
-static int foot,depthX,depthY;
+static int foot,depthX,depthY,behind;
 static Img cover;
 static float bearing,received;
-static Img fonts[11],people,steel,maps[24],masks[24],cow,bird;
+static Img fonts[11],people,steel,maps[28],masks[28],cow,bird;
 static byte *widths[11];
 static inline U mix(U a,U b,int k){
  U s=256-k;
@@ -60,10 +62,10 @@ static inline U mix(U a,U b,int k){
 }
 static inline U rgb(float r,float g,float b){return ((U)clamp(r,0,255)<<16)|((U)clamp(g,0,255)<<8)|(U)clamp(b,0,255);}
 static inline U tint(U c,float r,float g,float b){return rgb((c>>16&255)*r,(c>>8&255)*g,(c&255)*b);}
-static inline void dot(int x,int y,U c){if((unsigned)x<W&&(unsigned)y<H)pix[x+y*W]=c;}
+static inline void dot(int x,int y,U c){if((unsigned)x<rw&&(unsigned)y<rh)targetPixels[x+y*rw]=c;}
 static void box(int x,int y,int w,int h,U c,int a){
- int x1=lo(x+w,W),y1=lo(y+h,H);x=hi(x,0);y=hi(y,0);
- for(int j=y;j<y1;j++){U*p=pix+j*W;
+ int x1=lo(x+w,rw),y1=lo(y+h,rh);x=hi(x,0);y=hi(y,0);
+ for(int j=y;j<y1;j++){U*p=targetPixels+j*rw;
  if(a>=255){for(int i=x;i<x1;i++)p[i]=c;}
  else for(int i=x;i<x1;i++)p[i]=mix(p[i],c,a);}
 }
@@ -82,19 +84,23 @@ static void diamond(int x,int y,int s,U c){
 static void sparkle(int x,int y,int w,U c){if(w<1)return;rect(x-w,y,2*w+1,1,c);rect(x,y-w,1,w*2+1,c);diamond(x,y,w/3,c);}
 static void glow(int x,int y,int r,U c,int a){
  if(!r)return;
- for(int j=hi(0,y-r);j<lo(H,y+r);j++)for(int i=hi(0,x-r);i<lo(W,x+r);i++){
+ for(int j=hi(0,y-r);j<lo(rh,y+r);j++)for(int i=hi(0,x-r);i<lo(rw,x+r);i++){
  int d=(i-x)*(i-x)+(j-y)*(j-y);if(d>=r*r)continue;
- int l=a*sq(1-d/(float)(r*r));U*p=pix+j*W+i;
+ int l=a*sq(1-d/(float)(r*r));U*p=targetPixels+j*rw+i;
  *p=rgb((*p>>16&255)+((c>>16&255)*l>>8),(*p>>8&255)+((c>>8&255)*l>>8),(*p&255)+((c&255)*l>>8));
  }}
 static void sprite(Img im,int x,int y,int w,int h,int u,int v,int sw,int sh,int flip,U color){
- for(int j=hi(0,-y);j<lo(h,H-y);j++){
- U *q=im.p+(v+(j*sh)/h)*im.w+u,*p=pix+(j+y)*W;
- for(int i=hi(0,-x);i<lo(w,W-x);i++){
+ for(int j=hi(0,-y);j<lo(h,rh-y);j++){
+ U *q=im.p+(v+(j*sh)/h)*im.w+u,*p=targetPixels+(j+y)*rw;
+ for(int i=hi(0,-x);i<lo(w,rw-x);i++){
  U b=q[((flip?w-1-i:i)*sw)/w],a=b>>24;if(!a)continue;if(color)b=color;
  if(foot&&cover.p){
   int sx=depthX+(i+x)/2,sy=depthY+(j+y)/2;
-  if((cover.p[sy*cover.w+sx]&65535)>foot)continue;
+  if((cover.p[sy*cover.w+sx]&65535)>foot){
+   if(!behind)continue;
+   // Keep the player legible through a nearer column without losing depth.
+   a=a*116/255;
+  }
  }
  p[i+x]=a==255?b:mix(p[i+x],b,a);
  }}}
@@ -113,9 +119,9 @@ static void fog(int y,int h,U c,int a,int reverse){
 #define SOUNDS 99
 static int room,woodEcho;
 typedef struct{short*p;int n,ch;} Clip;
-typedef struct{int id,pos;float v,target;int loop;float pan;} Voice;
+typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub;} Voice;
 static Clip clips[SOUNDS];static Voice voices[24];
-static void soundAt(int id,float v,float pan){static int next=4;voices[next++]=(Voice){id,0,v,v,0,pan};if(next>=24)next=4;}
+static Voice *soundAt(int id,float v,float pan){static int next=4;Voice *out=voices+next++;*out=(Voice){id,0,v,v,0,pan};if(next>=24)next=4;return out;}
 static void sound(int id,float v){soundAt(id,v,0);}
 static void loop(int i,int id,float v){
  // Two voices per bus let the old room ring out under the next cue.
@@ -135,8 +141,12 @@ static void audio(short*out,int n){
  Clip c=clips[s->id];if(!c.n)continue;
  if(s->pos>=c.n){if(!s->loop){s->v=s->target=0;continue;}s->pos=0;}
  if(s->loop)s->v+=clamp(s->target-s->v,j%2?-.000020:-.000025,j%2?.000016:.000024);
- float vol=s->v*.25f*volume[j<4?j%2:2];int u=s->pos++*c.ch;
+ float vol=s->v*.25f*volume[j<4?j%2:2];int u=s->pos*c.ch;
  float v=c.p[u],w=c.p[u+c.ch-1];
+ if(s->speed){
+  if(s->pos+1<c.n){v+=s->sub*(c.p[u+c.ch]-v);w+=s->sub*(c.p[u+2*c.ch-1]-w);}
+  s->sub+=s->speed;int advance=(int)s->sub;s->pos+=advance;s->sub-=advance;
+ }else s->pos++;
  if(s->id==6)w=v=clamp(v*4.2f,-16600,16600);
  float pan=s->pan?s->pan:c.ch==2?0:(j==1||j==3)?.12f:(s->id%2?.15f:-.15f);
  l+=v*vol*(1-pan);r+=w*vol*(1+pan);}
@@ -171,7 +181,7 @@ static void init(){
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
  if(sr!=24000||(ch!=1&&ch!=2)||clips[i].n<=0){fprintf(stderr,"error %s\n",b);exit(1);}}
 }
-enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,KEYS};
+enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,ERASE,NOTE,REST=NOTE+10,KEYS};
 static byte down[KEYS],key[KEYS];
 enum {TALE,GAME,ENDING};
 static int mode,page,choice,hasSave;
@@ -218,20 +228,24 @@ typedef struct{
  int version,zone;float x,y;
  int face,hp,maxhp,mission,guard,shrine,bell,herb,potion,witness,tracks,thanks,cut,fallen,outcome,wind,scored;
  int toll,oath,clue,news,watch,page,loaf,song,pin,secret,pass,word,ballad,vigil,gold,gear;
+ int stowed,notes,tempo,judgment;byte score[32];
 } Save;
 static Save g;
 #include "save.h"
 static int speaker,melody,dialog,menu,nearby,camx,camy,walking,duel,botdir,botwalk,struck,botstruck,practiced,stepid,paused,won;
 static float guardtime,clockgame,walkTime,walkbeat,blade,inv,post,botx,boty,botblade,cooldown,warning,stagger,flash,stun,fx,fy,notice,fade,since,headtime,endtime;
+static float parry,lockout,roll,breakTime,blood[16][2];
+static int attackNo,attack,wounds;
 static char toast[160];
 static void say(char*s){snprintf(toast,sizeof toast,"%s",s);notice=2.7f;}
 static void talk(int j){speaker=j==90?16:j==205||j==202?3:j==707?3:j==706?6:j;dialog=j;choice=0;walking=0;flash=0;blade=0;notice=0;since=0;headtime=0;if(j==30||j==31||j==48||j==27||j==33||j==49)sound(15,.24);else sound(18,.044);}
 static void closeTalk(){dialog=choice=0;save(1);}
 static void zone(int z,int x,int y,int dir){
  received=0;g.zone=z;g.x=x;g.y=y;g.face=dir;walking=0;walkbeat=walkTime=0;
+ parry=lockout=roll=breakTime=0;wounds=0;
  notice=blade=botblade=flash=inv=since=post=stun=warning=0;duel=won=0;fade=.58f;headtime=2.3f;
  save(1);}
-static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron"};
+static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber"};
 static const char*names[]={"Lord June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -263,13 +277,14 @@ static NPC obj[]={
 {14,512,257,0,0,"Study the cauldron"},
 {15,511,260,0,0,"Inspect anvil"},
 {16,506,242,0,0,"Feel the cloth"},
-{17,524,222,0,0,"Inspect bed"},
+{24,500,222,0,0,"Rest in the stag bed"},
 {18,118,365,0,0,"Study the rack"},
 {19,512,257,0,0,"Study the cauldron"},
 {20,511,260,0,0,"Inspect anvil"},
 {21,506,242,0,0,"Feel the cloth"},
-{22,524,222,0,0,"Inspect bed"},
-{23,118,365,0,0,"Study the rack"}};
+{26,500,222,0,0,"Rest in the loft"},
+{23,118,365,0,0,"Study the rack"},
+ {25,127,222,0,0,"Rest in the rose bed"},{27,127,222,0,0,"Rest in the pilgrim bed"}};
 static int human(int i){return (i>0&&i<=8)||(i>=16&&i<=26);}
 #include "market.h"
 static int solid(float,float);
@@ -278,12 +293,16 @@ static void play(int fresh){
  speaker=0;
  guardtime=0;obj[GUARD].x=fresh||g.guard!=2?389:425;
  mode=GAME;menu=dialog=choice=paused=practiced=0;
- if(fresh){g=(Save){.version=260,.gold=36,.hp=3,.maxhp=3};zone(4,287,255,3);soundAt(57,.42,.38);}
+ if(fresh){g=(Save){.version=270,.tempo=96,.gold=36,.hp=3,.maxhp=3};zone(4,287,255,3);soundAt(57,.42,.38);}
  else{
   // A 2.6 save can be standing where the new shop walls were built.
-  if((g.zone==2||g.zone==10)&&solid(g.x,g.y)){
-   if(g.y>480){g.x=529;g.y=780;}
-   else {g.x=322;g.y=330;}
+  if(solid(g.x,g.y)){
+   float best=1e9;int a=g.x,b=g.y;
+   for(int y=8;y<maps[g.zone].h;y+=4)for(int x=12;x<maps[g.zone].w;x+=4){
+    float d=sq(g.x-x)+sq(g.y-y);
+    if(d<best&&!solid(x,y)){best=d;a=x;b=y;}
+   }
+   g.x=a;g.y=b;
   }
   zone(g.zone,g.x,g.y,g.face);if(g.guard==1)talk(205);
  }
@@ -316,9 +335,9 @@ static Speech lines(int n){
  if(!g.mission)S(3,"First attend the King, my lord. I shall wait here.");
  if(g.guard==2)S(3,"Keep thy blade sheathed among friends. Leave by the south stair, then head east through the city.");
  S(3,"A carter came through with a cut purse and a fine black eye. A man in a red hood barred his way by the old spring.");
- case 201:S(3,"Let us try thy sword arm ere thou goest. Come within a blade's reach and strike my guard twice. I shall hold still.");
- case 205:S(3,"Two clean blows on my guard, my lord. Step close. I shall hold still.");
- case 202:S(3,"Well struck. Watch a man's shoulders. When he draws back, step away. Once his blade passes, close in and strike.");
+ case 201:S(3,"Strike my guard. When I draw back, press F as my blade falls. Then strike again.");
+ case 205:S(3,"Strike once. Press F as I swing. Then give me a second blow.");
+ case 202:S(3,"Hold F with a shield to stop a cut. A heavy blow will break thy guard. Sidestep with Shift or parry at the last breath.");
  case 203:S(3,"And June, if words can win the road, spare the man. Hunger makes a poor fool of many a good soul.");
  case SHRINE:S(9,"Yellow flowers float upon the spring. Someone has carved a prayer into the stone.","Wash my hands in the spring.","Read the prayer.","Leave the flowers undisturbed.");
  case 301:S(9,g.shrine?"Cool water closes thy cuts.":"The water is warm as sunlight. Thy strength returns and a little of it stays with thee.");
@@ -333,8 +352,12 @@ static Speech lines(int n){
  case 703:S(6,"We heard lowing from the cart. When I lifted the cloth, there was nothing underneath. I ran till my boots split.");
  case 704:S(0,"Go to the castle. Sir Alden will find thee a loaf and an honest day's work. Let the next traveller pass in peace.");
  case 705:S(6,g.potion?"My brother needs that more than coin. Keep thy purse. I'll take him home.":"The King's own seal? I know better than to cross the watch. Pass, my lord.");
- case 706:S(6,"Enough! I yield. I shall give back what I took from the carter. Thou hast my word.");
- case 707:S(3,"Easy, June. A carter found thee winded by the spring. Rest a moment, then try the road again.");
+ case 706:S(6,"Enough. I yield. Look at my hands, June. All this blood for a loaf of bread.");
+ case 708:S(0,"The knife falls. His blood soaks the dust.","Bind his wound. Ask about the cart.","Bind his hands. Send for the watch.","Leave him to bleed.");
+ case 709:S(6,"The cart went by at dawn. I heard my brother begging from inside it. I buried him last winter.");
+ case 710:S(6,"Tell the captain where I hid the coin. Under the dead oak. Tell him I meant to bring it back.");
+ case 711:S(0,"I walk on. For fifty paces I hear him call for his mother. Then I hear only my boots.");
+ case 707:S(3,"Easy, June. The carter stitched thy side with gut. He held thee down while I drew the steel out. Take a breath.");
  case MARA:
  if(g.bell==2)S(4,"When Clover comes home, she shall hear her little bell ere she sees me.");
  if(g.bell==1)S(4,"Clover's bell! I know the nick in the rim. May I hold it, my lord?","Keep it, Mara. Tell me what happened.","I need it as proof. What didst thou hear?");
@@ -378,7 +401,7 @@ static Speech lines(int n){
 
 static void next(){
  int n=dialog,j=choice;choice=0;since=0;sound(18,.042f);
- if(n==50){g.hp=g.maxhp;sound(17,.24);say("Health restored");}
+ if(n==50||n==55||n==60||n==62||n==63){g.hp=g.maxhp;sound(17,.24);say("Health restored");}
  if(n==201)takeItem(1);
  if(n==103){takeItem(2);g.gear|=4;}
  switch(n){
@@ -402,13 +425,17 @@ static void next(){
  case TOLL:dialog=701;return;
  case 701:
  if(j<2){dialog=j?705:702;return;}
- botx=990;boty=303;botdir=1;duel=3;cooldown=1.58;warning=botblade=stagger=0;
+ botx=990;boty=303;botdir=1;duel=18;cooldown=1.06;warning=botblade=stagger=0;attackNo=attack=0;parry=lockout=roll=breakTime=0;wounds=0;
  dialog=0;sound(13,.43);return;
  case 702:dialog=703;return;
  case 703:dialog=704;return;
  case 704:g.clue=1;g.toll=1;say("The stranger told thee of a hollow cart");break;
  case 705:g.toll=2;if(g.potion)g.potion--;say("The stranger steps aside");break;
- case 706:g.toll=3;sound(14,.32);say("The stranger surrendered");break;
+ case 706:dialog=708;return;
+ case 708:dialog=709+j;return;
+ case 709:case 710:case 711:
+  g.judgment=n-708;g.toll=3;if(n==709)g.clue=1;sound(n==709?14:10,.34);
+  say(n==709?"A dead man's voice within the cart":n==710?"The watch has a prisoner":"Blood on the King's Way");break;
  case MARA:if(g.bell==2||(!g.bell&&g.witness))break;
  if(g.bell==1){dialog=j?402:401;return;}dialog=j?404:402;return;
  case 401:g.bell=2;g.potion=lo(3,g.potion+1);sound(10,.23);dialog=402;return;
@@ -438,9 +465,9 @@ static int solid(float x,float y){
  Img m=masks[g.zone];
  if(x<11||y<6||x>=m.w-11||y>=m.h-6)return 1;
  // The whole footprint stays on the floor. Thin edges count too.
- for(int j=(int)y-5;j<=(int)y+5;j+=2)
- for(int i=(int)x-10;i<=(int)x+10;i+=2)if((m.p[j*m.w+i]&255)==255)return 1;
- for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&sq((x-obj[i].x)/25)+sq((y-obj[i].y)/41)<1&&(!duel||i!=TOLL))return 1;
+ for(int j=(int)y-4;j<=(int)y+4;j+=2)
+ for(int i=(int)x-8;i<=(int)x+8;i+=2)if((m.p[j*m.w+i]&255)==255)return 1;
+ for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&sq((x-obj[i].x)/20)+sq((y-obj[i].y)/14)<1&&(!duel||i!=TOLL))return 1;
  if(duel&&(dist(x,y,botx,boty)<21||x<760||x>1182))return 1;
  if(g.zone==2){
   if(sq((x-627)/36)+sq((y-419)/26)<1)return 1;
@@ -456,51 +483,10 @@ static void moveby(float x,float y){
 static void hit(float x,float y){
  flash=.22;fx=x;fy=y-25;
  sound(11+(stepid++&1),.67);}
-static void mechanics(){
- int drill=g.guard==1;
- if((drill||duel)&&key[HIT]&&blade<=0&&post<=0&&stun<=0&&practiced<2){
- float x=drill?obj[GUARD].x:botx,y=drill?obj[GUARD].y:boty;
- if(dist(g.x,g.y,x,y)<76)g.face=direction(x-g.x,y-g.y);
- blade=.39;post=.49;struck=0;walking=0;sound(21+(stepid++&1),.38);
- }
- if(blade>0){
- blade-=dt;
- if(blade<.20&&!struck){
- struck=1;
- float x=drill?obj[GUARD].x:botx,y=drill?obj[GUARD].y:boty;
- if(dist(x,y,g.x,g.y)<=57&&direction(x-g.x,y-g.y)==g.face){
- hit((g.x+x)*.5,(g.y+y)*.5);
- if(drill){practiced++;}
- else if(duel){
- stagger=.34;warning=botblade=0;cooldown=.88;
- botx=clamp(botx+(botx-g.x)*.31,804,1140);boty=clamp(boty+(boty-g.y)*.31,280,343);
- duel=hi(0,duel-(g.gear&2?2:1));if(!duel)won=1;
- }}
- }}
- if(won&&blade<=0){won=0;talk(706);return;}
- if(practiced==2&&blade<=0&&drill){practiced=0;talk(202);return;}
- if(!duel)return;
- float dx=g.x-botx,dy=g.y-boty,d=hi(1,dist(g.x,g.y,botx,boty));botwalk=0;
- if(stagger>0){stagger-=dt;return;}
- if(botblade>0){
- botblade-=dt;
- if(botblade<=.20&&!botstruck){
- botstruck=1;
- if(d<55&&direction(dx,dy)==botdir&&inv<=0){
- inv=1.22;stun=.15;if(g.gear&4){g.gear&=~4;say("The shield took the blow");}else g.hp--;moveby(dx/d*12,dy/d*12);hit(g.x,g.y);
- if(!g.hp){g.hp=g.maxhp;zone(1,467,306,3);talk(707);return;}
- }
- }
- return;}
- if(warning>0){
- warning-=dt;
- if(warning<=0){botblade=.39;cooldown=1.1;botstruck=0;sound(22,.34);}
- return;}
- cooldown-=dt;botdir=direction(dx,dy);
- if(d>39){botx+=dx/d*dt*67;boty+=dy/d*dt*67;botwalk=1;}
- if(d<48&&cooldown<=0){warning=.69;sound(13,.29);}
-}
+#include "duel.h"
 #include "doors.h"
+#include "music.h"
+#include "inventory.h"
 static void titlepage(){mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
 static void update(){
  now+=dt;age+=dt;
@@ -525,9 +511,9 @@ static void update(){
  int z=g.zone;
  woodEcho=z==1||z==3;room=z==0||(z>=4&&z<=9)||z>=12;
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
- float volumeMusic=dialog==818||dialog==819?.045:menu?.16:dialog?.22:.35;
- loop(0,duel?38:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
- int air=z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
+ float volumeMusic=menu==3?0:dialog==818||dialog==819?.045:menu?.16:dialog?.22:.35;
+ loop(0,duel?38:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
+ int air=z>=24?6:z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
  float bed=z==9?.26:z==1?.21:z==11?.052:z==3?.16:.118;
  loop(1,air,bed*(dialog?.62:1));
  // The anvil is beyond the east side of the service court. At Mondu the
@@ -542,6 +528,10 @@ static void update(){
  }
  received-=dt;fade=hi(0,fade-dt);since+=dt;notice-=dt;headtime-=dt;
  if(z==4&&!g.watch&&age>=1.05&&!dialog&&!menu){g.watch=1;talk(90);return;}
+ if(menu==2){packInput();return;}
+ if(menu==3){compose();return;}
+ if(!dialog&&menu!=3&&key[PACK]&&!won){menu=2;choice=0;received=0;sound(15,.21);return;}
+ if(!dialog&&!menu&&z==7&&key[PLAY]){menu=3;litTime=0;replay=0;return;}
  if(menu){
  if(key[ESC]||key[TAB])menu=0;
  else{cursor(3);if(key[ACT]){
@@ -551,7 +541,7 @@ static void update(){
  if(choice==2)quit=1;}}
  return;}
  if(dialog){
- if(key[ESC]&&((dialog>=27&&dialog<=36)||(dialog>=47&&dialog<=61)||dialog==ROAD||dialog==SIGN)){closeTalk();return;}
+ if(key[ESC]&&((dialog>=27&&dialog<=36)||(dialog>=47&&dialog<=63)||dialog==ROAD||dialog==SIGN)){closeTalk();return;}
  if(dialog>=37&&dialog<=46){
   cursor(2);if(key[ESC]||(key[ACT]&&choice))closeTalk();
   else if(key[ACT])buy((dialog-37)%5);
@@ -565,10 +555,7 @@ static void update(){
  if(fade>.39||(!g.watch&&z==4))return;
  clockgame+=dt;post-=dt;inv-=dt;stun-=dt;flash-=dt;
  guardtime=hi(0,guardtime-dt);obj[GUARD].x=g.guard==2?389+36*smooth(1-guardtime/.74f):389;
- if(key[SKIP]){
- if(!g.potion)say("No cordial left");
- else if(g.hp==g.maxhp)say("Already at full health");
- else{g.potion--;g.hp=lo(g.hp+2,g.maxhp);sound(17,.27);say("Red cordial    Health restored");}}
+ if(key[SKIP])drink();
  mechanics();if(dialog)return;
  float vx=down[RIGHT]-down[LEFT],vy=down[DOWN]-down[UP];
  walking=0;
@@ -602,7 +589,7 @@ static void update(){
 static int X(float x){return 2*((int)x-camx);}
 static int Y(float y){return 2*((int)y-camy);}
 static void body(int id,int x,int y,int d,int index,int hurt){
- if(x< -128||x>W+128||y< -70||y>H+186)return;
+ if(x< -128||x>rw+128||y< -70||y>rh+186)return;
  int fight=(!id&&(duel||g.guard==1))||(id==6&&duel)||(id==3&&g.guard==1);
  int stride=index<2?index:index<10?(int[]){0,1,2,1,0,-1,-2,-1}[index-2]:0;
  int armY=y-38+(index<2?index:abs(stride));
@@ -621,9 +608,9 @@ static void body(int id,int x,int y,int d,int index,int hurt){
    }else sprite(folk[id],x-64,y-122,128,128,(index%2)*64,d*64,64,64,0,0);
    if(!id&&(g.gear&8)&&!d)icon(3,x,y-39,44);
   }
-  if(fight&&index<10){
+  if(fight&&(index<10||id==3)){
    Img bladeSet=id==6?raider:id==3?trainer:g.gear&2?tempered:steel;
-   sprite(bladeSet,x-64,y-122,128,128,index*64,d*64+front*256,64,64,0,0);
+   sprite(bladeSet,x-64,y-122,128,128,(index%10)*64,d*64+front*256,64,64,0,0);
   }
   if(held>=0&&!fight&&front==(d==2||d==3)){
    int pole=held==7||(held>=12&&held<=15)||held==19||held==20;
@@ -631,24 +618,33 @@ static void body(int id,int x,int y,int d,int index,int hurt){
    int h=pole?88:held==21||held==28?54:65;
    int w=pole?23:36;
    Img a=mounts[held];
+   // In the east-facing LPC strip the visible glove trails the centre.
+   // Offsets are measured at the palm. The crook is three pixels off-centre.
+   int palm=held==7&&d==3&&index<10;
+   if(palm){
+    grip=x+(int[]){-14,-14,-4,-11,-17,-21,-22,-19,-13,-9}[index]+3;
+    armY=y+(int[]){-32,-33,-29,-33,-35,-33,-31,-32,-35,-34}[index];
+   }
    int v=armY-(pole?53:h-13);
    // Plant the butt on the stride, then carry it through the next step.
-   int lean=right*(pole?10+stride*2:13);
+   int lean=palm?-14:right*(pole?10+stride*2:13);
    for(int j=0;j<h;j++){
     int dx=lean*(armY-v-j)/h;
+    if(palm&&v+j>=armY-2&&v+j<armY+2)continue;
     sprite(a,grip-w/2+dx,v+j,w,1,0,j*a.h/h,a.w,1,right<0,0);
    }
   }
-  if(shield>=0&&front==(d==2||d==1)){
+  if(shield>=0&&front==(d==2||d==1||(!id&&duel&&down[PARRY]))){
    int w=side?18:d==0?27:36,h=shield==24?55:42;
    int sx=x+(side?(d==1?-1:1)*(18-3*stride):-right*23);
+   if(!id&&duel&&down[PARRY]){w=35;sx=x+(d==3?22:d==1?-22:0);}
    Img a=icons[shield];
    sprite(a,sx-w/2,armY-h/2-2,w,h,0,0,a.w,a.h,d==1,0);
   }
  }
 }
 static void figure(int id,int x,int y,int d,int index,int hurt){
- foot=camy+y/2;body(id,x,y,d,index,hurt);foot=0;
+ foot=camy+y/2;behind=!id;body(id,x,y,d,index,hurt);foot=behind=0;
 }
 static int swipe(float f){
  return f>.33?10:f>.26?11:f>.20?12:f>.14?13:f>.075?14:15;}
@@ -660,20 +656,20 @@ static void person(int id){
  NPC a=obj[id];
  int d=a.dir,index=((int)(clockgame*1.19+id*.36f))%2;
  if(dist(a.x,a.y,g.x,g.y)<81&&id!=KING)d=direction(g.x-a.x,g.y-a.y);
- if(id==TOLL&&duel){
+ if(id==TOLL&&(duel||won||dialog==706||(dialog>=708&&dialog<=711))){
  d=botdir;a.x=botx;a.y=boty;
  if(botwalk)index=2+(int)(clockgame*9)%8;
  if(warning>0)index=10+(warning<.27);
  if(botblade>0)index=swipe(botblade);}
- if(id==GUARD&&g.guard==1)index=flash>.10?12:0;
+ if(id==GUARD&&g.guard==1)index=flash>.10?12:warning>0?10+(warning<.33):0;
  if(id==GUARD&&guardtime>0){index=2+((int)(clockgame*9)%8);d=3;}
  int nx=X(a.x),ny=Y(a.y);
  if(id==CHIEF&&(fmodf(clockgame,3.83)<.46||dialog==CHIEF))nx+=2*roundf(sinf(clockgame*38));
- figure(a.who,nx,ny,d,index,id==TOLL&&duel&&stagger>.27);
+ figure(a.who,nx,ny,d,index,id==TOLL&&duel&&flash>.11&&stagger>0);
 }
 static void sky(int z){
  if(z==15||z==20||z==17||z==22){
-  glow(X(z==15?320:z==20?287:118),Y(z==15||z==20?112:138),148,0xff7c21,26+11*sinf(14*now)+5*sinf(27*now));
+  glow(X(z==15?165:z==20?468:z==22?281:231),Y(z==15||z==20?112:138),148,0xff7c21,26+11*sinf(14*now)+5*sinf(27*now));
  }else if(z==8||z==9||z==4){
  int u=z==4?566:z==9?335:148,v=z==4?166:z==9?124:132;
  glow(X(u),Y(v),z==4?110:158,0xff7320,28+7*sinf(14*now)+4*sinf(29*now));
@@ -697,27 +693,39 @@ static void sky(int z){
  }
  // warm shafts of sunlight and cold mist
 
- for(int x=0;x<W;x+=2){
+ for(int x=0;x<rw;x+=2){
  float b=.5+.5*sinf((x+camx*2+now*4)*.017f);
  float c=.5+.5*sinf((x+camx*2+now*3)*.035f+.68f);
  float ray=powf(b,3)*.73f+powf(c,11)*.37f;
  for(int y=0;y<520;y+=2){
  int xx=x+214-(y*3/5);
- if(xx<0||xx>=W-1)continue;
+ if(xx<0||xx>=rw-1)continue;
  int a=(1-y/520.f)*ray*(room?24:z==3?18:46);
  U col=z==0?0xf8ccd7:z==3?0x98d9ea:0xfff4c5;
- U*p=&pix[y*W+xx];p[0]=mix(p[0],col,a);p[1]=mix(p[1],col,a);p[W]=mix(p[W],col,a);p[W+1]=mix(p[W+1],col,a);
+ U*p=&targetPixels[y*rw+xx];p[0]=mix(p[0],col,a);p[1]=mix(p[1],col,a);p[rw]=mix(p[rw],col,a);p[rw+1]=mix(p[rw+1],col,a);
  }}
  if(!z)fog(414,234,0xb76372,51,0);
  if(z==3)fog(266,382,0x9fb3d7,34,0);
  dust(z?138:139,!z,z?.6:1.16,-camx*2,-camy*2);
 }
+static int framed(){
+ int z=g.zone;
+ return (z>=14||z==4||z==6||z==7||z==8||z==9);
+}
+static int hudX(int x){return framed()?W/2+(x-maps[g.zone].w/2)*576/maps[g.zone].h:X(x);}
+static int hudY(int y){return framed()?70+y*576/maps[g.zone].h:Y(y);}
 static void world(){
  int z=g.zone;Img a=maps[z];
- camx=clamp(g.x-W/4,0,a.w-W/2);camy=clamp(g.y-H/4-19-((z==2||z==10)?clamp((g.y-493)*.32,0,70):0)+(dialog?31:0),0,a.h-H/2);
- sprite(a,0,0,W,H,camx,camy,W/2,H/2,0,0);
+ if(framed()){rw=2*a.w;rh=2*a.h;targetPixels=roomPixels;}
+ camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-19-((z==2||z==10)?clamp((g.y-493)*.32,0,70):0)+(dialog?31:0),0,a.h-rh/2);
+ sprite(a,0,0,rw,rh,camx,camy,rw/2,rh/2,0,0);
  cover=depth[z];depthX=camx;depthY=camy;
- if(z>=14){
+ if(z==1)for(int i=0;i<wounds&&i<16;i++){
+  int x=X(blood[i][0]),y=Y(blood[i][1]);
+  oval(x,y-2,15,5,0x731b20,197);
+  for(int j=0;j<12;j++)oval(x+66*rng(i*17+j)-33,y+24*rng(i*31+j+93)-13,2+j%4,1+j%2,0x801720,206);
+ }
+ if(z>=14&&z<24){
   int u=X(z<19?320:287);foot=177;
   sprite(folk[z+13],u-64,Y(177)-122,128,128,64*((int)(clockgame*1.1)%2),128,64,64,0,0);
   foot=0;
@@ -730,7 +738,7 @@ static void world(){
  oval(u,v-6,19,6,INK,66);sprite(bird,u-32,v-56,64,64,32*((int)(clockgame*4+i)%4),32*(i%2?1:3),32,32,0,0);}
  }
  for(int k=0;k<2;k++){
- for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&(((i==TOLL&&duel?boty:obj[i].y)>g.y)==k))person(i);
+ for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&(((i==TOLL&&(duel||won||dialog==706||(dialog>=708&&dialog<=711))?boty:obj[i].y)>g.y)==k))person(i);
  if(!k)person(0);}
  sky(z);
  if(flash>0){
@@ -738,9 +746,27 @@ static void world(){
  glow(x,y,74,0xffc764,109*flash/.22);
  for(int i=0;i<13;i++){float k=(.22-flash)*(227+155*rng(i));int u=x+k*cos(i*2.4),v=y+k*sin(i*2.4);
  line(u,v,x+k*.77*cos(i*2.4),y+k*.77*sin(i*2.4),GOLD,2);diamond(u,v,2,MILK);}}
- if(inv>1.04)box(0,0,W,H,0xe4433d,54*(inv-1.04)/.18);
+ if(framed()){
+  int ww=576*a.w/a.h,xx=(W-ww)/2;
+  Img roomImage={rw,rh,targetPixels};targetPixels=pix;rw=W;rh=H;
+  for(int j=0;j<roomImage.w*roomImage.h;j++)roomImage.p[j]|=0xff000000u;
+  rect(0,0,W,H,0x08121b);
+  // Darkened returns, kept outside the room and away from the walk mask.
+  for(int k=0;k<2;k++){
+   int x0=k?xx+ww:0;
+   for(int y=70;y<H;y++)for(int x=0;x<xx;x++){
+    U c=a.p[((y-70)*a.h/578)*a.w+(x%32)];
+    dot(x0+x,y,mix(0x08121b,c,20));
+   }
+  }
+  sprite(roomImage,xx,70,ww,576,0,0,roomImage.w,roomImage.h,0,0);
+ }
+ if(inv>1.04)box(0,0,rw,rh,0xe4433d,54*(inv-1.04)/.18);
 }
 static const char*goal(){
+ if(g.zone==7)return "P   Play and arrange bells     E   Speak or read";
+ if(g.zone>=24)return "E by the bed to rest    South to reception";
+ if(g.zone==17||g.zone==22)return "Two guest rooms to the north    E at the door";
  if(g.zone>=14)return "E to trade or inspect    South steps to leave";
  if(g.zone==4)return g.watch?"Press E at the south steps":"A knock at thy door";
  if(g.zone==5)return "Take the south stair to the Crown landing";
@@ -754,74 +780,92 @@ static const char*goal(){
  if(g.zone==0){
  if(!g.mission)return "Go north and speak to the King";
  if(!g.guard)return "Meet Sir Alden down the carpet";
- if(g.guard==1)return practiced?"Strike Alden's guard once more":"Strike Alden's guard twice";
+ if(g.guard==1)return "Strike, parry, then counter";
  return "Press E at the south steps";}
  if(g.zone==1)return duel?"Disarm the highwayman":"Follow the road east to Mondu";
  if(g.zone==2)return g.mission==3?"Go east past the cattle shed":g.news?"Gather clues or return to Kirodu":"Find Kirodu by the village well";
  return "Go north to the cave mouth";}
 static void mark(int x,int y,const char*s){
- int w=len(0,s)+36;
+ int w=len(0,s)+36;x=clamp(x,w/2+6,W-w/2-6);
  ribbon(x-w/2,y-19,w,38,224);
  center(0,x,y,s,CREAM);}
 static void hud(){
  const char *s=goal();
  fog(0,128,0x08151e,208,1);
  text(2,35,34,places[g.zone],GOLD);
- text(0,35,66,s,CREAM);text(2,661,34,"Tab   Journal",CREAM);
+ text(0,35,66,s,CREAM);text(2,511,34,"I   Inventory      Tab   Journal",CREAM);
  if(g.zone==2||g.zone==10){
  each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
-  int x=X(doors[i].x),y=Y(573);
+  int x=hudX(doors[i].x),y=hudY(573);
   if(x>110&&x<W-110&&y>108&&y<520)mark(x,y,places[doors[i].to]);
  }
  int lanes[]={335,1034,1225,1505,340,755};
  for(int j=g.zone==2?4:0;j<(g.zone==2?6:4);j++){
-  int x=X(lanes[j]),y=Y(459);
+  int x=hudX(lanes[j]),y=hudY(459);
   if(x>86&&x<W-86&&y>120&&y<520)mark(x,y,"Shops   S");
  }
  }
  int portal=gateNear();
- if(g.zone==5||g.zone==12||g.zone==13){
+ if(g.zone==5||g.zone==12||g.zone==13||g.zone==17||g.zone==22){
   each(j,doors)if(doors[j].from==g.zone){
    Passage a=doors[j];
-   int u=X(a.x),v=Y(a.y)-45;
-   if(a.x==448){v=a.y<220?Y(122):Y(a.y)-21;}
+   int u=hudX(a.x),v=hudY(a.y)-45;
+   if(a.x==448){v=a.y<220?hudY(122):hudY(a.y)-21;}
    const char*label=a.x!=448?a.label:a.to==5?"Up   III":a.to==12?(g.zone==13?"Up   II":"Down   II"):a.to==13?"Down   I":"Market";
    int pad=22+len(0,label)/2;
-   if(u>pad&&u<W-pad&&v>103&&v<527&&j!=portal&&dist(u,v,X(g.x),Y(g.y)-52)>112)mark(u,v,label);
+   if(u>pad&&u<W-pad&&v>103&&v<527&&j!=portal&&dist(u,v,hudX(g.x),hudY(g.y)-52)>112)mark(u,v,label);
   }
  }
  for(int i=27;i<(int)countof(obj);i++)if(visible(i)&&!(i>=37&&i<=46)){
-  int u=X(obj[i].x),v=Y(obj[i].y)-46;
-  if(v>101&&v<H-15&&dist(u,v,X(g.x),Y(g.y)-47)>47)sparkle(u,v,4+3*sinf(now*4),GOLD);
+  int u=hudX(obj[i].x),v=hudY(obj[i].y)-46;
+  if(v>101&&v<H-15&&dist(u,v,hudX(g.x),hudY(g.y)-47)>47)sparkle(u,v,4+3*sinf(now*4),GOLD);
  }
  if(portal>=0&&g.guard!=1&&!duel){
-  char b[110];sprintf(b,"E    %s",doors[portal].label);int py=Y(g.y)>525?Y(g.y)-157:562;mark(576,py,b);
+  char b[110];sprintf(b,"E    %s",doors[portal].label);int py=hudY(g.y)>525?hudY(g.y)-157:590;mark(576,py,b);
   if(notice>0)mark(576,py==562?608:py-46,toast);
   return;
  }
  int id=nearest();
- if(g.guard==1){mark(576,587,dist(g.x,g.y,389,435)>56?"Move closer to Alden    WASD or arrows":practiced?"One hit landed    Tap Space once more":"Tap Space to strike    June will face Alden");}
+ if(g.guard==1){
+  if(practiced==1)mark(576,468,warning<.39?"F    Parry now":"Wait for Alden to swing");
+  mark(576,587,dist(g.x,g.y,389,435)>59?"Step close to Alden":practiced==1?"Press F just as his blade falls":practiced==2?"Space    Counterattack":"Space    Strike his guard");
+ }
  else if(duel){
- if(warning>0){glow(X(botx),Y(boty)-61,83,0xff4616,91);title(3,X(botx),Y(boty)-125,"!",GOLD);}
- for(int i=0;i<duel;i++)diamond(X(botx)-14*(duel-1)+i*28,Y(boty)-107,6,0xffaa78);
- mark(576,592,warning>0?"Step back now!":"Space   Strike       Shift + move   Evade       Q   Heal");}
+  int left=340;
+  ribbon(286,78,580,68,232);
+  center(2,576,99,duel>12?"I     The toll":duel>6?"II     The cleaver":"III     Last breath",GOLD);
+  for(int i=0;i<18;i++)box(left+i*26,120,23,8,i<duel?0xd76c52:0x563334,255);
+  for(int i=0;i<g.maxhp;i++)diamond(897+i*29,36,10,i<g.hp?0xff8069:0x663345);
+  if(g.potion)icon(0,1092,37,34);
+  const char *hint=stagger>0?toast:warning>0?
+    (attack==2?"Feint    Wait":warning<.16?"F    Parry now":attack==1?"Heavy blow    Dodge or parry":"Cut    Ready thy guard"):
+    botblade>.23?"F    Parry now":breakTime>0?(duel>6?"He grips the hilt with both hands":"Watch for a feint"):
+    notice>0?toast:(g.gear&4)&&down[PARRY]?"Shield raised":roll>0?"Recovering footing":"Watch his blade";
+  if(warning>0||botblade>.23){
+   glow(hudX(botx),hudY(boty)-61,83,attack==2?GOLD:0xff4616,89);
+   box(406,505,340,5,0x311c18,241);
+   box(406,505,340*clamp(1-(warning>0?warning+.19:botblade-.20),0,1),5,attack==2?GOLD:MINT,255);
+  }
+  mark(576,543,hint);
+  mark(576,596,"Space   Strike       F   Parry       Shift   Dodge       Q   Heal");
+ }
  else{
  if(id){
  NPC a=obj[id];char b[64];sprintf(b,"E    %s",a.label);
- int x=clamp(X(a.x),128,W-128),y=Y(a.y)-(id>=SHRINE?106:131);
- if(y<122||id>=SHRINE||abs(y-Y(g.y)+47)<73){x=576;y=(notice>0||!g.mission||headtime>0)?526:586;}
+ int x=clamp(hudX(a.x),128,W-128),y=hudY(a.y)-(id>=SHRINE?106:131);
+ if(y<122||id>=SHRINE||abs(y-hudY(g.y)+47)<73){x=576;y=(notice>0||!g.mission||headtime>0)?526:586;}
  mark(clamp(x,150,W-150),y,b);
  }else{
  int m=g.zone==0?(!g.mission?KING:!g.guard?GUARD:0):g.zone==2&&g.mission<3?CHIEF:0;
- if(m&&abs(X(obj[m].x)-W/2)<480&&Y(obj[m].y)>214&&Y(obj[m].y)<613){
- int x=X(obj[m].x),y=Y(obj[m].y)-121+4*sinf(now*3);
+ if(m&&abs(hudX(obj[m].x)-W/2)<480&&hudY(obj[m].y)>214&&hudY(obj[m].y)<613){
+ int x=hudX(obj[m].x),y=hudY(obj[m].y)-121+4*sinf(now*3);
  diamond(x,y,10,INK);diamond(x,y,8,GOLD);diamond(x,y,4,INK);}
  }
  if(notice>0)mark(576,587,toast);
  else if(id)return;
  else if(g.zone==5&&headtime>0)mark(576,587,"E   Doors and stairs       Shift   Run");
  else if(!g.mission&&g.zone==4)mark(576,587,"WASD or arrows   Walk       Shift   Run       E or Enter   Speak");
- else if((g.zone<4&&!id&&headtime>0)||(!g.guard&&g.zone==0&&g.y<341)){mark(576,590,g.zone==0?(g.mission?"Walk south along the carpet to Sir Alden":"Go north to the throne"):g.zone==1?"Explore the spring and the cart on the east road":g.zone==2?"Look for the well east of the thatched cottage":"Follow the path north");}
+ else if((g.zone<4&&g.y<500&&!id&&headtime>0)||(!g.guard&&g.zone==0&&g.y<341)){mark(576,590,g.zone==0?(g.mission?"Walk south along the carpet to Sir Alden":"Go north to the throne"):g.zone==1?"Explore the spring and the cart on the east road":g.zone==2?"Look for the well east of the thatched cottage":"Follow the path north");}
  }
 }
 #include "speech.h"
@@ -830,7 +874,7 @@ static void journal(){
  center(3,576,99,"The missing herd",GOLD);rule(576,135,266);
  text(2,182,183,"Chapter I",GOLD);text(0,182,223,goal(),CREAM);
  char b[120];sprintf(b,"Health   %d / %d        Cordials   %d",g.hp,g.maxhp,g.potion);text(0,182,269,b,SILVER);
- const char *clues[]={g.bell==2?"Clover's bell returned":g.bell?"Clover's bell":"",g.witness?"Mara heard her own voice":"",g.tracks?"Sunken hoofprints":"",g.page==3?"The tunnel under the well":g.clue?"The empty cart":"",g.shrine?"Blessing of Omnia":"",g.toll==3?"The robber yielded":g.toll?"Safe passage":""};
+ const char *clues[]={g.bell==2?"Clover's bell returned":g.bell?"Clover's bell":"",g.witness?"Mara heard her own voice":"",g.tracks?"Sunken hoofprints":"",g.page==3?"The tunnel under the well":g.clue?"The empty cart":"",g.shrine?"Blessing of Omnia":"",g.judgment==3?"Left him to bleed":g.judgment==2?"A prisoner for the watch":g.toll==3?"The robber spared":g.toll?"Safe passage":""};
  int k=0;
  text(2,687,183,"Findings",GOLD);
  each(i,clues)if(*clues[i]){text(0,687,219+k*27,clues[i],CREAM);k++;}
@@ -846,7 +890,7 @@ static void journal(){
  }
  if(g.vigil)text(0,182,296,g.vigil==1?"Eighth loaf    Take to Mondu well":"Vigil kept at the well",MINT);
  text(0,182,329,"WASD   Walk     Shift   Run     E   Speak or use",CREAM);
- text(0,182,355,"Space   Strike       Q   Cordial",CREAM);
+ text(0,182,355,"Space   Strike     F   Guard     I   Inventory",CREAM);
  text(0,182,389,muted?"M   Sound off       F11   Full screen":"M   Sound on       F11   Full screen",CREAM);
  snprintf(b,sizeof b,"F6   Music   %d%%          F7   Ambience   %d%%          F8   Effects   %d%%",25*volume[0],25*volume[1],25*volume[2]);
  center(0,576,452,b,SILVER);box(182,473,788,1,GOLD,115);
@@ -861,8 +905,8 @@ static void ending(){
 static void draw(){
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
- world();if(dialog){if(!reading())speech();}else if(menu)journal();else hud();
- if(fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));instruments();
+ world();if(dialog){if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu)journal();else hud();
+ if(!dialog&&!menu&&!duel)instruments();if(fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }
 #include "win.h"
 

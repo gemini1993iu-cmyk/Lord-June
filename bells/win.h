@@ -24,6 +24,10 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case VK_LEFT:case 'A':j=LEFT;break;case VK_RIGHT:case 'D':j=RIGHT;break;
  case VK_RETURN:case 'E':case 'Z':j=ACT;break;case VK_SPACE:case 'X':j=HIT;break;
  case VK_SHIFT:j=DASH;break;case VK_ESCAPE:j=ESC;break;case VK_TAB:j=TAB;break;
+ case 'I':j=PACK;break;case 'P':j=PLAY;break;case 'F':j=PARRY;break;
+ case VK_BACK:j=ERASE;break;
+ case '0':case '1':case '2':case '3':case '4':case '5':case '6':case '7':case '8':case '9':
+ j=NOTE+(k-'0'+9)%10;break;
  case VK_F6:j=TRACKS;break;case VK_F7:j=NATURE;break;case VK_F8:j=EFFECTS;break;case 'Q':j=SKIP;break;case 'M':j=MUTE;break;case VK_F11:j=FULL;break;}
  if(j>=0){if(m==WM_KEYDOWN&&!down[j]&&!(l&(1L<<30)))key[j]=1;down[j]=m==WM_KEYDOWN;}
  return 0;}}
