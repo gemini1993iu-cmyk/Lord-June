@@ -1,0 +1,15 @@
+/assets/
+/out/
+/june.pak
+*.o
+*.obj
+*.pcm
+*.ppm
+/*.mp4
+/intro.log
+/game.log
+/run
+/testintro
+/check
+/frames
+/proof

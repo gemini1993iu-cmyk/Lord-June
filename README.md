@@ -1,5 +1,15 @@
 # The Legend of Lord June
 
+## Current release · Chapter I · Build 2.3.0
+
+[Download the HTML page (ZIP)](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/build2/Download-Page.zip) · [Build 2 and controls](build2/README.md) · [Developer handoff](build2/notes/HANDOFF.md) · [Release checks](build2/notes/QA.md)
+
+Extract the ZIP and open **Lord-June-Download.html**. Choose **Download Build 2** for the Windows x64 game or watch either preview. The page uses GitHub for downloads. The game runs offline.
+
+![A conversation in the royal hall](build2/tools/art/audience.webp)
+
+## Original archive
+
 **Chapter I · Build 1 · Windows x64**
 
 [Download the original game](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/LordJune-Chapter-I.exe) · [Watch the first look](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/Previews/First-Look-Compact.mp4) · [Developer handoff](notes/HANDOFF.md) · [Asset sources](notes/SOURCES.md)

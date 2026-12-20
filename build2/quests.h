@@ -1,0 +1,22 @@
+case 90:dialog=j?91:92;return;
+ case 91:dialog=92;return;
+ case 17:if(g.page==2){g.page=3;g.clue=1;sound(39,.41);say("Charter restored    The road beneath the well");}else if(!j&&!g.page){g.page=1;sound(15,.34);say("The lost leaf    Search the kitchen");}break;
+ case 18:case 821:if(!j&&g.song!=2){dialog=818;g.song=1;melody=0;return;}break;
+ case 818:case 819:return;
+ case 820:g.song=2;g.hp=++g.maxhp;sound(46,.51);say("Silver reed    +1 health");break;
+ case 19:if(!j&&!g.loaf){g.loaf=1;sound(40,.44);say("A warm loaf    Find Captain Brann");}break;
+ case 20:if(!g.pin){if(j){dialog=822;return;}g.pin=1;sound(40,.44);say("A wheel pin    Find Edrin in the market");}break;
+ case 21:if(g.pin==1){g.pin=2;g.potion=lo(3,g.potion+1);sound(39,.44);say("Wheel mended    A cordial from Edrin");}break;
+ case 22:if(g.loaf==1){g.loaf=2;g.potion=lo(3,g.potion+1);sound(39,.44);say("Bread delivered    A cordial from Brann");dialog=22;return;}
+ if(!(g.pass&1)&&g.guard==2&&g.mission){dialog=j?823:824;return;}break;
+ case 823:dialog=824;return;
+ case 824:g.pass|=1;sound(15,.22);break;
+ case 23:if(g.pass==1){g.word=j+1;dialog=825;return;}break;
+ case 825:g.pass=3;sound(58,.28);say("The east gate opens");break;
+ case 24:if(!g.ballad){dialog=826+j;g.ballad=j+1;sound(j?41:40,.55);return;}break;
+ case 25:if(!j){dialog=828;return;}break;
+ case 27:case 31:case 32:case 33:if(!(g.secret&(1<<(n-27)))){sound(47,.49);g.secret|=1<<(n-27);}break;
+ case 29:if(j){dialog=829;return;}break;
+ case 829:g.secret|=4;sound(47,.42);break;
+ case 28:if(g.page<2){g.page=2;sound(40,.49);say("Charter leaf found    Return to the archivist");}break;
+ case 30:if(!g.song)g.song=1;sound(42,.4);break;
