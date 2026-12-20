@@ -37,12 +37,18 @@ def object(a,cx,y,deep=None,sh=1):
   img.paste('#1a1127',(x-20,y-23,x+w+20,y+17),mask.filter(ImageFilter.GaussianBlur(6)))
  if deep!=0:hit(x+1,y-min(deep or h,h),max(1,w-2),min(deep or h,h)+1)
  put(a,x,y-h)
+ # Encode foot depth, preserving the silhouette of each source sprite.
+ if deep!=0:depth.paste((0,y>>8,y&255),(x,y-h,x+w,y),a.getchannel('A').point(lambda v:255 if v>=90 else 0))
 def prop(x,y,i,u,v,w=1,h=1,sz=None,deep=None,sh=1):
  object(tex(i,u,v,w,h,sz),x,y,deep,sh)
 def wall(x,y,i,u,v,w=1,h=1,sz=None):prop(x,y,i,u,v,w,h,sz,0,0)
+def depth_start(w,h):
+ global depth
+ depth=Image.new('RGB',(w,h))
+def depth_save(z):depth.save(f'assets/depth{z}.png')
 def start(z,w,h,ground,mat,top=128,base=32,side=40):
  global W,H,Z,img,d,mask,lights,edge,Y,X
- Z=z;W=w;H=h;lights=[];edge=h-base
+ depth_start(w,h);Z=z;W=w;H=h;lights=[];edge=h-base
  Y,X=np.indices((h,w),np.float32)
  img=Image.new('RGBA',(w,h),'#211b29')
  mask=Image.new('L',(w,h),255);d=ImageDraw.Draw(mask)
@@ -57,6 +63,7 @@ def finish(balance=(1,1,1),strength=.89):
   a+=(c+a*.16)*l
  a+=np.array([4,6,12])
  Image.fromarray(a.clip(0,255).astype('uint8')).save(f'assets/zone{Z}.png')
+ depth_save(Z)
  mask.save(f'assets/solid{Z}.png')
 def mat(x,y,w,h,t=(1,1,1)):
  for j in range(h):
@@ -70,7 +77,7 @@ def candle(x,y,n=0):
  wall(x,y,11,8+n,13,1,2)
  glow(x,y-53,75)
 def column(x,y,kind=7):
- prop(x,y,3,kind,3,1,3,(42,117),None)
+ prop(x,y,3,kind,3,1,3,(42,117),25)
 def masonry(y0,height,i=0):
  fill(tex(i,0,4,2.875,1),0,y0,W,height)
  fill(tex(i,0,3,2.875,1),0,y0,W,32)
@@ -127,7 +134,7 @@ for x in (256,368):
  lightwindow(x);wall(x,120,11,6,46,3,3,(102,108))
 prop(125,240,3,3,7,2,3,(102,141))
 prop(115,279,6,4,8,2,1,(73,41))
-prop(492,167,3,1,14,1,3,(47,122))
+prop(492,167,3,1,14,1,3,(47,122),27)
 wall(555,109,18,1,0,1,2,(40,82))
 prop(529,242,20,3,3,3,2,(132,88))
 wall(488,211,11,7,0,1,1,(32,32))
@@ -154,11 +161,11 @@ finish((.94,1,.99))
 # Reading room with book stacks, maps, a scribe's copy desk and reading lamps.
 interior(6,672,480,hue(plank,.84,.87,.85),WOOD,1)
 for x0,count in [(71,4),(405,5)]:
- for j in range(count):prop(x0+20+j*40,149,14,2+j%3,3,1,3,(42,121))
-wall(316,114,18,3.8,0,1.3,1,(85,53))
+ for j in range(count):prop(x0+20+j*40,149,14,2+j%3,3.18,1,2.82,(42,121))
+wall(316,114,18,3,0,2,1,(85,53))
 mat(230,177,6,7,(.5,1.55,1.04))
 for y0 in [259,376]:
- for j in range(3):prop(81+40*j,y0,14,2+(j+(y0==376))%3,3,1,3,(42,103))
+ for j in range(3):prop(81+40*j,y0,14,2+(j+(y0==376))%3,3.18,1,2.82,(42,103))
 prop(515,356,20,3,3,3,2,(152,134))
 for x,y,u,v in [(471,278,7,1),(537,270,6,0),(508,329,6,1),(556,315,8,2)]:wall(x,y,11,u,v)
 candle(554,259,0)
@@ -184,14 +191,14 @@ finish((.85,.94,1.15),.85)
 # Banqueting kitchen with a hung pot on one hearth, a bread oven and pantry.
 interior(8,704,448,hue(flagstone,1.09,.74,.63),STONE,1)
 prop(147,154,9,0,0,4,5,(149,157))
-wall(148,146,9,2,6,3,1);wall(147,132,9,2,7,1,2)
+wall(147,145,9,2,6,3,1);wall(129,139,9,2,7,1,2)
 prop(340,153,9,7,2,3,3,(140,140))
 wall(343,143,9,6,6)
 for x in [143,340]:glow(x,138,126,(99,42,6))
 for x in (462,504):prop(x,144,14,1,3,1,3,(42,117))
 prop(602,165,11,0,0,3,3)
 prop(162,263,20,3,3,3,2,(180,103))
-for x,y,u,v in [(109,231,4,25),(155,228,9,26),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(40,40))
+for x,y,u,v in [(109,231,4,25),(155,228,10,25),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(40,40))
 prop(564,344,8,0,34,4,3,(155,113))
 wall(518,307,11,6,1);wall(591,308,19,3,2);wall(615,301,19,5,2)
 wall(560,70,11,6,29,4,1)
@@ -207,8 +214,8 @@ prop(525,165,12,0,10,4,2)
 wall(529,98,12,7,29,6,2,(135,54))
 prop(129,154,12,2,25,2,2,(98,90))
 prop(116,244,12,12,25,2,2,(115,91))
-wall(112,212,6,7,0,2,1)
-prop(503,283,12,13.25,32,1.75,1,(79,51))
+wall(112,212,6,7,0,1,1)
+prop(503,283,12,13.31,32,1.64,1,(79,51))
 prop(501,362,12,2,35,2,1,(112,54))
 prop(131,363,12,12,37,1,1,(62,62))
 finish((1,.95,1.04),.81)
@@ -229,10 +236,10 @@ interior(13,896,480,flagstone,STONE,1)
 door(176);door(720)
 stair(448,48,155,1)
 for x in (75,273,620,821):wall(x,109,7,18,3,1,1,(42,64))
-prop(140,400,8,9,20,2,4)
-prop(220,409,8,4,21.5,3,1.5)
-prop(302,403,8,2,22,1,2)
-prop(742,413,8,6,44,4,3)
+prop(140,400,8,9,20.48,2,3.45)
+prop(220,409,8,3,22,3,1)
+prop(302,403,8,2,14)
+prop(742,413,8,6.12,44,3.75,2.4,(156,103))
 prop(626,424,8,13,45,1,1)
 flag(301,118,10);flag(594,118,11)
 mat(400,299,3,4,(.86,.88,.92))
@@ -259,51 +266,42 @@ finish((1.02,.95,.99),.89)
 # Aster. South row is a bakery and ironmonger's yard, north row is food,
 # textiles, music and the stranded carter. All four edges of a stall are solid.
 start(10,1792,576,hue(stone,1.24,1.18,1.11),STONE,160,34,4)
-for u in [0,208,464,704,951,1207,1488,1696]:
+for u in [0,208,464,704,951,1207,1488]:
  j=[0,208,464,704,951,1207,1488,1696].index(u)
- width=[208,256,240,247,256,281,208,207][j]
+ width=[208,256,240,247,256,281,304,207][j]
  fill(tex(15,(1,20.1,13.2)[j%3],24,(2,1.65,1.55)[j%3],3),u,70,width,90)
  fill(tex(7,0 if j%2 else 3,4,3,3),u,0,width,73)
  for x in (u,u+width-10):fill(tex(8,1.005,27.6,.13,.33,(10,87)),x,73,10,87)
- for x in (u+48,u+width-48):wall(x,145,7,20,(0,1,2)[(x//48)%3])
+ for x in (u+48,u+width-48):
+  if min(abs(x-n) for n in [298,585,813,1451])>65:wall(x,145,7,20,(0,1,2)[(x//48)%3])
 for y in (175,382,526):
  fill(tex(7,2,3.16,1,.46),0,y,W,14)
 hit(0,160,W,30)
 hit(0,506,W,70)
-def tent(x,y,u):
- # Front is a counter sitting under canvas, with a set of wares hung at the back.
- prop(x,y,7,0,12,4,6,(136,177))
- wall(x,y-5,7,4,u,4,3,(129,92))
-tent(298,254,12);tent(1451,254,15)
+# Main boulevard. A public spring, guild entrances and the carter's loading yard.
+for j,x in enumerate([298,585,813,1451]):
+ wall(x,161,0,11,14,2,2,(91,93))
+ for side in (-1,1):
+  if j==0 or j==3:prop(x+side*64,232,3,7,17,1,2,(41,82),24)
+  else:prop(x+side*64,222,8,2 if j==1 else 3,14,1,1,(42,45))
+ prop(x,249,8,6,35,2,2,(94,45))
 prop(126,248,8,0,16,2,2,(86,84))
-for x in [388,403,418]:prop(x,252-abs(403-x),8,2,14,1,1)
-def awning(x,y,u):
- # Canvas and a matching, complete section of oak counter.
- a=tex(8,1,25,2,5,(110,148))
- if u!=1:a.paste(tex(8,u,25,2,2.65,(110,78)),(0,0))
- object(a,x,y)
-awning(585,247,1)
-wall(589,226,11,1,22,3,1)
-awning(813,250,11)
-wall(814,225,11,4,25,3,1)
-prop(962,252,8,4,23.1,3,1.9)
-prop(1188,254,8,6,41,4,3,(178,129))
-wall(1188,198,11,3,0,2,2,(77,68))
-prop(1301,254,8,14,46)
-wall(1678,142,7,22,11,1,1)
+for x in [412,435]:prop(x,249,8,2,14)
+prop(962,252,8,4.2,23.1,2.69,1.9)
+prop(1188,254,8,6.12,44,3.75,2.4,(178,123))
+wall(1188,204,11,3,0,2,2,(69,53))
+prop(1301,254,8,13,45)
 prop(1595,247,7,14,12,2,1)
-# Each selling surface uses the entire sprite for its obstacle, including the canopy.
+# One public bread board and the scrap scales retain their quest approaches.
 prop(209,484,8,0,34,4,3,(158,105))
-for k in range(7):wall(157+(k%4)*32,414+(k//4)*30,11,4+k%5,25)
+for k in range(7):wall(157+(k%4)*32,417+(k//4)*30,11,4+k%5,25)
 wall(254,449,11,8,26)
-awning(420,500,6)
-wall(418,469,11,6,26,3,1)
-prop(571,502,8,7,22,2,2,(101,99))
-for x in (730,922):
- prop(x,487,7,17,4,1,2,(47,93))
+prop(420,500,11,0,0,3,3,(107,99))
+prop(571,502,8,6.12,41,3.75,2.4,(145,105))
+for x in (730,922):prop(x,487,7,17,4,1,2,(47,93))
 prop(827,488,8,0,18,2,2,(111,113))
-for x in (664,986,1581):prop(x,504,7,15,12)
-prop(1117,479,8,.55,24,3.44,1,(141,45))
+for x in (664,1581):prop(x,504,7,15,12)
+prop(1117,479,8,6,35,2,2,(118,50))
 prop(1356,503,8,0,34,4,3,(147,110))
 wall(1356,440,11,7,1,1,1,(44,44))
 wall(1310,450,12,3,28);wall(1403,454,12,7,28)
@@ -344,6 +342,7 @@ while True:
  if name.startswith(('solid','zone')):base[name]=Image.open(io.BytesIO(raw[p:p+size]))
  p+=(size+3)&~3
 for z in (1,2,3):
+ if z!=3:base[f"zone{z}.png"]=Image.open(f"assets/field{z}.png")
  img=base[f'zone{z}.png'].convert('RGBA');W,H=img.size
  m=np.array(base[f'solid{z}.png'].convert('L'))
  Y,X=np.indices(m.shape)
@@ -352,44 +351,158 @@ for z in (1,2,3):
  if z==1:
   hit(0,0,W,247);hit(0,372,W,H-372)
   hit(742,192,117,67)
-  # A spare wheel at the roadside, the tilted single-axle cart is in the archived map.
-  prop(770,257,8,13,45,1,1,(30,30))
+  # Cart and loose wheel are already part of the graded woodland scene.
+  depth_start(W,H)
+  for x,y,t in [(802,250,tex(8,6.12,44,3.75,2.4)),(725,253,tex(8,13,45)),(1241,254,tex(8,5,2,1,2)),(169,418,Image.open('assets/ex10.png'))]:
+   t=t.crop(t.getbbox());u=x-t.width//2
+   depth.paste((0,y>>8,y&255),(u,y-t.height,u+t.width,y),t.getchannel('A'))
+  depth_save(z)
+
  elif z==2:
   hit(0,0,W,260);hit(421,240,96,109);hit(0,552,W,120)
   hit(91,224,216,56);hit(468,230,212,45);hit(847,229,262,44)
   hit(349,207,72,63)
   hit(399,419,297,40)
   hit(427,487,211,90)
-  prop(348,262,8,14,45,1,1,(32,32))
+
  else:
   hit(0,0,W,216);hit(0,0,298,H);hit(502,0,W-502,H)
   hit(0,216,358,46);hit(443,216,357,46)
  img.convert('RGB').save(f'assets/zone{z}.png')
  mask.save(f'assets/solid{z}.png')
 
-# Lower trading circuits, joined to the original street at several points.
-for z,lanes,stalls in [(10,[335,1034,1225,1505],[170,529,930,1370,1644]),(2,[340,755],[148,481,630,902,1072])]:
+# Shop doors on the trade circuits. Separate room ids keep local travel reversible.
+def plate(i,x,y,n=30,deep=0):
+ a=Image.open(f'assets/icon{i}.png').convert('RGBA')
+ a=a.resize((round(a.width*n/max(a.size)),round(a.height*n/max(a.size))),0)
+ object(a,x,y,deep,0)
+def shopfront(x,w,j,city):
+ roof=tex(15,1,1+7*(j%3),3,2,(w,54))
+ # Slate roofs with copper trim and a common stone sill.
+ u=x-w//2
+ fill(tex(15,1,24,2,3),u+5,578,w-10,125)
+ cut(u+5,578,w-10,124,40 if city else 5)
+ for i in (u+4,u+w-14):
+  put(tex(3,6.3,3.01,.33,3,(10,114)),i,590)
+ put(hue(roof,*[(.77,1.13,1.17),(1.42,.92,.69),(1.18,.9,1.35),(1.2,.96,.65),(.71,1.16,.96)][j]),u,538)
+ cut(u,589,w,6,153)
+ for i in (-1,1):
+  if w>=162:wall(x+i*(w//2-35),671,3,4,15,1,2,(31,54))
+  else:wall(x+i*44,668,8,13,2,1,1,(22,33))
+ wall(x,702,0,11,14,2,2,(67,75))
+ wall(x,632,8,6,0,1,1,(50,41))
+ plate([0,1,3,4,2][j],x,627,25)
+ hit(u,538,w,166)
+for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1370,182),(1644,189)]),(2,[340,755],[(148,218),(481,148),(630,125),(902,156),(1072,164)])]:
  old=Image.open(f'assets/zone{z}.png').convert('RGBA')
  W,H=old.width,880
- img=Image.new('RGBA',(W,H));put(old,0,0)
+ img=Image.new('RGBA',(W,H),'#342939');put(old,0,0)
+ depth_start(W,H)
+ if z==10:depth.paste(Image.open('assets/depth10.png'),(0,0))
+ else:
+  for x,y,t in [(363,246,ImageOps.mirror(tex(8,6.12,41,3.75,2.4))),(481,336,tex(8,0,13,2,2)),(481,269,tex(8,8.22,14,2.31,2,(93,42))),(759,251,Image.open('assets/ex7.png'))]:
+   t=t.crop(t.getbbox());u=x-t.width//2
+   depth.paste((0,y>>8,y&255),(u,y-t.height,u+t.width,y),t.getchannel('A'))
  mask=Image.new('L',(W,H),255);mask.paste(Image.open(f'assets/solid{z}.png'),(0,0));d=ImageDraw.Draw(mask)
  city=z==10
  floor=hue(stone,1.14,1.09,1.04) if city else old.crop((539,314,606,370))
  material=STONE if city else GRIT
  if city:fill(hue(stone,.69,.71,.78),0,568,W,312)
- else:put(old.crop((0,445,W,672)),0,653)
+ else:
+  fill(old.crop((0,601,W,664)),0,599,W,281)
+  hit(0,521,W,359)
  fill(floor,0,693,W,132);hit(38,693,W-76,128,material)
  for x in lanes:
-  y=379 if city else 380
-  r=33 if city else 48;fill(floor,x-r,y,r*2,760-y);hit(x-r+2,y,r*2-4,760-y,material)
- for j,x in enumerate(stalls):
-  canopy=tex(8,1,25,2,5,(120,159))
-  canopy.paste(hue(canopy.crop((0,0,120,84)),*[(.48,1,1),(1,.7,.56),(.88,.65,1),(1,.96,.76),(.63,1,.56)][j]),(0,0))
-  object(canopy,x,703)
-  icon=Image.open('assets/icon%d.png'%[0,1,3,4,2][j]).convert('RGBA')
-  icon.thumbnail((30,30));object(icon,x,670,0,0)
+  y=390 if city else 381
+  r=33 if city else 43
+  if city:
+   fill(floor,x-r,y,r*2,750-y)
+   for edge in (x-r-4,x+r):cut(edge,y,4,693-y,96)
+  else:
+   # Dappled edges where the track meets the forest.
+   track=Image.new('RGBA',(120,355));tmp=img;img=track;fill(floor,0,0,120,355);img=tmp
+   v,u=np.indices((355,120))
+   alpha=np.clip((54-abs(u-60+np.sin(v*.06)*3)-3*np.sin(v*.11)-2*np.cos(v*.64))*17,0,255)*np.clip(v/18,0,1)
+   img.paste(track,(x-60,y),Image.fromarray(alpha.astype('uint8')))
+  hit(x-r+2,y,r*2-4,760-y,material)
+ for j,(x,w) in enumerate(shops):shopfront(x,w,j,city)
  if city:
   fill(tex(21,4,0,3,2),0,827,W,53)
- else:
-  put(old.crop((0,604,W,660)),0,824)
+  for x in (52,720,1130,1750):prop(x,716,3,7,17,1,2,(45,84),23)
+ else:put(old.crop((0,604,W,660)),0,824)
+ depth_save(z)
  img.convert('RGB').save(f'assets/zone{z}.png');mask.save(f'assets/solid{z}.png')
+
+def table(x,y,w=132):prop(x,y,20,3,3,3,2,(w,74),48)
+def jars(x,y):
+ for u in range(4):wall(x+u*26,y,11,6+u,19)
+def rack(x,y):
+ prop(x,y,12,2,25,2,2,(98,88),31)
+def foliage(x,y):
+ prop(x,y,3,7,17,1,2,(51,97),21)
+for z in range(14,24):
+ j=(z-14)%5;country=z>=19
+ wood=j in (0,2,3)
+ interior(z,640,448,(plank if country else oak) if wood else ash,WOOD if wood else STONE,'oak' if wood else 'vault')
+ center=320 if not country else 287
+ mat(center-80,210,5,5,[(.39,1.6,1.46),(.94,.79,.74),(.72,.93,1.64),(.96,1.03,.73),(.57,1.1,1.58)][j])
+ if j!=1:lightwindow(center)
+ for x in [center-98,center+98]:
+  candle(x,121,2)
+ table(center,222,204)
+ wall(center-68,190,11,6,1)
+ plate([0,1,3,4,2][j],center+68,197,33)
+ if j==0:
+  for x in (86,128,170,480,522,564):prop(x,151,14,1,3.18,1,2.82,(42,114))
+  table(116,259);jars(76,231)
+  prop(512,257,9,0,11,2,2,(91,81))
+  glow(508,219,109,(10,83,71))
+  foliage(92,358);foliage(550,355)
+  table(442 if country else 464,356,116)
+  for u in (0,1,2):wall((405 if country else 427)+34*u,327,11,4+u,29)
+ elif j==1:
+  prop(center,150,12,12,4,4,4,(144,114))
+  wall(center,80,12,0,0,4,4,(140,79))
+  glow(center,103,161,(149,53,7))
+  rack(118,163);prop(511,158,12,0,10,4,2)
+  prop(113,258,12,12,25,2,2,(116,87))
+  prop(511,260,12,13.31,32,1.64,1,(104,60))
+  prop(503,364,12,2,35,2,1,(124,57))
+  prop(115,361,12,12,37,1,1,(77,77))
+ elif j==2:
+  for u in range(5):
+   wall(69+25*u,130,8,(4-u if country else u),38,1,3,(26,105))
+  for x in (476,523,570):prop(x,150,14,0,3.18,1,2.82,(47,120))
+  table(125,241);table(512,242)
+  wall(121,212,11,6,0);wall(517,219,11,8,2)
+  for x in [118,512]:prop(x,358,3,5,13,2,2,(120,97))
+  wall(512,97,8,6,5,1,1)
+ elif j==3:
+  prop(118,169,9,0,0,4,5,(152,149))
+  glow(118,124,142,(92,47,12))
+  bed=tex(3,3,7,2,3,(112,155))
+  object(hue(bed,1,.86,.85) if country else hue(bed,.64,1,1.6),524,222)
+  table(122,301);wall(92,274,11,3,17);wall(142,272,11,5,27)
+  prop(117,365,8,6,35,2,2,(111,44))
+  prop(510,351,11,0,0,3,3,(124,114))
+  wall(118,158,9,2,6,3,1);wall(95,148,9,2,7,1,2)
+ else:
+  for x in (96,533):prop(x,168,6,6,8,1,2,(58,109))
+  for x in (159,463):flag(x,124,10 if country else 14)
+  table(121,261);table(505,261)
+  for n,x in enumerate((87,150,469,537)):plate(([2,23,24,26] if country else [25,26,23,24])[n],x,235,49)
+  rack(118,365);rack(515,365)
+ if country:
+  wall(405,105,18,1,0,1,2,(33,68))
+  if j==0:prop(141,382,8,2,14)
+  if j==2:wall(125,216,11,6,1)
+  if j==0:wall(135,228,11,4,29)
+  if j==4:wall(175,209,11,7,1)
+  if j==3:plate(32,116,271,22)
+ else:
+  if j==2:
+   for x in (454,490,527,565):wall(x,117,8,2+(x%3),38,1,3,(32,74))
+  if j==0:wall(118,105,11,4,29,2,1)
+  if j==3:wall(441,118,18,2,0,1,2,(40,80))
+ glow(center,213,157,[(18,53,45),(55,22,11),(42,16,43),(56,31,8),(23,33,55)][j])
+ finish((1.05,.96,.86) if country else (.98,.98,1.02),.88)

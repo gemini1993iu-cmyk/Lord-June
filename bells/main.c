@@ -47,9 +47,13 @@ static Img load(char*name){
  return im;
 }
 static void loadPrints(void);
-static Img icons[12];
-static Img fonts[9],people,steel,maps[14],masks[14],cow,bird;
-static byte *widths[9];
+static Img trainer,raider,tempered,mounts[33],icons[33],exhibit[20],codex,vellum,mariner,depth[24];
+// A single per-actor depth test covers clothes, both hands and weapons.
+static int foot,depthX,depthY;
+static Img cover;
+static float bearing,received;
+static Img fonts[11],people,steel,maps[24],masks[24],cow,bird;
+static byte *widths[11];
 static inline U mix(U a,U b,int k){
  U s=256-k;
  return ((((a&0xff00ff)*s+(b&0xff00ff)*k)>>8)&0xff00ff)|((((a&0xff00)*s+(b&0xff00)*k)>>8)&0xff00);
@@ -88,6 +92,10 @@ static void sprite(Img im,int x,int y,int w,int h,int u,int v,int sw,int sh,int 
  U *q=im.p+(v+(j*sh)/h)*im.w+u,*p=pix+(j+y)*W;
  for(int i=hi(0,-x);i<lo(w,W-x);i++){
  U b=q[((flip?w-1-i:i)*sw)/w],a=b>>24;if(!a)continue;if(color)b=color;
+ if(foot&&cover.p){
+  int sx=depthX+(i+x)/2,sy=depthY+(j+y)/2;
+  if((cover.p[sy*cover.w+sx]&65535)>foot)continue;
+ }
  p[i+x]=a==255?b:mix(p[i+x],b,a);
  }}}
 static int len(int f,const char*s){int w=0;for(;*s&&*s!='\n';s++)w+=widths[f][*s-32];return w;}
@@ -149,9 +157,16 @@ static void init(){
 #endif
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
+ for(int i=9;i<11;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
+ each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
+ codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
+ each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
- each(i,icons){sprintf(b,"icon%d.png",i);icons[i]=load(b);}dressCourt();loadPortraits();people=load("people.png");steel=load("steel.png");loadPrints();cow=load("cow.png");bird=load("bird.png");
- each(i,maps){sprintf(b,"zone%d.png",i);maps[i]=load(b);sprintf(b,"solid%d.png",i);masks[i]=load(b);}
+ each(i,icons){sprintf(b,"icon%d.png",i);icons[i]=load(b);}trainer=load("trainer.png");raider=load("raider.png");tempered=load("tempered.png");
+ int handles[]={1,7,12,13,14,15,16,17,18,19,20,21,27,28};
+ each(i,handles){sprintf(b,"grip%d.png",handles[i]);mounts[handles[i]]=load(b);}
+ dressCourt();loadPortraits();people=load("people.png");steel=load("steel.png");loadPrints();cow=load("cow.png");bird=load("bird.png");
+ each(i,maps){sprintf(b,"zone%d.png",i);maps[i]=load(b);sprintf(b,"solid%d.png",i);masks[i]=load(b);if(depth[i].p&&(depth[i].w!=maps[i].w||depth[i].h!=maps[i].h))exit(9);}
  each(i,clips){sprintf(b,"s%d.ogg",i);Asset*a=get(b);int sr,ch;
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
  if(sr!=24000||(ch!=1&&ch!=2)||clips[i].n<=0){fprintf(stderr,"error %s\n",b);exit(1);}}
@@ -210,13 +225,13 @@ static int speaker,melody,dialog,menu,nearby,camx,camy,walking,duel,botdir,botwa
 static float guardtime,clockgame,walkTime,walkbeat,blade,inv,post,botx,boty,botblade,cooldown,warning,stagger,flash,stun,fx,fy,notice,fade,since,headtime,endtime;
 static char toast[160];
 static void say(char*s){snprintf(toast,sizeof toast,"%s",s);notice=2.7f;}
-static void talk(int j){speaker=j==90?16:j==205||j==202?3:j==707?3:j==706?6:j;dialog=j;choice=0;walking=0;flash=0;blade=0;notice=0;since=0;headtime=0;sound(18,.044);}
+static void talk(int j){speaker=j==90?16:j==205||j==202?3:j==707?3:j==706?6:j;dialog=j;choice=0;walking=0;flash=0;blade=0;notice=0;since=0;headtime=0;if(j==30||j==31||j==48||j==27||j==33||j==49)sound(15,.24);else sound(18,.044);}
 static void closeTalk(){dialog=choice=0;save(1);}
 static void zone(int z,int x,int y,int dir){
- g.zone=z;g.x=x;g.y=y;g.face=dir;walking=0;walkbeat=walkTime=0;
+ received=0;g.zone=z;g.x=x;g.y=y;g.face=dir;walking=0;walkbeat=walkTime=0;
  notice=blade=botblade=flash=inv=since=post=stun=warning=0;duel=won=0;fade=.58f;headtime=2.3f;
  save(1);}
-static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I"};
+static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron"};
 static const char*names[]={"Lord June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -234,26 +249,45 @@ static NPC obj[]={
 {7,320,191,0,0,"Sheet music"},{8,519,333,0,0,"Read the ledger"},{9,111,237,0,0,"Tiny sword"},{6,508,346,0,0,"Royal decree"},
  {10,205,408,0,0,"Eighth loaf"},{10,1360,404,0,0,"Scrap dealer's scales"},
  {1,169,349,0,0,"A mark in the bark"},
-{10,170,701,0,0,"Moon Apothecary"},
-{10,529,701,0,0,"Royal Forge"},
-{10,930,701,0,0,"Silk House"},
-{10,1370,701,0,0,"The Brass Hart Inn"},
-{10,1644,701,0,0,"West Armoury"},
-{2,148,701,0,0,"Hedge Remedies"},
-{2,481,701,0,0,"Village Forge"},
-{2,630,701,0,0,"Wool & Linen"},
-{2,902,701,0,0,"The Bell Inn"},
-{2,1072,701,0,0,"Oak & Iron"},
-{4,492,164,0,0,"Inspect clock"},{6,132,302,0,0,"Read register"},{9,120,327,0,0,"Read order"},{10,827,489,0,0,"Drink at fountain"},{2,759,264,0,0,"Check hayrick"}};
+{14,320,219,0,0,"Trade at Moon Apothecary"},
+{15,320,219,0,0,"Trade at Royal Forge"},
+{16,320,219,0,0,"Trade at Silk House"},
+{17,320,219,0,0,"Trade at The Brass Hart Inn"},
+{18,320,219,0,0,"Trade at West Armoury"},
+{19,287,219,0,0,"Trade at Hedge Remedies"},
+{20,287,219,0,0,"Trade at Village Forge"},
+{21,287,219,0,0,"Trade at Wool & Linen"},
+{22,287,219,0,0,"Trade at The Bell Inn"},
+{23,287,219,0,0,"Trade at Oak & Iron"},
+{4,492,164,0,0,"Inspect clock"},{6,132,302,0,0,"Read register"},{9,120,327,0,0,"Read order"},{10,827,489,0,0,"Drink at fountain"},{2,759,264,0,0,"Check hayrick"},
+{14,512,257,0,0,"Study the cauldron"},
+{15,511,260,0,0,"Inspect anvil"},
+{16,506,242,0,0,"Feel the cloth"},
+{17,524,222,0,0,"Inspect bed"},
+{18,118,365,0,0,"Study the rack"},
+{19,512,257,0,0,"Study the cauldron"},
+{20,511,260,0,0,"Inspect anvil"},
+{21,506,242,0,0,"Feel the cloth"},
+{22,524,222,0,0,"Inspect bed"},
+{23,118,365,0,0,"Study the rack"}};
 static int human(int i){return (i>0&&i<=8)||(i>=16&&i<=26);}
 #include "market.h"
+static int solid(float,float);
 static void play(int fresh){
  received=0;gift=-1;
  speaker=0;
  guardtime=0;obj[GUARD].x=fresh||g.guard!=2?389:425;
  mode=GAME;menu=dialog=choice=paused=practiced=0;
  if(fresh){g=(Save){.version=260,.gold=36,.hp=3,.maxhp=3};zone(4,287,255,3);soundAt(57,.42,.38);}
- else{zone(g.zone,g.x,g.y,g.face);if(g.guard==1)talk(205);}
+ else{
+  // A 2.6 save can be standing where the new shop walls were built.
+  if((g.zone==2||g.zone==10)&&solid(g.x,g.y)){
+   if(g.y>480){g.x=529;g.y=780;}
+   else {g.x=322;g.y=330;}
+  }
+  zone(g.zone,g.x,g.y,g.face);if(g.guard==1)talk(205);
+ }
+ bearing=g.face*PI/2;
  age=0;}
 static int visible(int i){return obj[i].z==g.zone&&(i!=TOLL||!g.toll);}
 static int nearest(){
@@ -486,12 +520,14 @@ static void update(){
  loop(0,4,0);loop(1,5,0);
  if(age>1.36)titlepage();
  return;}
+ float target=g.face*PI/2,delta=atan2f(sinf(target-bearing),cosf(target-bearing));
+ bearing=remainderf(bearing+delta*(1-expf(-13*dt)),PI*2);
  int z=g.zone;
  woodEcho=z==1||z==3;room=z==0||(z>=4&&z<=9)||z>=12;
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
  float volumeMusic=dialog==818||dialog==819?.045:menu?.16:dialog?.22:.35;
- loop(0,duel?38:score[z],volumeMusic);
- int air=z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
+ loop(0,duel?38:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
+ int air=z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
  float bed=z==9?.26:z==1?.21:z==11?.052:z==3?.16:.118;
  loop(1,air,bed*(dialog?.62:1));
  // The anvil is beyond the east side of the service court. At Mondu the
@@ -499,7 +535,7 @@ static void update(){
  static float nextPlaceSound;
  if(!menu&&!dialog&&now>=nextPlaceSound){
    nextPlaceSound=now+4.8+3*rng((int)now);
-   if(z==9||(z==13&&g.x>580))soundAt(12,z==9?.31:.13,z==9?-.12:.65);
+   if(z==15||z==20||z==9||(z==13&&g.x>580))soundAt(12,z==9?.31:.13,z==9?-.12:.65);
    if(z==2&&fabsf(g.x-627)<340)soundAt(64,.17,clamp((627-g.x)/440,-.6,.6));
    if(z==7)soundAt(66,.085,.36);
    if(z==1&&fabsf(g.x-467)<185)soundAt(63,.092,clamp((467-g.x)/300,-.62,.62));
@@ -515,6 +551,7 @@ static void update(){
  if(choice==2)quit=1;}}
  return;}
  if(dialog){
+ if(key[ESC]&&((dialog>=27&&dialog<=36)||(dialog>=47&&dialog<=61)||dialog==ROAD||dialog==SIGN)){closeTalk();return;}
  if(dialog>=37&&dialog<=46){
   cursor(2);if(key[ESC]||(key[ACT]&&choice))closeTalk();
   else if(key[ACT])buy((dialog-37)%5);
@@ -564,28 +601,54 @@ static void update(){
 
 static int X(float x){return 2*((int)x-camx);}
 static int Y(float y){return 2*((int)y-camy);}
-static void figure(int id,int x,int y,int d,int index,int hurt){
+static void body(int id,int x,int y,int d,int index,int hurt){
  if(x< -128||x>W+128||y< -70||y>H+186)return;
- int prop=id==1||id==5||id==17?7:id==2||id==6?8:id==7||id==8?11:id==20?9:id==22||id==23?1:-1;
- if(id==0&&g.gear&8)icon(3,x,y-39,54);
- if(id==0||id==6){
- const int group[]={0,2,3,4,6,7,8,10,11};
- int u=index%10*128,v=128*(4*(group[id]+index/10)+d);
- oval(x,y-6,34,10,0x101729,76);oval(x,y-6,24,6,0x101729,70);
- int armed=index<10&&(((id==0||id==3)&&g.guard==1)||((id==0||id==6)&&duel));
- if(armed)sprite(steel,x-64,y-122,128,128,(index%10)*64,d*64,64,64,0,0);
- sprite(people,x-128,y-186,256,256,u,v,128,128,0,hurt?0xffdfbc:0);
- if(!id&&(g.gear&4))icon(2,x-31,y-42,37);
- if(!id&&!armed&&index<10)icon((g.gear&2)?1:7,x+(d==1?-31:31),y-47+2*(index%2),45);
- if(id==6&&!armed&&index<10)icon(8,x+33,y-52,51);
- if(armed)sprite(steel,x-64,y-122,128,128,(index%10)*64,d*64+256,64,64,0,0);
- return;}
- oval(x,y-6,32,9,0x101729,86);
- if(id==GUARD&&g.guard==1)sprite(steel,x-64,y-122,128,128,(index%10)*64,d*64,64,64,0,0);
- sprite(folk[id],x-64,y-122,128,128,(index%2)*64,d*64,64,64,0,0);
- if(prop>=0&&d!=0&&!(id==3&&g.guard==1))icon(prop,x+(d==1?-1:1)*33,y-52,54);
- if(id==7||id==22)icon(2,x-27,y-42,40);
- if(id==GUARD&&g.guard==1)sprite(steel,x-64,y-122,128,128,(index%10)*64,d*64+256,64,64,0,0);
+ int fight=(!id&&(duel||g.guard==1))||(id==6&&duel)||(id==3&&g.guard==1);
+ int stride=index<2?index:index<10?(int[]){0,1,2,1,0,-1,-2,-1}[index-2]:0;
+ int armY=y-38+(index<2?index:abs(stride));
+ // Right hand changes sides across the back. Side views put the far arm behind the torso.
+ int right=d==0?1:d==2?-1:d==1?-1:1;
+ int held=id==1?14:id==2?21:id==3?16:id==5?12:id==6?18:id==7?19:id==8?20:id==17?13:id==18?15:id==20?28:id==22?27:id==23?17:!id?(g.gear&2?1:7):-1;
+ int shield=!id?(g.gear&4?2:-1):id==7?24:id==22?23:id==3?26:id==23?25:-1;
+ oval(x,y-5,32,9,0x101729,86);
+ int side=d&1;
+ if(!id&&(g.gear&8)&&d!=0)icon(3,x+(d==1?11:d==3?-11:0),y-42,53);
+ for(int front=0;front<2;front++){
+  if(front){
+   if(id==0||id==6){
+    int row=(id?8:0)+index/10;
+    sprite(people,x-128,y-186,256,256,index%10*128,128*(4*row+d),128,128,0,hurt?0xffdfbc:0);
+   }else sprite(folk[id],x-64,y-122,128,128,(index%2)*64,d*64,64,64,0,0);
+   if(!id&&(g.gear&8)&&!d)icon(3,x,y-39,44);
+  }
+  if(fight&&index<10){
+   Img bladeSet=id==6?raider:id==3?trainer:g.gear&2?tempered:steel;
+   sprite(bladeSet,x-64,y-122,128,128,index*64,d*64+front*256,64,64,0,0);
+  }
+  if(held>=0&&!fight&&front==(d==2||d==3)){
+   int pole=held==7||(held>=12&&held<=15)||held==19||held==20;
+   int grip=x+right*(side?22+stride*3:24);
+   int h=pole?88:held==21||held==28?54:65;
+   int w=pole?23:36;
+   Img a=mounts[held];
+   int v=armY-(pole?53:h-13);
+   // Plant the butt on the stride, then carry it through the next step.
+   int lean=right*(pole?10+stride*2:13);
+   for(int j=0;j<h;j++){
+    int dx=lean*(armY-v-j)/h;
+    sprite(a,grip-w/2+dx,v+j,w,1,0,j*a.h/h,a.w,1,right<0,0);
+   }
+  }
+  if(shield>=0&&front==(d==2||d==1)){
+   int w=side?18:d==0?27:36,h=shield==24?55:42;
+   int sx=x+(side?(d==1?-1:1)*(18-3*stride):-right*23);
+   Img a=icons[shield];
+   sprite(a,sx-w/2,armY-h/2-2,w,h,0,0,a.w,a.h,d==1,0);
+  }
+ }
+}
+static void figure(int id,int x,int y,int d,int index,int hurt){
+ foot=camy+y/2;body(id,x,y,d,index,hurt);foot=0;
 }
 static int swipe(float f){
  return f>.33?10:f>.26?11:f>.20?12:f>.14?13:f>.075?14:15;}
@@ -609,7 +672,9 @@ static void person(int id){
  figure(a.who,nx,ny,d,index,id==TOLL&&duel&&stagger>.27);
 }
 static void sky(int z){
- if(z==8||z==9||z==4){
+ if(z==15||z==20||z==17||z==22){
+  glow(X(z==15?320:z==20?287:118),Y(z==15||z==20?112:138),148,0xff7c21,26+11*sinf(14*now)+5*sinf(27*now));
+ }else if(z==8||z==9||z==4){
  int u=z==4?566:z==9?335:148,v=z==4?166:z==9?124:132;
  glow(X(u),Y(v),z==4?110:158,0xff7320,28+7*sinf(14*now)+4*sinf(29*now));
  }else if(z==0){
@@ -651,6 +716,12 @@ static void world(){
  int z=g.zone;Img a=maps[z];
  camx=clamp(g.x-W/4,0,a.w-W/2);camy=clamp(g.y-H/4-19-((z==2||z==10)?clamp((g.y-493)*.32,0,70):0)+(dialog?31:0),0,a.h-H/2);
  sprite(a,0,0,W,H,camx,camy,W/2,H/2,0,0);
+ cover=depth[z];depthX=camx;depthY=camy;
+ if(z>=14){
+  int u=X(z<19?320:287);foot=177;
+  sprite(folk[z+13],u-64,Y(177)-122,128,128,64*((int)(clockgame*1.1)%2),128,64,64,0,0);
+  foot=0;
+ }
  if(z==2){
  int x=X(627),y=Y(419);oval(x,y-10,59,16,INK,79);
  sprite(cow,x-128,y-176,256,256,128*((int)(clockgame*2.2)%4),128,128,128,0,0);
@@ -670,11 +741,13 @@ static void world(){
  if(inv>1.04)box(0,0,W,H,0xe4433d,54*(inv-1.04)/.18);
 }
 static const char*goal(){
+ if(g.zone>=14)return "E to trade or inspect    South steps to leave";
  if(g.zone==4)return g.watch?"Press E at the south steps":"A knock at thy door";
  if(g.zone==5)return "Take the south stair to the Crown landing";
  if(g.zone==12)return !g.mission?"West door    Seek the King":g.guard!=2?"West door    See Sir Alden":"South stair    Descend to the lower court";
  if(g.zone==13)return g.guard==2?"South steps    Cross the capital":"North stairs    Return to the King's floor";
  if(g.zone>=6&&g.zone<=9)return "Press E at the south steps to leave";
+ if((g.zone==2||g.zone==10)&&g.y>518)return "Enter a shop with E    North to the main road";
  if(g.zone==10)return g.guard!=2?"West to the castle    East to the city gate":"Head east through the market to the gate";
  if(g.zone==11)return g.guard!=2?"Go west to the King and Sir Alden":!g.pass?"Show thy writ to Captain Brann":g.pass==1?"Speak with Hugh farther east":"Go east into the forest";
 
@@ -696,9 +769,9 @@ static void hud(){
  text(2,35,34,places[g.zone],GOLD);
  text(0,35,66,s,CREAM);text(2,661,34,"Tab   Journal",CREAM);
  if(g.zone==2||g.zone==10){
- for(int i=37;i<=46;i++)if(visible(i)){
-  int x=X(obj[i].x),y=Y(615);
-  if(x>110&&x<W-110&&y>108&&y<520)mark(x,y,obj[i].label);
+ each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
+  int x=X(doors[i].x),y=Y(573);
+  if(x>110&&x<W-110&&y>108&&y<520)mark(x,y,places[doors[i].to]);
  }
  int lanes[]={335,1034,1225,1505,340,755};
  for(int j=g.zone==2?4:0;j<(g.zone==2?6:4);j++){

@@ -2,13 +2,13 @@
 import hashlib, json, pathlib, os
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
-path = Path("out/Lord-June-Build-2.6.exe")
+path = Path("out/Lord-June-Build-2.6.1.exe")
 pak = Path("june.pak").read_bytes()
 exe = path.read_bytes()
 def entry(data):
     return dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
 manifest = dict(file=path.name, **entry(exe), pack=dict(offset=exe.index(pak), **entry(pak)), parts=[])
-step=9800000
+step=9950000
 for n, start in enumerate(range(0, len(exe), step)):
     data = exe[start:start+step]
     name = f"{path.name}.{n:02d}"

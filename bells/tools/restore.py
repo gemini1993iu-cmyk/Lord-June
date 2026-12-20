@@ -14,6 +14,18 @@ pak = checked(exe[base:base+pack["bytes"]], pack)
 Path("out").mkdir(exist_ok=True)
 Path("out",manifest["file"]).write_bytes(exe)
 Path("assets").mkdir(exist_ok=True)
+# Only replace unmodified 2.6 content when upgrading. Leave custom work in place.
+previous={}
+if not Path('assets/zone23.png').exists() and Path('assets/zone13.png').exists():
+    old=b''.join(p.read_bytes() for p in sorted(Path('release').glob('Lord-June-Build-2.6.exe.??')))
+    if hashlib.sha256(old).hexdigest()=='f998130f53f97d05b7496519762502aff3d33b2fe47485b644e05cfc4972e4bd':
+        off=326464
+        while True:
+            key,n=struct.unpack_from('<24sI',old,off)
+            if not n:break
+            off+=28
+            previous[key.rstrip(b'\0').decode()]=old[off:off+n]
+            off+=(n+3)&~3
 pos = cnt = 0
 while pos+28 <= len(pak):
     name, length = struct.unpack_from("<24sI",pak,pos)
@@ -22,7 +34,7 @@ while pos+28 <= len(pak):
     if not name: break
     if not all(c.isalnum() or c in "._-" for c in name) or name in ['.','..'] or pos+length>len(pak):raise ValueError(name)
     target=Path("assets",name)
-    if not target.exists():target.write_bytes(pak[pos:pos+length])
+    if not target.exists() or (name in previous and target.read_bytes()==previous[name]):target.write_bytes(pak[pos:pos+length])
     pos += (length+3)&~3
     cnt+=1
 if pos!=len(pak):raise ValueError("Unexpected pack size")

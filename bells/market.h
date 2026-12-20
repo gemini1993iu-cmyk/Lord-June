@@ -1,6 +1,6 @@
 // Shop entries are paired with the counters on the southern circuits.
 static int gift=-1;
-static float received;
+
 static int ware[]={0,1,3,4,2};
 static int cost[]={4,14,6,3,9};
 static const char *offer[]={"Red cordial   /   Q to drink","Tempered sword   /   stronger blows","Amber mantle   /   faster running","Supper and a bed   /   full health","Oak shield   /   blocks one blow"};

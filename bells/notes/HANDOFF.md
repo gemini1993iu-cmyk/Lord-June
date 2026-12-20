@@ -1,4 +1,4 @@
-Current release • [Build 2.6](BUILD26.md)
+Current release • [Build 2.6.1](BUILD261.md)
 
 # Continuing The Bells of Melior
 

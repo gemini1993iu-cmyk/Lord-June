@@ -27,7 +27,27 @@ static const Passage doors[]={
  {1,1390,304,2,89,346,3,"Mondu"},
  {2,18,339,1,1323,304,1,"The King's Way"},
  {2,1200,351,3,400,642,0,"Climb to Lorkarada"},
- {3,400,709,2,1121,349,1,"Return to Mondu"}
+ {3,400,709,2,1121,349,1,"Return to Mondu"},
+ {10,170,701,14,320,333,0,"Enter Moon Apothecary"},
+ {14,320,422,10,170,782,2,"Return to Aster"},
+ {10,529,701,15,320,333,0,"Enter Royal Forge"},
+ {15,320,422,10,529,782,2,"Return to Aster"},
+ {10,874,701,16,320,333,0,"Enter Silk House"},
+ {16,320,422,10,874,782,2,"Return to Aster"},
+ {10,1370,701,17,320,333,0,"Enter The Brass Hart Inn"},
+ {17,320,422,10,1370,782,2,"Return to Aster"},
+ {10,1644,701,18,320,333,0,"Enter West Armoury"},
+ {18,320,422,10,1644,782,2,"Return to Aster"},
+ {2,148,701,19,320,333,0,"Enter Hedge Remedies"},
+ {19,320,422,2,148,782,2,"Return to Mondu"},
+ {2,481,701,20,320,333,0,"Enter Village Forge"},
+ {20,320,422,2,481,782,2,"Return to Mondu"},
+ {2,630,701,21,320,333,0,"Enter Wool & Linen"},
+ {21,320,422,2,630,782,2,"Return to Mondu"},
+ {2,902,701,22,320,333,0,"Enter The Bell Inn"},
+ {22,320,422,2,902,782,2,"Return to Mondu"},
+ {2,1072,701,23,320,333,0,"Enter Oak & Iron"},
+ {23,320,422,2,1072,782,2,"Return to Mondu"}
 };
 static int gateNear(){
  each(i,doors){
@@ -43,11 +63,11 @@ static int travel(int z){
  if(z==0&&g.guard==1){say("Finish the lesson with Sir Alden");return 1;}
  if(z==11&&a.to==1&&g.pass!=3){say(g.pass==1?"Speak with Hugh by the gate":"Show thy writ to Captain Brann");return 1;}
  if(z==2&&a.to==3&&g.mission<3){say("Hear Chief Kirodu by the village well first");return 1;}
- if(a.to==2&&g.mission<2)g.mission=2;
+ if(z==1&&a.to==2&&g.mission<2)g.mission=2;
  zone(a.to,a.u,a.v,a.dir);
  if((z==12&&a.to>=5&&a.to!=7)||(a.to==12&&(z==5||z==13)))sound(75,.56);
- else if(z==11||a.to==11)sound(58,.25);
- else if(z>=4||!z)sound(56,.27);
+ else if(z==11||a.to==11)sound(96,.31);
+ else if(a.to>=14||z>=4||!z)sound(56,.27);
  else sound(87,.39);
  if(z==1&&a.to==11&&g.pass==3)talk(23);
  return 1;

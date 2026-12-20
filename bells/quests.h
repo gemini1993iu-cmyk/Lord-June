@@ -12,7 +12,7 @@ case 90:dialog=j?91:92;return;
  case 823:dialog=824;return;
  case 824:g.pass|=1;sound(15,.22);break;
  case 23:if(g.pass==1){g.word=j+1;dialog=825;return;}break;
- case 825:g.pass=3;sound(58,.28);say("The east gate opens");break;
+ case 825:g.pass=3;sound(58,.69);say("The east gate opens");break;
  case 24:if(!g.ballad){dialog=826+j;g.ballad=j+1;sound(j?41:40,.55);return;}break;
  case 25:if(!j){dialog=828;return;}break;
  case 27:case 31:case 32:case 33:if(!(g.secret&(1<<(n-27)))){sound(47,.49);g.secret|=1<<(n-27);}break;

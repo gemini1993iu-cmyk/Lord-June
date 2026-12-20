@@ -66,6 +66,8 @@ static void speak(int id,int x,int y){
 static void story(){
  play(1);waitfor(.81);ss(201);waitfor(.55);assert(dialog==90);ss(200);
  finish(0,0);
+ speak(47,445,166);waitfor(1.3);press(ACT,.25);
+ speak(27,440,246);waitfor(1.6);press(ACT,.25);
  cross(5,320,394);ss(202);walk(441,270);ss(224);
  cross(12,448,391);ss(225);cross(0,176,159);
  walk(336,254);ss(203);walk(350,220);speak(KING,350,220);finish(0,0);assert(g.mission);
@@ -73,11 +75,15 @@ static void story(){
  press(HIT,.21);ss(205);waitfor(.52);press(HIT,.57);assert(dialog==202);finish(0,0);
  waitfor(.76);assert(g.guard==2);
  cross(12,352,556);walk(452,283);cross(13,448,439);ss(206);
- cross(10,448,413);walk(341,324);ss(207);walk(913,325);ss(226);
+ cross(10,448,413);walk(341,324);ss(207);
+ walk(335,745);cross(15,529,742);
+ speak(38,320,260);waitfor(1.05);press(ACT,.75);assert(g.gear&2);
+ speak(53,505,302);waitfor(1.5);press(ACT,.2);
+ cross(10,320,401);walk(1034,754);walk(1034,328);walk(913,325);ss(226);
  if(!movie){speak(21,1158,341);finish(0,0);}
  walk(1234,324);ss(227);
  cross(11,1752,321);speak(22,346,351);ss(208);finish(0,0);
- speak(23,653,354);ss(209);finish(0,0);assert(g.pass==3);
+ speak(23,653,354);ss(209);finish(0,0);assert(g.pass==3);waitfor(1.6);
  cross(1,801,341);walk(470,296);ss(210);speak(CART,802,306);finish(0,0);assert(g.bell);
  walk(928,301);if(dialog!=TOLL)fail("highwayman",dialog);ss(211);
  finish(0,0);assert(g.toll==1);cross(2,1368,304);

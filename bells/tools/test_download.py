@@ -3,7 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from zipfile import ZipFile
 from hashlib import sha256
-import shutil, sys, threading
+import io, shutil, sys, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
 from download_page import out, release, exe, manifest
@@ -39,10 +39,11 @@ with sync_playwright() as pw:
             file=d.value
             n=file.suggested_filename
             data=file.path().read_bytes()
+            file.delete()
             if n==exe:
                 assert sha256(data).hexdigest()==manifest['sha256']
             elif n.endswith('.zip'):
-                with ZipFile(file.path()) as archive:
+                with ZipFile(io.BytesIO(data)) as archive:
                     assert sha256(archive.read(exe)).hexdigest()==manifest['sha256']
             else:
                 assert data==(media/n).read_bytes()

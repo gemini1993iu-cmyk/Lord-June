@@ -12,7 +12,7 @@ static void save(int writing){
  }else{
  FILE*f=_wfopen(path,L"rb");if(!f)return;
  Save s={0};int ok=fread(&s,sizeof s,1,f)==1;fclose(f);
- if(ok&&s.version==260&&(unsigned)s.gold<=9999&&(unsigned)s.gear<16&&(unsigned)s.zone<14&&s.x>=0&&s.y>=0&&s.x<maps[s.zone].w&&s.y<maps[s.zone].h&&(unsigned)s.face<4&&s.maxhp>=3&&s.maxhp<=6&&s.hp>0&&s.hp<=s.maxhp&&s.mission>=0&&s.mission<=3&&s.outcome>=0&&s.outcome<=3&&s.potion>=0&&s.potion<=3&&s.scored>=0&&s.scored<=300){
+ if(ok&&s.version==260&&(unsigned)s.gold<=9999&&(unsigned)s.gear<16&&(unsigned)s.zone<24&&s.x>=0&&s.y>=0&&s.x<maps[s.zone].w&&s.y<maps[s.zone].h&&(unsigned)s.face<4&&s.maxhp>=3&&s.maxhp<=6&&s.hp>0&&s.hp<=s.maxhp&&s.mission>=0&&s.mission<=3&&s.outcome>=0&&s.outcome<=3&&s.potion>=0&&s.potion<=3&&s.scored>=0&&s.scored<=300){
  g=s;hasSave=1;}}
 #else
  if(writing)hasSave=1;
