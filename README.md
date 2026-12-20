@@ -1,12 +1,12 @@
 # The Legend of Lord June
 
-## Current release · Chapter I · Build 2.3.0
+## Current game · The Bells of Melior
 
-[Download the HTML page (ZIP)](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/build2/Download-Page.zip) · [Build 2 and controls](build2/README.md) · [Developer handoff](build2/notes/HANDOFF.md) · [Release checks](build2/notes/QA.md)
+[Download the HTML page (ZIP)](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download.zip) · [Restored source and game](bells/) · [Media sources](bells/SOURCES.md)
 
-Extract the ZIP and open **Lord-June-Download.html**. Choose **Download Build 2** for the Windows x64 game or watch either preview. The page uses GitHub for downloads. The game runs offline.
+Extract the ZIP, open Download.html and click Download for Windows. This restores the first revision after the original. June wears a teal hood and starts in the King’s Hall. The earlier EXE carries its original internal version 2.0. The game runs offline.
 
-![A conversation in the royal hall](build2/tools/art/audience.webp)
+For a local checkout run `python3 bells/restore.py` to verify the three parts, recover the exact Windows game in bells/out and extract the runtime assets. Use `bash bells/build.sh` with Zig 0.13.0 to rebuild. The files below document the original archive.
 
 ## Original archive
 

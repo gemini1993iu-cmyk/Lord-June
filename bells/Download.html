@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Bells of Melior</title>
+<style>body{background:#101929;color:#ffefcb;text-align:center;font:19px Georgia;padding:5vh 4%}h1{font-size:clamp(32px,5vw,60px);margin:12px}button,a{font:inherit;color:#efca82}button{background:#f0cd85;color:#142337;padding:16px 30px;border:2px solid #8e642f;cursor:pointer}img,video{width:min(830px,100%);margin:22px auto;display:block}small{letter-spacing:3px}</style>
+<small>THE LEGEND OF LORD JUNE</small><h1>The Bells of Melior</h1><p>Chapter I &nbsp; ◆ &nbsp; The King’s Hall</p>
+<button>Download for Windows x64 · 26.6 MB</button><p role="status"></p>
+<script>
+document.querySelector('button').onclick=async function(){
+const status=document.querySelector('[role=status]');this.disabled=true;
+try{let chunks=[];for(let i=0;i<3;i++){
+status.textContent='Preparing the game… '+(i+1)+'/3';
+let r=await fetch('https://raw.githubusercontent.com/gemini1993iu-cmyk/Lord-June/main/bells/June.part0'+i);
+if(!r.ok)throw Error('Download unavailable');chunks.push(await r.arrayBuffer())}
+let game=new Blob(chunks,{type:'application/octet-stream'});
+let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await game.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+if(hash!=='7b3c5465e36da4833a47461ae9dbadafb0b42070b527d8f4f91a1fedd117dd7b')throw Error('Download check failed');
+let a=document.createElement('a');a.href=URL.createObjectURL(game);a.download='Bells-of-Melior.exe';a.click();status.textContent='Verified. Check your downloads.'}
+catch(e){status.textContent=e.message+'. Please retry.'}finally{this.disabled=false}}
+</script>

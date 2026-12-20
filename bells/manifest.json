@@ -1,0 +1,27 @@
+{
+  "file": "Bells-of-Melior.exe",
+  "bytes": 26600960,
+  "sha256": "7b3c5465e36da4833a47461ae9dbadafb0b42070b527d8f4f91a1fedd117dd7b",
+  "pack": {
+    "offset": 280672,
+    "bytes": 26256676,
+    "sha256": "7b76e2ceda568d3a1df14f2bb2a42bf6f5624b668a48ac9a293719dfbddb1340"
+  },
+  "parts": [
+    {
+      "file": "June.part00",
+      "bytes": 9000000,
+      "sha256": "3fbd5d4d7c3fc3d7b40b22e90c92515e1c2107bd50166dcea37a87cbe19658df"
+    },
+    {
+      "file": "June.part01",
+      "bytes": 9000000,
+      "sha256": "22872988ffa45392d8e8ff3975368c6048d937edbf7658acc41dfd791cb9b7ed"
+    },
+    {
+      "file": "June.part02",
+      "bytes": 8600960,
+      "sha256": "766bdca7211e36a2dd292651f8c33565bbef272531493286fc9965fbe94d86af"
+    }
+  ]
+}
