@@ -14,12 +14,12 @@ out.mkdir(exist_ok=True)
 manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
-    ('Melior.mp4','The war of Melior','battle','1:08','The eight leaves of the candlelit prologue'),
+    ('Melior.mp4','The war of Melior','battle','1:08','Eight illustrated leaves under moonlight'),
     ('Chapter-One.mp4','The road to Mondu','audience','2:12','From the summons to the village well'),
 ]
-scenes = [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
-          ('summons','The summons'),('gallery','High gallery'),('archive','Royal archives'),('stairs','Crown landing'),('chapel','The chapel'),('audience','The King’s Hall'),('duel','The lesson'),
-          ('kitchen','Castle kitchen'),('smith','The forge'),('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]
+scenes = [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('stalls','South market'),('inn','Mondu shops'),('reading','Kitchen ledger'),('trade','Moon Apothecary'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
+          ('summons','The summons'),('gallery','High gallery'),('stairs','Crown landing'),('audience','The King’s Hall'),('duel','The lesson'),
+          ('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]
 
 def build():
     data = b''.join((release / part['file']).read_bytes() for part in manifest['parts'])
@@ -46,7 +46,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/cover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 2.5</button>','Download Build 2.5</a>')
+    html = html.replace('Download Build 2.6</button>','Download Build 2.6</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

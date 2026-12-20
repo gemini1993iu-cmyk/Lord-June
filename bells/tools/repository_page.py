@@ -14,7 +14,7 @@ doc=doc[:start]+"""
  if(!globalThis.crypto?.subtle)throw Error('Use a secure browser to verify the download');
  for(const p of f.parts){
    report('Loading '+(buf.length+1)+' of '+f.parts.length+'…');
-   const r=await fetch(root+encodeURIComponent(p.file),{credentials:'omit'});
+   const r=await fetch(root+p.file.split('/').map(encodeURIComponent).join('/'),{credentials:'omit'});
    if(!r.ok)throw Error('Could not load '+p.file);
    buf.push(await r.arrayBuffer());
  }

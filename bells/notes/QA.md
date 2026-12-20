@@ -1,3 +1,5 @@
+Current release • [Build 2.6](BUILD26.md)
+
 # Build 2.5 verification
 
 The Windows x64 executable is 55,150,592 bytes. Its SHA-256 is `e0e6a961dde5763e878113ed027c543a3d36562e26fd31a9289909ed12ba99ed`. The [release manifest](../release/manifest.json) records hashes for the parts and embedded data.

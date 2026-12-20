@@ -19,7 +19,7 @@ for name in ['cinzel','spectral','cover']:
     text=text.replace('@'+name+'@',url(name+('.webp' if name=='cover' else '.ttf')))
 movies=''
 for index,(file,title,poster,duration,blurb) in enumerate([
- ('Melior.mp4','The war of Melior','battle','1:08','The eight leaves of the candlelit prologue'),
+ ('Melior.mp4','The war of Melior','battle','1:08','Eight illustrated leaves under moonlight'),
  ('Chapter-One.mp4','The road to Mondu','audience','2:12','From the summons to the village well')
 ],1):
     b=(release/file).read_bytes()
@@ -27,7 +27,7 @@ for index,(file,title,poster,duration,blurb) in enumerate([
     files.append(dict(file=file,bytes=len(b),sha256=sha256(b).hexdigest(),parts=[dict(file=file)]))
     movies+=f'''<article><button class="viewer" data-index="{index}" aria-label="Play {title}"><img alt="" src="{url(poster+'.webp')}"><span class="start"></span><time>{duration}</time></button><div class="row"><h3>{title}</h3><button class="download" data-index="{index}" aria-label="Download {title}"><svg><use href="#arrow"/></svg>Save MP4</button></div><div class="muted">{blurb}</div><div class="status" role="status"></div></article>'''
 gallery=''
-for name,label in [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),('summons','The summons'),('gallery','High gallery'),('archive','Royal archives'),('stairs','Crown landing'),('chapel','The chapel'),('audience','The King’s Hall'),('duel','The lesson'),('kitchen','Castle kitchen'),('smith','The forge'),('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]:
+for name,label in [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('stalls','South market'),('inn','Mondu shops'),('reading','Kitchen ledger'),('trade','Moon Apothecary'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),('summons','The summons'),('gallery','High gallery'),('stairs','Crown landing'),('audience','The King’s Hall'),('duel','The lesson'),('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]:
     gallery+=f'<button class="shot"><img src="{url(name+".webp")}" alt="{label}"><span>{label}</span></button>'
 text=text.replace('@gallery@',gallery).replace('@movies@',movies).replace('@sha@',m['sha256']).replace('@files@',json.dumps(files))
 text=text.replace('</head>','<!--\n'+'\n'.join(Path('tools/art',s).read_text() for s in ['OFL.txt','Spectral-OFL.txt'])+'\n-->\n</head>')

@@ -42,5 +42,5 @@ int main(){
  zone(4,300,229,0);moveby(0,-490);assert(g.y>=137&&g.y<141);
  zone(0,351,300,0);moveby(0,-490);assert(g.y>=200);
  for(int i=75;i<99;i++){assert(clips[i].n>640&&clips[i].n<=12000);int peak=0;for(int j=0;j<clips[i].n;j++)peak=hi(peak,abs(clips[i].p[j]));assert(peak>11500);}
- fprintf(stderr,"PASS 14 maps, 26 directed passages, 36 interaction points, gate locks, walls, market footprints, 6 surfaces and 24 impact recordings.\n");
+ fprintf(stderr,"PASS 14 maps, 26 directed passages, 51 interaction points, gate locks, walls, market footprints, 6 surfaces and 24 impact recordings.\n");
 }

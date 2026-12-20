@@ -41,10 +41,12 @@ static const Cue scoreHits[]={
 };
 static void movieSound(){
  Cut c=cuts[page];int battle=c.music==36;
- loop(0,c.music,stopped?.04:page==17?.045:page==10?.13:battle?.33:.4);
- int bed=page==9||page==4||page==14?63:battle||c.music==38?65:page>=16?71:page>3?67:5;
+ woodEcho=1;loop(0,page<3?4:c.music,stopped?.04:page==17?.045:page==10?.13:battle?.26:.245);
+ int bed=page==9||page==4||page==14?63:battle||c.music==38?65:page>=16?71:page>3?67:71;
  loop(1,bed,stopped?.02:bed==65?.21:bed==63?.19:.09);
  if(stopped)return;
+ if((page==1||page==5||page==11||page==17)&&age>.72&&age-dt<=.72)soundAt(page==17?45:42,.18,-.47);
+ if((page==1||page==5||page==11)&&age>1.82&&age-dt<=1.82)soundAt(44,.12,.54);
  each(i,scoreHits){Cue h=scoreHits[i];if(page==h.scene&&age>=h.at&&age-dt<h.at)soundAt(h.id,h.level,h.pan);}
 }
 enum { PW=896, PH=504 };
@@ -72,16 +74,24 @@ static void parchment(){
  float flame=.98+.018*sinf(11*now)+.009*sinf(16*now)+.008*sinf(27*now);
  float cx=PW*(.48+.21*sinf(.59*time-.75)),cy=PH*(.54+.07*cosf(.83*now));
  float reveal=(page&1)&&page<16?smooth(age/.85):1;
- rect(0,0,W,H,0x100c0b);
- glow(W/2,242,604,0x90411d,70*flame);
+ rect(0,0,W,H,0x060d21);
+ for(int i=0;i<13;i++)glow(576+535*sinf(i*17.43+now*.042),100+328*rng(i),205,0x345288,37);
+ glow(W/2,242,604,0x358dbe,95*flame);
  for(int y=0;y<PH;y++)for(int x=0;x<PW;x++){
   float q=(1-reveal)*1.45-(x+.12f*y)/PW-.16f;
   U c=leaves[k].p[y*PW+x];
   if(q>-.035)c=mix(c,k?leaves[k-1].p[y*PW+x]:0x100c0b,256*smooth(.5+q*16));
   float pool=1/(1+sq((x-cx)/416)+sq((y-cy)/302));
   float a=flame*(1-.82*sq(hi(0,1-fabsf(q)*6)))*(.49+.64*pool);
-  pix[(y+10)*W+128+x]=tint(c,a*1.08,a*.955,a*(.71+.14*pool));
+  pix[(y+10)*W+128+x]=tint(c,a*(.65+.38*pool),a*(.88+.12*pool),a*(1.26-.39*pool));
  }
+ for(int i=0;i<68;i++){
+  int x=62+rng(i)*76+13*sin(now*.46+i);if(i&1)x=W-x;
+  int y=508-fmodf(rng(i+120)*490+now*(7+10*rng(i+53)),490);
+  float pulse=.5+.5*sin(i*7+now*1.6);
+  glow(x,y,12,0x54d9fa,87*pulse);if(pulse>.59)sparkle(x,y,2,0xa6edff);
+ }
+ glow(576+278*sin(now*.51),199+82*cos(now*.77),157,k==5?0xffd980:0x629edd,k==5?77:33);
  Cut c=cuts[page];
  title(6,576,*c.bottom?544:560,c.top,CREAM);
  title(6,576,578,c.bottom,CREAM);

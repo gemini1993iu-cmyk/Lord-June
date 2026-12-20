@@ -39,7 +39,7 @@ static void portrait(int id,int right,int active){
  for(int j=0;j<height;j+=2){
   int v=c.y*.001f*a.h+j*scale;
   if(v>=a.h)break;
-  for(int i=-230;i<(id==1?490:346);i+=2){
+  for(int i=right?middle-W:-middle;i<(right?middle:W-middle);i+=2){
    int u=c.cx*.001f*a.w+i*scale;
    if((unsigned)u>=a.w)continue;
    U src=a.p[v*a.w+u];

@@ -27,7 +27,10 @@ def cut(x,y,w,h,opacity=80):
 def glow(x,y,r,c=(94,50,18)):lights.append((x,y,r,c))
 def object(a,cx,y,deep=None,sh=1):
  # Anchor and shadow at the foot of the object, cropped of atlas padding.
- a=a.crop(a.getbbox());w,h=a.size;x=cx-w//2
+ if not a.getbbox():raise ValueError(("empty atlas region",cx,y))
+ a=a.crop(a.getbbox());w,h=a.size
+ if h>y:a.thumbnail((w,max(1,y-1)),0);w,h=a.size
+ x=max(0,min(W-w,cx-w//2))
  if sh:
   mask=Image.new('L',(w+40,40))
   ImageDraw.Draw(mask).ellipse((10,6,w+30,33),int(sh*161))
@@ -156,7 +159,7 @@ wall(316,114,18,3.8,0,1.3,1,(85,53))
 mat(230,177,6,7,(.5,1.55,1.04))
 for y0 in [259,376]:
  for j in range(3):prop(81+40*j,y0,14,2+(j+(y0==376))%3,3,1,3,(42,103))
-prop(515,356,3,0,7,3,4,(127,141))
+prop(515,356,20,3,3,3,2,(152,134))
 for x,y,u,v in [(471,278,7,1),(537,270,6,0),(508,329,6,1),(556,315,8,2)]:wall(x,y,11,u,v)
 candle(554,259,0)
 prop(424,302,3,7,13,1,2)
@@ -216,7 +219,7 @@ door(176);door(720)
 for x in (76,277,619,820):column(x,174)
 for x in (333,563):flag(x,120,14)
 for x in (80,276,620,816):column(x,431)
-for x in (176,720):prop(x,414,7,19,4,1,2,(56,112))
+for x in (176,720):prop(x,414,3,7,17,1,2,(43,85))
 stair(448,54,152,1)
 stair(448,364,148,0)
 for x in (176,720):glow(x,185,141,(38,29,20))
@@ -287,7 +290,7 @@ prop(962,252,8,4,23.1,3,1.9)
 prop(1188,254,8,6,41,4,3,(178,129))
 wall(1188,198,11,3,0,2,2,(77,68))
 prop(1301,254,8,14,46)
-prop(1678,245,7,22,10,1,3)
+wall(1678,142,7,22,11,1,1)
 prop(1595,247,7,14,12,2,1)
 # Each selling surface uses the entire sprite for its obstacle, including the canopy.
 prop(209,484,8,0,34,4,3,(158,105))
@@ -363,3 +366,30 @@ for z in (1,2,3):
   hit(0,216,358,46);hit(443,216,357,46)
  img.convert('RGB').save(f'assets/zone{z}.png')
  mask.save(f'assets/solid{z}.png')
+
+# Lower trading circuits, joined to the original street at several points.
+for z,lanes,stalls in [(10,[335,1034,1225,1505],[170,529,930,1370,1644]),(2,[340,755],[148,481,630,902,1072])]:
+ old=Image.open(f'assets/zone{z}.png').convert('RGBA')
+ W,H=old.width,880
+ img=Image.new('RGBA',(W,H));put(old,0,0)
+ mask=Image.new('L',(W,H),255);mask.paste(Image.open(f'assets/solid{z}.png'),(0,0));d=ImageDraw.Draw(mask)
+ city=z==10
+ floor=hue(stone,1.14,1.09,1.04) if city else old.crop((539,314,606,370))
+ material=STONE if city else GRIT
+ if city:fill(hue(stone,.69,.71,.78),0,568,W,312)
+ else:put(old.crop((0,445,W,672)),0,653)
+ fill(floor,0,693,W,132);hit(38,693,W-76,128,material)
+ for x in lanes:
+  y=379 if city else 380
+  r=33 if city else 48;fill(floor,x-r,y,r*2,760-y);hit(x-r+2,y,r*2-4,760-y,material)
+ for j,x in enumerate(stalls):
+  canopy=tex(8,1,25,2,5,(120,159))
+  canopy.paste(hue(canopy.crop((0,0,120,84)),*[(.48,1,1),(1,.7,.56),(.88,.65,1),(1,.96,.76),(.63,1,.56)][j]),(0,0))
+  object(canopy,x,703)
+  icon=Image.open('assets/icon%d.png'%[0,1,3,4,2][j]).convert('RGBA')
+  icon.thumbnail((30,30));object(icon,x,670,0,0)
+ if city:
+  fill(tex(21,4,0,3,2),0,827,W,53)
+ else:
+  put(old.crop((0,604,W,660)),0,824)
+ img.convert('RGB').save(f'assets/zone{z}.png');mask.save(f'assets/solid{z}.png')

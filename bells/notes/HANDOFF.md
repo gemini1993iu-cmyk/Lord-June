@@ -1,3 +1,5 @@
+Current release • [Build 2.6](BUILD26.md)
+
 # Continuing The Bells of Melior
 
 Work in **bells/**. The original game at the repository root and the three `June.part*` archive files predate this revision. Current version 2.5.0 targets Windows x64. This release contains the owner's eight supplied illustrations, sourced world tiles, a portrait-matched LPC cast, in-game music and recorded effects. The game has no external runtime dependencies.

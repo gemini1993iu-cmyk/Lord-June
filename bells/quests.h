@@ -1,12 +1,12 @@
 case 90:dialog=j?91:92;return;
  case 91:dialog=92;return;
- case 17:if(g.page==2){g.page=3;g.clue=1;sound(39,.41);say("Charter restored    The road beneath the well");}else if(!j&&!g.page){g.page=1;sound(15,.34);say("The lost leaf    Search the kitchen");}break;
+ case 17:if(g.page==2){g.page=3;g.clue=1;g.gold+=8;sound(39,.41);say("Charter restored    +8 gold    Road below the well");}else if(!j&&!g.page){g.page=1;sound(15,.34);say("The lost leaf    Search the kitchen");}break;
  case 18:case 821:if(!j&&g.song!=2){dialog=818;g.song=1;melody=0;return;}break;
  case 818:case 819:return;
  case 820:g.song=2;g.hp=++g.maxhp;sound(46,.51);say("Silver reed    +1 health");break;
  case 19:if(!j&&!g.loaf){g.loaf=1;sound(40,.44);say("A warm loaf    Find Captain Brann");}break;
  case 20:if(!g.pin){if(j){dialog=822;return;}g.pin=1;sound(40,.44);say("A wheel pin    Find Edrin in the market");}break;
- case 21:if(g.pin==1){g.pin=2;g.potion=lo(3,g.potion+1);sound(39,.44);say("Wheel mended    A cordial from Edrin");}break;
+ case 21:if(g.pin==1){g.pin=2;g.gold+=6;g.potion=lo(3,g.potion+1);sound(39,.44);say("Wheel mended    +6 gold and a cordial");}break;
  case 22:if(g.loaf==1){g.loaf=2;g.potion=lo(3,g.potion+1);sound(39,.44);say("Bread delivered    A cordial from Brann");dialog=22;return;}
  if(!(g.pass&1)&&g.guard==2&&g.mission){dialog=j?823:824;return;}break;
  case 823:dialog=824;return;

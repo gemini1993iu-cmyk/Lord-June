@@ -1,10 +1,12 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 2.5 · Chapter I
+## The Bells of Melior · Build 2.6 · Chapter I
+
+[Build 2.6 changes and handoff](bells/notes/BUILD26.md)
 
 [**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
 
-Save the launcher and open it in a browser. Select **Download Build 2.5** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+Save the launcher and open it in a browser. Select **Download Build 2.6** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
 
 This chapter follows teal-hooded June through three castle levels, Aster market, the east gate, the King’s Way and Mondu. Use E at doors and stairs in either direction.
 
