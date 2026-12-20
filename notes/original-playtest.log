@@ -1,0 +1,71 @@
+  9.1  talk  mode0 pg1 dlg0 choice0 near0 map0 (0,0) hp0 cut0 foes0
+ 15.8  talk  mode0 pg2 dlg0 choice0 near0 map0 (0,0) hp0 cut0 foes0
+ 22.4  talk  mode0 pg3 dlg0 choice0 near0 map0 (0,0) hp0 cut0 foes0
+ 29.0  talk  mode0 pg4 dlg0 choice0 near0 map0 (0,0) hp0 cut0 foes0
+ 35.7  talk  mode0 pg5 dlg0 choice0 near0 map0 (0,0) hp0 cut0 foes0
+ 41.7  talk  mode1 pg5 dlg90 choice0 near0 map0 (270,198) hp3 cut0 foes0
+ 44.4  talk  mode1 pg5 dlg91 choice0 near0 map0 (270,198) hp3 cut0 foes0
+ 44.9  talk  mode1 pg5 dlg0 choice0 near0 map0 (270,198) hp3 cut0 foes0
+ 45.3  target  mode1 pg5 dlg0 choice0 near1 map0 (270,160) hp3 cut0 foes0
+ 49.5  talk  mode1 pg5 dlg1 choice0 near1 map0 (270,160) hp3 cut0 foes0
+ 53.9  talk  mode1 pg5 dlg101 choice0 near1 map0 (270,160) hp3 cut0 foes0
+ 55.7  talk  mode1 pg5 dlg102 choice0 near1 map0 (270,160) hp3 cut0 foes0
+ 61.7  talk  mode1 pg5 dlg103 choice0 near1 map0 (270,160) hp4 cut0 foes0
+ 65.2  talk  mode1 pg5 dlg107 choice0 near1 map0 (270,160) hp4 cut0 foes0
+ 65.7  talk  mode1 pg5 dlg0 choice0 near1 map0 (270,160) hp4 cut0 foes0
+ 67.4  target  mode1 pg5 dlg0 choice0 near15 map0 (270,398) hp4 cut0 foes0
+ 68.1  talk  mode1 pg5 dlg0 choice0 near0 map1 (48,208) hp4 cut0 foes0
+ 69.7  target  mode1 pg5 dlg0 choice0 near0 map1 (272,208) hp4 cut0 foes0
+ 69.8  target  mode1 pg5 dlg0 choice0 near0 map1 (272,223) hp4 cut0 foes0
+ 71.0  target  mode1 pg5 dlg0 choice0 near0 map1 (438,223) hp4 cut0 foes0
+ 74.3  target  mode1 pg5 dlg0 choice0 near0 map1 (651,223) hp3 cut1 foes0
+ 74.8  target  mode1 pg5 dlg0 choice0 near0 map1 (695,223) hp4 cut1 foes1
+ 74.8  walk  mode1 pg5 dlg0 choice0 near0 map1 (695,223) hp4 cut1 foes1
+ 76.8  target  mode1 pg5 dlg0 choice0 near0 map1 (881,223) hp4 cut1 foes5
+ 78.6  target  mode1 pg5 dlg0 choice0 near0 map1 (1058,223) hp4 cut1 foes5
+ 79.2  walk  mode1 pg5 dlg0 choice0 near0 map2 (90,300) hp4 cut1 foes5
+ 81.3  target  mode1 pg5 dlg0 choice0 near0 map2 (291,300) hp4 cut1 foes5
+ 83.1  target  mode1 pg5 dlg0 choice0 near0 map2 (413,300) hp4 cut1 foes5
+ 83.6  target  mode1 pg5 dlg0 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 88.4  talk  mode1 pg5 dlg2 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 92.6  talk  mode1 pg5 dlg601 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 96.8  talk  mode1 pg5 dlg602 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 98.2  talk  mode1 pg5 dlg603 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 99.5  talk  mode1 pg5 dlg608 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 99.5  talk  mode1 pg5 dlg610 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 99.5  talk  mode1 pg5 dlg611 choice0 near2 map2 (413,253) hp4 cut1 foes5
+ 99.6  talk  mode2 pg5 dlg0 choice0 near2 map2 (413,253) hp4 cut1 foes5
+103.8  talk  mode1 pg5 dlg0 choice0 near0 map2 (413,253) hp4 cut1 foes5
+105.3  target  mode1 pg5 dlg0 choice0 near0 map1 (259,210) hp3 cut0 foes0
+105.9  target  mode1 pg5 dlg0 choice0 near12 map1 (259,150) hp3 cut0 foes0
+105.9  talk  mode1 pg5 dlg12 choice0 near12 map1 (259,150) hp3 cut0 foes0
+106.0  talk  mode1 pg5 dlg0 choice0 near12 map1 (259,150) hp3 cut0 foes0
+106.5  target  mode1 pg5 dlg0 choice0 near7 map1 (309,150) hp3 cut0 foes0
+106.5  talk  mode1 pg5 dlg7 choice0 near7 map1 (309,150) hp3 cut0 foes0
+106.6  talk  mode1 pg5 dlg301 choice0 near7 map1 (309,150) hp4 cut0 foes0
+106.6  talk  mode1 pg5 dlg0 choice0 near7 map1 (309,150) hp4 cut0 foes0
+107.1  target  mode1 pg5 dlg0 choice0 near0 map1 (259,150) hp4 cut0 foes0
+107.9  target  mode1 pg5 dlg0 choice0 near0 map1 (259,225) hp4 cut0 foes0
+109.2  target  mode1 pg5 dlg0 choice0 near0 map1 (445,225) hp4 cut0 foes0
+111.7  target  mode1 pg5 dlg0 choice0 near0 map1 (741,225) hp3 cut1 foes0
+112.5  target  mode1 pg5 dlg0 choice0 near0 map1 (741,300) hp3 cut1 foes0
+113.3  target  mode1 pg5 dlg0 choice0 near8 map1 (813,300) hp4 cut1 foes4
+113.3  talk  mode1 pg5 dlg8 choice0 near8 map1 (813,300) hp4 cut1 foes4
+113.4  talk  mode1 pg5 dlg303 choice0 near8 map1 (813,300) hp4 cut1 foes4
+113.4  talk  mode1 pg5 dlg0 choice0 near8 map1 (813,300) hp4 cut1 foes4
+115.3  target  mode1 pg5 dlg0 choice0 near4 map2 (220,300) hp4 cut1 foes4
+115.3  talk  mode1 pg5 dlg4 choice0 near4 map2 (220,300) hp4 cut1 foes4
+115.3  talk  mode1 pg5 dlg401 choice0 near4 map2 (220,300) hp4 cut1 foes4
+115.4  talk  mode1 pg5 dlg402 choice0 near4 map2 (220,300) hp4 cut1 foes4
+115.4  talk  mode1 pg5 dlg0 choice0 near4 map2 (220,300) hp4 cut1 foes4
+115.7  target  mode1 pg5 dlg0 choice0 near0 map2 (251,300) hp4 cut1 foes4
+116.7  target  mode1 pg5 dlg0 choice0 near10 map2 (251,387) hp4 cut1 foes4
+116.7  talk  mode1 pg5 dlg10 choice0 near10 map2 (251,387) hp4 cut1 foes4
+116.7  talk  mode1 pg5 dlg0 choice0 near10 map2 (251,387) hp4 cut1 foes4
+117.4  target  mode1 pg5 dlg0 choice0 near0 map2 (251,297) hp4 cut1 foes4
+119.9  target  mode1 pg5 dlg0 choice0 near5 map2 (614,297) hp4 cut1 foes4
+120.0  target  mode1 pg5 dlg0 choice0 near5 map2 (614,284) hp4 cut1 foes4
+120.1  talk  mode1 pg5 dlg5 choice0 near5 map2 (614,284) hp4 cut1 foes4
+120.1  talk  mode1 pg5 dlg501 choice0 near5 map2 (614,284) hp4 cut1 foes4
+120.1  talk  mode1 pg5 dlg0 choice0 near5 map2 (614,284) hp4 cut1 foes4
+123.2  PASS  mode2 pg5 dlg0 choice0 near0 map1 (411,228) hp3 cut0 foes0
