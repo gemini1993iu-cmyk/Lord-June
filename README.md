@@ -2,7 +2,7 @@
 
 **Chapter I · Build 1 · Windows x64**
 
-[Download the original game](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/LordJune-Chapter-I.exe) · [Watch the first look](release/Previews/First-Look.mp4) · [Developer handoff](notes/HANDOFF.md) · [Asset sources](notes/SOURCES.md)
+[Download the original game](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/LordJune-Chapter-I.exe) · [Watch the first look](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/Previews/First-Look-Compact.mp4) · [Developer handoff](notes/HANDOFF.md) · [Asset sources](notes/SOURCES.md)
 
 Cattle vanish from the locked pens of Mondu. The king sends Lord June to question the villagers. A missing calf, a bell by the bridge and a frightened chief offer three ways into the mystery.
 
@@ -43,7 +43,11 @@ The build produces `out/LordJune.exe`. The tests produce a playthrough log, dial
 
 The original executable is preserved byte for byte. Recompilation can change the executable. The expected SHA-256 of the packed game data in `june.pak` is `3d287abecaed8a3fd2272c63e1c7471b9d19efeccce7bb690f1399214bebf232`.
 
-To regenerate visuals or edit the mix, see [the asset workflow](notes/SOURCES.md). To record fresh previews, run `bash test.sh` first, then `bash shots.sh` for stills or `bash movie.sh` for `out/First-Look.mp4`. These optional tools use FFmpeg. The movie requires libx264 and AAC. The screenshots and video in `release/Previews/` are the original exports.
+To regenerate visuals or edit the mix, see [the asset workflow](notes/SOURCES.md). To record fresh previews, run `bash test.sh` first, then `bash shots.sh` for stills or `bash movie.sh` for `out/First-Look.mp4`. These optional tools use FFmpeg. The movie requires libx264 and AAC. The three screenshots are original exports.
+
+### Original preview video
+
+[First-Look-Compact.mp4](release/Previews/First-Look-Compact.mp4) plays directly and includes all 2,983 frames and the original audio. GitHub received the original 25,763,245-byte MP4 in three [lossless file parts](release/Previews/original/). Run `python3 tools/restore_preview.py` once from the project root to reassemble and verify `release/Previews/First-Look.mp4`. This step is optional for building and playing.
 
 ## For the next developer
 
