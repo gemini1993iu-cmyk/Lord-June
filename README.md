@@ -1,12 +1,18 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 2.10.0 · Chapter I
+## The Bells of Melior · Build 2.11.0 · Chapter I
 
-[Build 2.10.0 changes and handoff](bells/notes/BUILD2100.md)
+[Build 2.11.0 changes and handoff](bells/notes/BUILD2110.md)
 
 [**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
 
-Save the launcher and open it in a browser. Select **Download Build 2.10.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+Save the launcher and open it in a browser. Select **Download Build 2.11.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+
+[Watch the 46-second High Gallery tour](bells/release/High-Gallery.mp4)
+
+Press **E** by the four portraits upstairs. After their first errands, return to Orin, Linnet, Bess and Hobb. **Tab → Journal** shows what each friend needs next. The King’s Hall has new candlelit tables, and five cargo wagons now stand along the route from the castle to Mondu.
+
+![The Queen of the Loaves in the High Gallery](bells/tools/art/yseld.webp)
 
 [Watch the 30-second animal and river preview](bells/release/Along-the-Leat.mp4)
 
@@ -20,7 +26,7 @@ Press **Tab** or **Esc** during exploration or combat. Use the arrows and Enter 
 
 This chapter follows teal-hooded June through three castle levels, Aster market, the east gate, the King’s Way and Mondu. Use E at doors and stairs in either direction.
 
-The current source lives in [bells/](bells/). A local checkout also works offline. Run `python3 bells/tools/restore.py` for the EXE or `python3 bells/tools/page.py` for a single HTML file containing all three previews and the game.
+The current source lives in [bells/](bells/). A local checkout also works offline. Run `python3 bells/tools/restore.py` for the EXE or `python3 bells/tools/page.py` for a single HTML file containing all five previews and the game.
 
 [Developer handoff](bells/notes/HANDOFF.md) · [Test record](bells/notes/QA.md) · [Media notes](bells/notes/RESEARCH.md)
 

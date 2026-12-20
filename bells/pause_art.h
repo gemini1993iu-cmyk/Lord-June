@@ -155,7 +155,16 @@ static void details(){
   const char *errands[]={g.page==3?"Charter restored":g.page==2?"Return the leaf to the archivist":g.page?"Seek the leaf in the kitchen":"Visit the archivist",g.loaf==2?"Bread delivered":g.loaf?"Bring the loaf to Captain Brann":"Speak to the cook",g.pin==2?"Wheel repaired":g.pin?"Bring the pin to Edrin in the market":"Seek the castle smith",g.song==2?"The silver reed":g.song?"Play the chapel prayer":"Visit the chapel",g.vigil==2?"Vigil kept at the well":g.vigil?"Bring the eighth loaf to Mondu well":""};
   each(i,errands)sideText(x,y+31*i,errands[i],MILK);
   int count=0;for(int i=0;i<7;i++)count+=(g.secret>>i)&1;
-  sprintf(b,"Secrets found     %d / 5",count);sideText(x,y+163,b,GOLD);
+  sprintf(b,"Portraits  %d / 4      Secrets  %d / 9",portraitCount(),count+extraCount());sideText(x,y+163,b,GOLD);
+ }else if(r>=3){
+  int k=r-3,step=g.favour[k];
+  sideText(x,y,errand[k].name,GOLD);
+  sideText(x,y+34,step==3?"Sworn friend":step==2?"Trusted friend":befriended(k)?"Friend":"Acquaintance",MILK);
+  wrap(17,x,y+76,favourHint(k),410,26,MILK,1);
+  if(step>=2){
+   sprintf(b,"%d%s",step==3?(errand[k].pay+1)/2:errand[k].pay,strchr(errand[k].reward,' '));
+   sideText(x,y+165,b,GOLD);
+  }
  }else{
   const char *clues[]={g.bell==2?"Clover's bell returned":g.bell?"Clover's bell":"",g.witness?"Mara heard her own voice":"",g.tracks?"Sunken hoofprints":"",g.page==3?"The tunnel under the well":g.clue?"The empty cart":"",g.shrine?"Blessing of Omnia":"",g.judgment==3?"Left him to bleed":g.judgment==2?"A prisoner for the watch":g.toll==3?"The robber spared":g.toll?"Safe passage":""};
   int k=0;each(i,clues)if(*clues[i])sideText(x,y+32*k++,clues[i],MILK);

@@ -1,7 +1,7 @@
 [
  [
   4,
-  "Chests@0,0:2x1",
+  "Chests@1,0:1x1",
   123,
   284
  ],
@@ -13,7 +13,7 @@
  ],
  [
   4,
-  "Planters@4,1.45:1x1.3",
+  "Planters@4,1:1x2",
   560,
   371
  ],
@@ -30,24 +30,6 @@
   211
  ],
  [
-  4,
-  "Lighting@1,1:1x2",
-  65,
-  252
- ],
- [
-  5,
-  "windows-doors@12,13:1x3",
-  345,
-  117
- ],
- [
-  5,
-  "windows-doors@12,13:1x3",
-  551,
-  117
- ],
- [
   5,
   "Clutter@1,2:1x1",
   448,
@@ -55,27 +37,27 @@
  ],
  [
   5,
-  "Planters@1,0:1x2.8",
-  98,
-  188
+  "Planters@1,0:1x3",
+  61,
+  202
  ],
  [
   5,
-  "Planters@1,0:1x2.8",
-  798,
-  188
- ],
- [
-  5,
-  "Flowers@4,2:1x1",
-  251,
-  138
+  "Planters@1,0:1x3",
+  835,
+  202
  ],
  [
   5,
   "Flowers@4,2:1x1",
-  646,
-  138
+  225,
+  161
+ ],
+ [
+  5,
+  "Flowers@4,2:1x1",
+  671,
+  161
  ],
  [
   5,
@@ -169,19 +151,19 @@
  ],
  [
   8,
-  "fruits-veggies@5,4:1x1",
+  "fruits-veggies@5,3.52:1x1.48",
   403,
   185
  ],
  [
   8,
-  "fruits-veggies@10,4:1x1",
+  "fruits-veggies@10,3.52:1x1.48",
   445,
   185
  ],
  [
   8,
-  "fruits-veggies@15,4:1x1",
+  "fruits-veggies@15,3.52:1x1.48",
   487,
   185
  ],
@@ -235,15 +217,15 @@
  ],
  [
   13,
-  "Barrels@3,0:1x2",
+  "Barrels@2,0:1x2",
   302,
   403
  ],
  [
   13,
   "Chests@3,1:1x1",
-  626,
-  424
+  550,
+  409
  ],
  [
   13,
@@ -253,19 +235,19 @@
  ],
  [
   13,
-  "fruits-veggies@22,14:1x1",
+  "fruits-veggies@22,13.52:1x1.48",
   64,
   207
  ],
  [
   13,
-  "fruits-veggies@23,14:1x1",
+  "fruits-veggies@23,13.52:1x1.48",
   108,
   207
  ],
  [
   13,
-  "fruits-veggies@24,14:1x1",
+  "fruits-veggies@24,13.52:1x1.48",
   152,
   207
  ],
@@ -288,40 +270,16 @@
   188
  ],
  [
-  0,
-  "windows-doors@10,14:1x2",
-  123,
-  116
+  10,
+  "Planters@2,0:1x3",
+  230,
+  236
  ],
  [
-  0,
-  "windows-doors@10,14:1x2",
-  581,
-  116
- ],
- [
-  0,
-  "Planters@3,1.4:1x1.5",
-  150,
-  177
- ],
- [
-  0,
-  "Planters@3,1.4:1x1.5",
-  554,
-  177
- ],
- [
-  0,
-  "Lighting@2,0:1x3",
-  77,
-  341
- ],
- [
-  0,
-  "Lighting@2,0:1x3",
-  628,
-  341
+  10,
+  "Planters@2,0:1x3",
+  365,
+  236
  ],
  [
   10,
@@ -505,55 +463,67 @@
  ],
  [
   10,
-  "fruits-veggies@1,4:1x1",
+  "Planters@2,0:1x3",
+  52,
+  716
+ ],
+ [
+  10,
+  "Planters@2,0:1x3",
+  1750,
+  716
+ ],
+ [
+  10,
+  "fruits-veggies@1,3.52:1x1.48",
   398,
   194
  ],
  [
   10,
-  "fruits-veggies@4,4:1x1",
+  "fruits-veggies@4,3.52:1x1.48",
   432,
   194
  ],
  [
   10,
-  "fruits-veggies@7,4:1x1",
+  "fruits-veggies@7,3.52:1x1.48",
   466,
   194
  ],
  [
   10,
-  "fruits-veggies@11,4:1x1",
+  "fruits-veggies@11,3.52:1x1.48",
   500,
   194
  ],
  [
   10,
-  "fruits-veggies@0,9:1x1",
+  "fruits-veggies@0,8.52:1x1.48",
   637,
   193
  ],
  [
   10,
-  "fruits-veggies@2,9:1x1",
+  "fruits-veggies@2,8.52:1x1.48",
   676,
   193
  ],
  [
   10,
-  "fruits-veggies@4,9:1x1",
+  "fruits-veggies@4,8.52:1x1.48",
   715,
   193
  ],
  [
   10,
-  "fruits-veggies@9,9:1x1",
+  "fruits-veggies@9,8.52:1x1.48",
   754,
   193
  ],
  [
   10,
-  "fruits-veggies@12,9:1x1",
+  "fruits-veggies@12,8.52:1x1.48",
   793,
   193
  ],
@@ -625,43 +595,43 @@
  ],
  [
   10,
-  "fruits-veggies@4,14:1x1",
+  "fruits-veggies@4,13.52:1x1.48",
   63,
   815
  ],
  [
   10,
-  "fruits-veggies@6,14:1x1",
+  "fruits-veggies@6,13.52:1x1.48",
   102,
   815
  ],
  [
   10,
-  "fruits-veggies@10,14:1x1",
+  "fruits-veggies@10,13.52:1x1.48",
   141,
   815
  ],
  [
   10,
-  "fruits-veggies@13,14:1x1",
+  "fruits-veggies@13,13.52:1x1.48",
   180,
   815
  ],
  [
   10,
-  "fruits-veggies@5,19:1x1",
+  "fruits-veggies@5,18.52:1x1.48",
   1341,
   815
  ],
  [
   10,
-  "fruits-veggies@8,19:1x1",
+  "fruits-veggies@8,18.52:1x1.48",
   1380,
   815
  ],
  [
   10,
-  "fruits-veggies@11,19:1x1",
+  "fruits-veggies@11,18.52:1x1.48",
   1419,
   815
  ],
@@ -727,19 +697,19 @@
  ],
  [
   10,
-  "Planters@4,0:1x3",
+  "Flowers@4,3:1x1",
   969,
   721
  ],
  [
   10,
-  "Planters@4,1.5:1x1.5",
+  "Planters@4,1:1x2",
   1068,
   811
  ],
  [
   10,
-  "Planters@4,1.5:1x1.5",
+  "Planters@4,1:1x2",
   1211,
   811
  ],
@@ -841,43 +811,43 @@
  ],
  [
   2,
-  "fruits-veggies@17,4:1x1",
+  "fruits-veggies@17,3.52:1x1.48",
   70,
   814
  ],
  [
   2,
-  "fruits-veggies@18,4:1x1",
+  "fruits-veggies@18,3.52:1x1.48",
   107,
   814
  ],
  [
   2,
-  "fruits-veggies@19,4:1x1",
+  "fruits-veggies@19,3.52:1x1.48",
   144,
   814
  ],
  [
   2,
-  "fruits-veggies@20,4:1x1",
+  "fruits-veggies@20,3.52:1x1.48",
   181,
   814
  ],
  [
   2,
-  "fruits-veggies@21,9:1x1",
+  "fruits-veggies@21,8.52:1x1.48",
   857,
   812
  ],
  [
   2,
-  "fruits-veggies@22,9:1x1",
+  "fruits-veggies@22,8.52:1x1.48",
   895,
   812
  ],
  [
   2,
-  "fruits-veggies@23,9:1x1",
+  "fruits-veggies@23,8.52:1x1.48",
   933,
   812
  ],
@@ -1279,13 +1249,13 @@
  ],
  [
   24,
-  "Planters@3,0:1x3",
+  "Planters@3,0:1x1",
   182,
   187
  ],
  [
   25,
-  "Planters@1,0:1x3",
+  "Planters@2,0:1x3",
   554,
   255
  ],
@@ -1309,13 +1279,13 @@
  ],
  [
   26,
-  "fruits-veggies@26,14:1x1",
+  "fruits-veggies@26,13.52:1x1.48",
   185,
   189
  ],
  [
   27,
-  "Planters@4,0:1x3",
+  "Flowers@4,3:1x1",
   556,
   278
  ],
@@ -1327,8 +1297,8 @@
  ],
  [
   27,
-  "Lighting@2,0:1x3",
-  409,
-  201
+  "Lighting@0,2:1x1",
+  408,
+  207
  ]
 ]

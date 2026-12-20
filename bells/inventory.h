@@ -1,7 +1,7 @@
 static void drink(){
  if(!g.potion)say("No cordial left");
  else if(g.hp==g.maxhp)say("Already at full health");
- else{g.potion--;g.hp=lo(g.hp+2,g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
+ else{g.potion--;g.hp=lo(g.hp+2+(g.favour[1]>=2),g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
 }
 static void body(int,int,int,int,int,int);
 static int tabFilter,sel,topRow,replaceAsk,recipe[3],packHelp;
@@ -44,7 +44,7 @@ static void packInput(){
   sel=(sel+dy+key[TAB]+3)%3;
   recipe[sel]=(recipe[sel]+dx+3)%3;
   if(!key[ACT])return;
-  int cost=customItem(design()).cost;
+  int cost=customItem(design()).cost-(g.favour[3]>=2?3:0);
   if(owns(CUSTOM)&&design()==g.pattern){response="Already forged";return;}
   if(g.gold<cost){response="Too little gold";return;}
   if(owns(CUSTOM)&&!replaceAsk){replaceAsk=1;response="E again to reforge thy weapon";return;}
@@ -148,7 +148,7 @@ static void inventory(){
  int list[32],n=getList(list),smith=forge(),store=trading();
  if(!smith)scrollTo(n);
  int id=smith?CUSTOM:n?list[sel]:0;
- Item a=smith?customItem(design()):item(id);
+ Item a=smith?customItem(design()):item(id);if(smith&&g.favour[3]>=2)a.cost-=3;
  char t[96],u[96];
  for(int y=0;y<H;y+=18)for(int x=0;x<W;x+=18){
   U c=mix(0x14151e,0x522b25,195*sq(1-y/(float)H));
@@ -223,9 +223,9 @@ static void inventory(){
   else if(atk)sprintf(u,id==CUSTOM?"%s rune":readyItem(id)?"Equipped":"In pack",marks[g.pattern/9]);
   else if(id>=APPLE)sprintf(u,"Animal feed");
   else if(id>=PEAR)sprintf(u,"+%d health",a.power);
-  else sprintf(u,"%s",id==CORDIAL?"+2 health":id==LOGBOOK?"E to read":"Lord June");
+  else sprintf(u,"%s",id==CORDIAL?(g.favour[1]>=2?"+3 health":"+2 health"):id==LOGBOOK?"E to read":"Lord June");
   text(11,820,254,u,GOLD);
-  wrap(11,790,322,a.story,324,22,CREAM,1);
+  wrap(11,790,322,id==CORDIAL&&g.favour[1]>=2?"Dog rose and honey, blessed by Sister Linnet. Restores three health.":a.story,324,22,CREAM,1);
   if(atk){
    meter(790,409,"Power",power,7);meter(902,409,"Speed",a.speed,6);meter(1014,409,"Reach",a.reach,6);
    int old=fitted(a.slot);

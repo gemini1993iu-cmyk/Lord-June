@@ -17,7 +17,7 @@ case 90:dialog=j?91:92;return;
  case 25:if(!j){dialog=828;return;}break;
  case 27:case 31:case 32:case 33:if(!(g.secret&(1<<(n-27)))){sound(47,.49);g.secret|=1<<(n-27);}break;
  case 29:if(j){dialog=829;return;}break;
- case 829:g.secret|=4;sound(47,.42);break;
+ case 829:g.secret|=4;if(allFriends()){if(!known(ROLL)){g.lore|=1u<<ROLL;g.gold=lo(9999,g.gold+20);sound(46,.42);}dialog=FOUND_ROLL;return;}sound(47,.42);break;
  case 28:if(g.page<2){g.page=2;sound(40,.49);say("Charter leaf found    Return to the archivist");}break;
  case 30:if(!g.song)g.song=1;sound(42,.4);break;
  case 34:if(!j&&!g.vigil&&((g.secret&16)||g.ballad==2)){g.vigil=1;sound(40,.41);say("An eighth loaf    Carry it to the well in Mondu");}break;

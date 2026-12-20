@@ -35,7 +35,7 @@ static const char *areaName(int z){
 }
 static int danger(){return duel||won||g.guard==1;}
 static int pauseCount(){
- return (int[]){8,4,4,5,7,2}[pm.panel];
+ return (int[]){8,8,4,5,7,2}[pm.panel];
 }
 static int pauseY(int row){
  return 177+57*row;
@@ -154,7 +154,7 @@ static void pauseInput(){
 }
 static const char *pauseLabel(int row){
  static const char *home[]={"Resume","Inventory","Journal","Save","Load","Options","Title Screen","Quit Game"};
- static const char *book[]={"The Missing Herd","Castle Errands","Findings","Back"};
+ static const char *book[]={"The Missing Herd","Castle Errands","Findings","Master Orin","Sister Linnet","Bess","Hobb","Back"};
  static const char *settings[]={"Music","Ambience","Effects","Mute","Full Screen","Controls","Back"};
  static const char *slots[]={"Autosave","Slot I","Slot II","Slot III","Back"};
  static const char *confirm[]={"Overwrite","Load Game","Title Screen","Quit Game","Retry"};

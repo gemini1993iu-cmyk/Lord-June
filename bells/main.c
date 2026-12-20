@@ -52,7 +52,7 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],codex,vellum,mariner,depth[28];
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,depth[28];
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img cover;
@@ -183,6 +183,7 @@ static void init(){
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
  for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
+ each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
  codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
@@ -247,6 +248,8 @@ typedef struct{
  int stowed,notes,tempo,judgment;byte score[32];
  unsigned owned,runes;int fit[6],pattern,snacks[3];
  int feed[3];char petName[countof(life)][16];unsigned char meals[countof(life)];
+ unsigned lore;
+ byte favour[4]; // 0 not taken, 1 active, 2 paid, 3 sworn
 } Save;
 static Save g;
 #include "kit.h"
@@ -312,7 +315,15 @@ static NPC obj[]={
  {13,221,332,0,0,"Grey horse"},{2,617,375,0,0,"Cow"},
  {2,228,378,0,0,"Hen"},{2,995,364,0,0,"Hen"},{2,1060,343,0,0,"Hen"},
  {1,308,242,0,0,"Robin"},{3,470,262,0,0,"Crow"},{10,124,175,0,0,"Dove"},{10,1118,415,0,0,"Jay"},
- {13,101,204,0,0,"Buy animal feed"},{10,710,193,0,0,"Buy animal feed"},{2,126,804,0,0,"Buy animal feed"}};
+ {13,101,204,0,0,"Buy animal feed"},{10,710,193,0,0,"Buy animal feed"},{2,126,804,0,0,"Buy animal feed"},
+ {5,80,118,0,0,"King of the Ford"},{5,276,118,0,0,"Queen of the Loaves"},
+ {5,616,118,0,0,"Knight of the Leat"},{5,816,118,0,0,"King of the Bells"},
+ {6,252,195,0,0,"The four locks"},{7,497,205,0,0,"Play the lute"},
+ {0,161,362,0,0,"The poor board"},{8,340,153,0,0,"The bread oven"},
+ {10,1301,250,0,0,"The spare wheel"},{13,668,406,0,0,"The court wain"},
+ {0,562,368,0,0,"The King's game"},{4,124,282,0,0,"Open the sea chest"}};
+enum {FIRST_RELIC=85, READ_RELIC=900};
+_Static_assert(countof(obj)==FIRST_RELIC+12,"inspection order");
 static const char *encounter[]={
  "The bay leans into thy palm. One wheel still lacks its pin.",
  "Two short barks. The hound keeps a keen watch over the grain.",
@@ -358,7 +369,10 @@ static int nearest(){
  return win;}
 typedef struct{int who;const char *s,*a,*b,*c;} Speech;
 #define S(w,...) return(Speech){w,__VA_ARGS__}
+#include "bonds.h"
 static Speech lines(int n){
+ if(n>=17&&n<=20&&befriended(n-17))return favourLines(n-17);
+ if(n>=READ_RELIC)return relicLines(n);
  switch(n){
 #include "tales.h"
  case WATCH:S(7,"She ran here all the way from Mondu. Would take a horse half a morning, that road.");
@@ -441,6 +455,8 @@ static Speech lines(int n){
 
 static void next(){
  int n=dialog,j=choice;choice=0;since=0;sound(18,.042f);
+ if(n>=17&&n<=20&&befriended(n-17)){doFavour(n-17,j);closeTalk();return;}
+ if(n>=READ_RELIC){relicAction(n,j);return;}
  if(n==50||n==55||n==60||n==62||n==63){g.hp=g.maxhp;sound(17,.24);say("Health restored");}
  if(n==201)takeItem(1);
  if(n==103){takeItem(2);g.fit[GUARDIAN]=0;g.stowed&=~4;g.gear|=4;}
@@ -551,7 +567,7 @@ static void update(){
  int z=g.zone;
  woodEcho=z==1||z==3;room=z==0||(z>=4&&z<=9)||z>=12;
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
- float volumeMusic=menu==3?0:dialog==818||dialog==819?.045:menu?.16:dialog?.22:.35;
+ float volumeMusic=menu==3?0:dialog==818||dialog==819||dialog==LUTE_KEYS?.045:menu?.16:dialog?.22:.35;
  loop(0,duel?38:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
  int air=z>=24?6:z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
  float bed=z==9?.26:z==1?.21:z==11?.052:z==3?.16:.118;
@@ -584,6 +600,8 @@ static void update(){
  if(!dialog&&z==7&&key[PLAY]){menu=3;litTime=0;replay=0;return;}
  if(trading()){packInput();return;}
  if(dialog){
+ if(dialog>=READ_RELIC&&key[ESC]){closeTalk();return;}
+ if(dialog==LUTE_KEYS){luteKey();return;}
  if(key[ESC]&&((dialog>=27&&dialog<=36)||(dialog>=47&&dialog<=63)||dialog==ROAD||dialog==SIGN)){closeTalk();return;}
  if(dialog>=37&&dialog<=46){
   cursor(2);if(key[ESC]||(key[ACT]&&choice))closeTalk();
@@ -626,11 +644,12 @@ static void update(){
  if(key[ACT]&&nearby&&blade<=0){
  if(nearby==GUARD&&g.guard==1){say("Move close and tap Space to strike");return;}
  NPC a=obj[nearby];g.face=direction(a.x-g.x,a.y-g.y);
- if(nearby==72){say((char*)encounter[5]);notice=3.4;}
- else if(nearby>=67){
+ if(nearby>=FIRST_RELIC){openRelic(nearby-FIRST_RELIC);}
+ else if(nearby==72){say((char*)encounter[5]);notice=3.4;}
+ else if(nearby>=67&&nearby<FIRST_RELIC){
   tendOpen(nearby);
- }else if(nearby>=64){
-  int k=nearby-64;Item food=item(PEAR+k);
+ }else if(nearby>=64&&nearby<=66){
+  int k=nearby-64;Item food=item(PEAR+k);if(k==1&&g.favour[2]>=2)food.cost=1;
   if(g.snacks[k]>=3)say("No room for more of these");
   else if(g.gold<food.cost)say("Too little gold");
   else{g.gold-=food.cost;g.snacks[k]++;sound(39,.23);say(k==0?"Pear packed    I to eat":k==1?"Cheese packed    I to eat":"Grapes packed    I to eat");save(1);}
@@ -734,7 +753,11 @@ static void sky(int z){
  int u=z==4?566:z==9?335:148,v=z==4?166:z==9?124:132;
  glow(X(u),Y(v),z==4?110:158,0xff7320,28+7*sinf(14*now)+4*sinf(29*now));
  }else if(z==0){
- glow(X(352),Y(94),231,0xe1b4ff,43);
+ glow(X(352),Y(94),185,0xffc58a,26);
+ for(int k=0;k<4;k++){
+  int x=(int[]){209,495,162,542}[k],y=k<2?130:272;
+  glow(X(x),Y(y),76,0xff912d,30+8*sinf(13*now+k)+6*sinf(23*now-k));
+ }
  }else if(z==1){
  int x=X(467),y=Y(162);glow(x,y,123,0x14efe3,81);glow(x,y,41,0x32ffff,143);
  for(int k=0;k<17;k++){
@@ -772,12 +795,16 @@ static int framed(){
  int z=g.zone;
  return z==0|| (z>=4 && z!=10);
 }
-static int hudX(int x){return framed()?W/2+(x-maps[g.zone].w/2)*576/maps[g.zone].h:X(x);}
-static int hudY(int y){return framed()?70+y*576/maps[g.zone].h:Y(y);}
+// Fit a full row of shop signs and the road below it. The town camera
+// resolves 768 x 384 world pixels beneath the HUD. Keep markers in that space.
+static int townView(){return g.zone==10||g.zone==2;}
+static int hudX(int x){return framed()?W/2+(x-maps[g.zone].w/2)*576/maps[g.zone].h:townView()?X(x)*3/4:X(x);}
+static int hudY(int y){return framed()?70+y*576/maps[g.zone].h:townView()?70+Y(y)*3/4:Y(y);}
 static void world(){
  int z=g.zone;Img a=maps[z];
  if(framed()){rw=2*a.w;rh=2*a.h;targetPixels=roomPixels;}
- camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-19-((z==2||z==10)?clamp((g.y-493)*.32,0,70):0)+(dialog?31:0),0,a.h-rh/2);
+ if(townView()){rw=1536;rh=768;targetPixels=roomPixels;}
+ camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-(townView()?40:19)-(townView()?clamp((g.y-493)*.21,0,42):0)+(dialog?31:0),0,a.h-rh/2);
  sprite(a,0,0,rw,rh,camx,camy,rw/2,rh/2,0,0);
  cover=depth[z];depthX=camx;depthY=camy;
  if(shooting&&duel&&blade>.2){
@@ -816,8 +843,8 @@ static void world(){
  glow(x,y,74,0xffc764,109*flash/.22);
  for(int i=0;i<13;i++){float k=(.22-flash)*(227+155*rng(i));int u=x+k*cos(i*2.4),v=y+k*sin(i*2.4);
  line(u,v,x+k*.77*cos(i*2.4),y+k*.77*sin(i*2.4),GOLD,2);diamond(u,v,2,MILK);}}
- if(framed()){
-  int ww=576*a.w/a.h,xx=(W-ww)/2;
+ if(framed()||townView()){
+  int ww=townView()?W:576*a.w/a.h,xx=(W-ww)/2;
   Img roomImage={rw,rh,targetPixels};targetPixels=pix;rw=W;rh=H;
   for(int j=0;j<roomImage.w*roomImage.h;j++)roomImage.p[j]|=0xff000000u;
   rect(0,0,W,H,0x08121b);
@@ -839,7 +866,7 @@ static const char*goal(){
  if(g.zone==17||g.zone==22)return "Two guest rooms to the north    E at the door";
  if(g.zone>=14)return "E to trade or inspect    South steps to leave";
  if(g.zone==4)return g.watch?"Press E at the south steps":"A knock at thy door";
- if(g.zone==5)return "Take the south stair to the Crown landing";
+ if(g.zone==5)return portraitCount()<4?"E    Inspect a portrait      South    Crown landing":"Take the south stair to the Crown landing";
  if(g.zone==12)return !g.mission?"West door    Seek the King":g.guard!=2?"West door    See Sir Alden":"South stair    Descend to the lower court";
  if(g.zone==13)return g.guard==2?"South steps    Cross the capital":"North stairs    Return to the King's floor";
  if(g.zone>=6&&g.zone<=9)return "Press E at the south steps to leave";
@@ -927,7 +954,9 @@ static void hud(){
  else{
  if(id){
  NPC a=obj[id];char b[96];int animal=petAt(id);
- if(animal>=0)sprintf(b,"E    Tend %s",petTitle(animal));else sprintf(b,"E    %s",a.label);
+ if(id==65&&g.favour[2]>=2)sprintf(b,"E    Pack cheese for 1 gold");
+ else if(id>=17&&id<=20&&befriended(id-17)&&g.favour[id-17]<2)sprintf(b,"E    %s   /   %s",a.label,!g.favour[id-17]?"New errand":fulfilled(id-17)?"Give report":"Errand");
+ else if(animal>=0)sprintf(b,"E    Tend %s",petTitle(animal));else sprintf(b,"E    %s",a.label);
  int x=clamp(hudX(a.x),128,W-128),y=hudY(a.y)-(id>=SHRINE?106:131);
  if(y<122||id>=SHRINE||abs(y-hudY(g.y)+47)<73){x=576;y=(notice>0||!g.mission||headtime>0)?526:586;}
  mark(clamp(x,150,W-150),y,b);
@@ -950,11 +979,12 @@ static void ending(){
  world();box(0,0,W,H,0,smooth(age/.88)*256);
 }
 #include "field.h"
+#include "gallery.h"
 static void draw(){
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
  if(menu==1){drawPause();return;}
- world();if(trading())inventory();else if(dialog){if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else hud();
+ world();if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else hud();
  if(!dialog&&!menu&&!duel)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }
 #include "win.h"

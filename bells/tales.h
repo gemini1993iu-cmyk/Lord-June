@@ -3,23 +3,19 @@ case 91:S(16,"She wore through both shoes on the road. I lent her mine for the w
 case 92:S(16,"Take the south stair down one floor. The King holds court through the west door.");
 case 16:S(16,"My orders were to wake thee. If thou shouldst fall asleep again, I suppose I must start over.");
 case 17:
- if(g.page==3)S(17,"Seven names on the charter of Mondu. A whole village born of one narrow bridge.");
  if(g.page==2)S(17,"Aye, that is the leaf! Look here. A cattle road ran under the village square. The entrance lay beneath a well.");
  if(g.page)S(17,"The loose leaf went out with a tray of pies. Seek it on the long tables in the kitchen.");
  S(17,"The charter of Mondu lacks its last leaf. Yesterday our cook fetched some parchment. I fear she meant to bake on it.","I shall search the kitchen.","Thy books are safe from me.");
 case 18:
- if(g.song==2)S(18,"Hear it linger? They say that in Mondu even the stone remembers a tune.");
  S(18,g.song?"Try the four notes once more. Listen, then answer on thy ocarina.":"Hast thou an ear for music? Our oldest prayer has only four notes. Shall I teach thee?","Play the prayer for me.","Another time, Sister.");
 case 818:S(18,"Listen to the four notes. When the last one fades, play them back.");
 case 819:S(0,"Play the prayer");
 case 820:S(18,"Aye! Even the high window sang with thee. Take this silver reed. A little music does the heart good.");
 case 821:S(18,"The echo wandered. Our tune rises twice, then drops. Shall we try once more?","Let me hear it again.","I shall return.");
 case 19:
- if(g.loaf==2)S(19,"They shared it? Wonders never cease. A warm crust for thee as well, lad.");
  if(g.loaf)S(19,"Give the loaf to Captain Brann at the east gate. If he tries to pay thee, pinch his ear.");
  S(19,"My two lads stand watch at the east gate. Neither will leave his post for breakfast. Wilt thou take them a loaf?","Wrap it well, good cook.","I have a summons to answer.");
 case 20:
- if(g.pin==2)S(20,"A straight wheel and a true pin. That cart will outlive its owner.");
  if(g.pin==1)S(20,"The wheel pin goes to Edrin, near the last market stall. It will keep his cart on the road.");
  S(20,"Edrin's cart shed a wheel again. I have forged a new pin. Aye, that is the third this week.","I shall take it to him in the market.","What breaks so many pins?");
 case 822:S(20,"He drives the old cattle road. There are holes in that road deep enough to drown a horse.");

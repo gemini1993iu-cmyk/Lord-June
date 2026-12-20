@@ -70,7 +70,7 @@ def object(a,cx,y,deep=None,sh=1):
 def prop(x,y,i,u,v,w=1,h=1,sz=None,deep=None,sh=1):
  object(tex(i,u,v,w,h,sz),x,y,deep,sh)
 def wall(x,y,i,u,v,w=1,h=1,sz=None):prop(x,y,i,u,v,w,h,sz,0,0)
-surfaces=[(4,472,585,184,216,242),(6,453,577,266,311,356),
+surfaces=[(0,102,222,260,396,412),(0,482,602,260,396,412),(4,472,585,184,216,242),(6,453,577,266,311,356),
  (7,257,383,154,177,201),(8,81,243,204,233,263),(8,488,640,236,325,344),
  (10,130,288,395,469,484),(10,1286,1428,406,485,503)]
 def depth_start(w,h):
@@ -155,7 +155,21 @@ def door(x,royal=False):
 def lightwindow(x,y=119):
  wall(x,y,3,4,15,1,2,(49,96))
  glow(x,y-45,121,(29,47,64))
-def park(x,y):prop(x,y,3,7,17,1,2,(43,85))
+def wagon(i,x,y,width,tilt=False):
+ a=Image.open(f'pipeline/wains/wain{i}.png').convert('RGBA')
+ a=a.resize((width,round(width*a.height/a.width)),0)
+ a=hue(a,1.1,.85,.73)
+ if tilt:a=a.rotate(-9,expand=True)
+ a.info['asset']=f'Wain {i}'
+ object(a,x,y,32,.84)
+ # Include the chassis. A player may approach the projecting shafts from either side.
+ hit(x-width//4,y-min(55,a.height-5),width//2,min(55,a.height-5)-4)
+ if tilt:a.save('assets/ex4.png')
+def topiary(x,y,h):
+ # LPC castle_2 ends half way through a pot. The complete specimen,
+ # including the porcelain foot, lives in column 2 of the LPC object kit.
+ place(fragment('Planters',2,0,1,3),x,y,h,15)
+
 exec(Path('pipeline/district.py').read_text())
 site="Aster keep"
 oak=tex(3,3,0)
@@ -170,28 +184,30 @@ wall(132,79,18,3,2,3,1,(117,42))
 for x in (256,368):
  wall(x,114,0,16,13,3,5,(55,95));wall(x,120,11,6,46,3,3,(102,108))
 prop(125,240,3,3,7,2,3,(102,141))
-place(fragment('Chests',0,0,2,1),123,284,68,24)
+place(fragment('Chests',1,0,1,1),123,284,68,24)
 prop(492,167,3,1,14,1,3,(47,122),27)
 place(fragment('windows-doors',6,0,1,2),555,109,43)
 prop(529,242,20,3,3,3,2,(132,88))
 wall(488,211,11,8,3,1,1,(32,32))
 candle(566,204,2)
 
-prop(135,374,11,10,37,3,2,(124,75),0,0)
-place(fragment('Planters',4,1.45,1,1.3),560,371,52,14)
+prop(135,374,11,10,36.25,3,2.75,(124,75),0,0)
+place(fragment('Planters',4,1,1,2),560,371,52,14)
 glow(122,163,175,(51,26,7))
 finish((1.05,.94,.89))
 # High gallery with a portrait cycle and a memorial to the ferryman.
 interior(5,896,448,oak,WOOD,'oak')
 mat(128,216,20,3,(.8,.92,1.4))
 door(160,True);door(736,True)
-for x,u,v in [(80,0,0),(276,1,0),(616,2,0),(816,0,2)]:
- wall(x,117,18,u,v,1,2,(48,96));glow(x,86,76,(46,31,12))
-for x in (345,551):place(fragment('windows-doors',12,13,1,3),x,117,88)
+for i,(x,u,v) in enumerate([(80,0,0),(276,1,0),(616,2,0),(816,0,2)]):
+ a=tex(18,u,v,1,2)
+ a.crop(a.getbbox()).save(f'assets/relic{i}.png')
+ wall(x,121,18,u,v,1,2,(53,104));glow(x,86,73,(61,35,10))
+for x in (345,551):wall(x,117,0,27,15,1,3,(37,80))
 wall(448,99,18,3,3,3,1,(143,48))
 prop(448,167,20,3,3,3,2,(114,64))
 place(fragment('Clutter',1,2),448,138,41)
-for x in (98,798):place(fragment('Planters',1,0,1,2.8),x,188,82,15)
+for x in (61,835):place(fragment('Planters',1,0,1,3),x,202,65,15)
 for x in (196,700):prop(x,382,3,5,13,2,2,(114,94))
 stair(448,337,111,False)
 finish((.94,1,.99))
@@ -210,26 +226,26 @@ prop(424,302,3,7,13,1,2)
 prop(330,171,6,6,6,1,2,(58,82))
 glow(299,280,164,(30,19,7))
 finish((.94,.89,.82),.83)
-# Oratory with rose window, altar, antiphonary, choir stalls and organ.
+# Oratory with rose window, altar, antiphonary, choir stalls and lute.
 interior(7,640,512,stone,STONE,0,160)
 for x in (114,526):wall(x,139,0,16,13,3,5,(65,110))
 wall(320,147,0,12,25,4,4,(146,146))
 for x in (201,439):flag(x,139,12)
 mat(272,206,3,7,(.38,.96,1.98))
 for x in (79,561):column(x,194)
-prop(320,201,20,0,5,3,4,(126,89))
+prop(320,201,3,0,7,3,4,(126,89))
 wall(320,169,11,6,1)
 for x in (277,363):wall(x,167,11,11,13,1,2,(22,44));glow(x,135,60,(35,19,4))
 for y0 in (286,354,422):
  for x in (165,475):place(fragment('SofasFormal',10,0,2,1.6),x,y0,108,20)
-prop(495,215,5,14.4,5,2.7,3,(98,93))
+prop(495,214,11,14,0,1,1,(67,95),21)
 glow(320,97,200,(14,27,39))
 finish((.85,.94,1.15),.85)
 # Banqueting kitchen with a hung pot on one hearth, a bread oven and pantry.
 interior(8,704,448,hue(flagstone,1.09,.74,.63),STONE,1)
 prop(147,154,9,0,0,4,5,(140,146))
 wall(147,145,9,2,6,3,1);wall(129,139,9,2,7,1,2)
-prop(340,153,9,7,2,3,3,(140,140))
+prop(340,153,9,7.25,2,2,3,(140,140))
 wall(343,143,9,6,6)
 for x in [143,340]:glow(x,138,126,(99,42,6))
 for x in (462,504):prop(x,144,14,1,3,1,3,(42,117))
@@ -273,33 +289,52 @@ interior(13,896,480,flagstone,STONE,1)
 door(176);door(720)
 stair(448,48,155,1)
 for x in (75,273,620,821):wall(x,109,7,18,3,1,1,(42,64))
-prop(140,400,8,9,20.48,2,3.45)
-prop(220,409,8,3,22,3,1)
-place(fragment('Barrels',3,0,1,2),302,403,53,14)
-prop(742,413,8,6.12,44,3.75,2.4,(156,103))
-place(fragment('Chests',3,1),626,424,47,12)
+prop(137,400,8,9,20.42,2.06,3.6)
+prop(221,409,8,3,21.4,3,1.6)
+place(fragment('Barrels',2,0,1,2),302,403,45,14)
+wagon(10,668,407,152)
+place(fragment('Chests',3,1),550,409,47,12)
 flag(301,118,10);flag(594,118,11)
 mat(400,299,3,4,(.86,.88,.92))
 glow(448,407,172,(47,31,11))
 finish((1,.94,.83))
 # King's court. Two side aisles, a raised throne dais and a clear drill floor.
 interior(0,704,608,stone,STONE,0)
-for x in (123,581):place(fragment('windows-doors',10,14,1,2),x,116,90)
-for x in (242,462):flag(x,116,14)
-for x in (73,631):
- for y in (186,353,516):column(x,y)
-for x in (159,545):
- for y in (329,472):prop(x,y,8,6,35,2,2,(109,60))
-mat(243,130,7,3)
-for x in range(213,490,32):put(hue(tex(4,2.16,9.12,.72,.685,(32,32)),.84,.84,.94),x,226)
-hit(213,226,288,32,STONE)
-mat(272,260,5,9)
-prop(352,145,17,0,0,1,2,(63,115),26)
+# The cloth of estate, the household colours and two high traceried windows.
+for x in (148,556):
+ wall(x,120,0,26,22,2,2,(72,81))
+ glow(x,133,111,(9,18,34))
+for x in (228,476):
+ flag(x,119,14)
+ wall(x,62,11,14,40,1,1,(33,33))
+for x in (317,352,387):wall(x,132,33,5,3,1,3,(36,119))
+wall(352,125,33,0,0,3,2,(164,111))
+mat(240,130,7,3,(1.05,.81,.88))
+for x in range(208,496,32):put(hue(tex(4,2.16,9.12,.72,.685,(32,32)),.84,.84,.94),x,226)
+hit(208,226,288,32,STONE)
+mat(272,260,5,9,(1.01,.81,.9))
+prop(352,145,17,0,0,1,2,(58,103),24)
 for x in (209,495):
- prop(x,203,3,2,14,1,3,(41,111))
- glow(x,109,105,(80,40,12))
-glow(352,160,206,(33,22,9))
-finish((1.02,.95,.99),.89)
+ prop(x,203,3,2,14,1,3,(41,111),19)
+ glow(x,117,102,(54,27,8))
+# The west board is laid for the poor. To the east, messengers await an audience.
+# All sides of the full-height linen, including the front hem, belong to the board.
+for x in (162,542):
+ prop(x,412,20,0,5,3,4,(142,158))
+ for y in (326,398):prop(x+(76 if x<352 else -76),y,20,2,1,1,2,(23,70),44)
+ wall(x,319,11,10,13,1,2,(29,58))
+ glow(x,271,88,(70,32,8))
+for x,y,u,v in [(141,333,5,25),(181,335,1,25),(150,367,6,25),(180,366,3,23),
+ (525,332,6,0),(562,336,6,2),(521,371,7,2),(565,372,10,2)]:
+ wall(x,y,11,u,v,1,1,(31,31))
+for x in (73,631):
+ for y in (186,366,532):column(x,y)
+# Carved household badges above the two lower benches.
+for x in (165,539):
+ prop(x,501,8,6,35,2,2,(112,61))
+ glow(x,451,119,(28,15,3))
+glow(352,168,188,(44,22,6))
+finish((.98,.91,.97),.84)
 # Aster. South row is a bakery and ironmonger's yard, north row is food,
 # textiles, music and the stranded carter. All four edges of a stall are solid.
 def facade(cx,w,base,k):
@@ -339,13 +374,12 @@ for y in (175,382,526):fill(tex(7,2,3.16,1,.46),0,y,W,14)
 hit(0,160,W,5);hit(0,516,W,60)
 for j,x in enumerate([298,585,813,1451]):
  prop(x,249,8,6,35,2,2,(94,45))
-for x in (234,362):prop(x,232,3,7,17,1,2,(41,82),24)
+for x in (230,365):topiary(x,236,76)
 prop(521,221,8,2,14);prop(877,222,8,3,14)
 prop(126,248,8,0,16,2,2,(86,84))
 for x in [412,435]:prop(x,249,8,2,14)
 prop(962,252,8,4.2,23.1,2.69,1.9)
-prop(1188,254,8,6.12,44,3.75,2.4,(156,101))
-wall(1188,219,11,3,0,2,2,(59,45))
+wagon(13,1192,254,161)
 prop(1301,254,8,13,45)
 place(fragment('Barrels',0,0,1,2),1630,219,43,12)
 # One public bread board and the scrap scales retain their quest approaches.
@@ -354,7 +388,7 @@ for k in range(7):place(fragment('bread-pastry',1+k,0),157+(k%4)*32,417+(k//4)*2
 place(fragment('bread-pastry',5,1),254,442,27)
 prop(433,492,11,3,0,2,2,(74,72),43)
 place(fragment('Barrels',1,0,1,2),386,493,41,17)
-prop(571,502,8,6.12,41,3.75,2.4,(145,105))
+wagon(6,570,500,154)
 for x in (730,922):prop(x,487,7,17,4,1,2,(47,93))
 prop(827,488,8,0,18,2,2,(111,113))
 for x in (664,1581):place(fragment('Planters',1,0,1,3),x,504,53,12)
@@ -410,9 +444,10 @@ for z in (1,2,3):
  if z==1:
   hit(0,0,W,228);hit(0,365,W,H-365);hit(761,349,132,19);hit(415,221,113,13);hit(1228,220,26,36)
   hit(742,192,117,58);hit(715,230,22,23);hit(124,350,90,32)
-  # Cart and loose wheel are already part of the graded woodland scene.
+  # A slipped load rests just beyond the thrown wheel.
   depth_start(W,H)
-  for x,y,t in [(802,250,tex(8,6.12,44,3.75,2.4)),(725,253,tex(8,13,45)),(1241,254,tex(8,5,2,1,2)),(169,418,Image.open('assets/ex10.png'))]:
+  wagon(3,815,251,142,True)
+  for x,y,t in [(725,253,tex(8,13,45)),(1241,254,tex(8,5,2,1,2)),(169,418,Image.open('assets/ex10.png'))]:
    t=t.crop(t.getbbox());u=x-t.width//2
    depth.paste((0,y>>8,y&255),(u,y-t.height,u+t.width,y),t.getchannel('A'))
   dress(z)
@@ -435,6 +470,8 @@ for z in (1,2,3):
   hit(0,410,W,H-410)
   hit(0,398,312,19);hit(402,392,276,22);hit(837,393,379,22)
   hit(390,410,294,24)
+  wagon(14,356,247,128)
+  depth_save(2)
 
  else:
   depth_start(W,H);dress(z)
@@ -464,7 +501,8 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
  depth_start(W,H)
  if z==10:depth.paste(Image.open('assets/depth10.png'),(0,0))
  else:
-  for x,y,t in [(363,246,ImageOps.mirror(tex(8,6.12,41,3.75,2.4))),(481,336,tex(8,0,13,2,2)),(481,269,tex(8,8.22,14,2.31,2,(93,42))),(759,251,Image.open('assets/ex7.png'))]:
+  depth.paste(Image.open("assets/depth2.png"),(0,0))
+  for x,y,t in [(481,336,tex(8,0,13,2,2)),(481,269,tex(8,8.22,14,2.31,2,(93,42))),(759,251,Image.open('assets/ex7.png'))]:
    t=t.crop(t.getbbox());u=x-t.width//2
    depth.paste((0,y>>8,y&255),(u,y-t.height,u+t.width,y),t.getchannel('A'))
  mask=Image.new('L',(W,H),255);mask.paste(Image.open(f'assets/solid{z}.png'),(0,0));d=ImageDraw.Draw(mask)
@@ -477,7 +515,7 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
  else:
   # Continue the canopy with foliage, never the lower half of a haystack.
   canopy=old.crop((10,444,201,513))
-  fill(canopy,0,514,W,366)
+  fill(canopy,0,480,W,400)
   hit(0,528,W,352)
   hit(4,670,W-8,23,GRASS)
  fill(floor,0,693,W,132);hit(4,693,W-8,131,material)
@@ -501,7 +539,7 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
   fill(floor,1067,568,125,157);hit(1067,568,125,157,STONE)
   prop(1130,655,8,0,16,2,2,(84,82))
   fill(tex(21,4,0,3,2),0,827,W,53)
-  for x in (52,1750):prop(x,716,3,7,17,1,2,(45,84),23)
+  for x in (52,1750):topiary(x,716,78)
  else:fill(canopy,0,824,W,56)
  dress(z)
  depth_save(z)
@@ -576,10 +614,10 @@ prop(110,199,23,14,0,2,2,(114,153),66)
 prop(529,169,23,12,19,2,2,(115,118),40)
 counter(16,(25,0,2,2,3),184,55)
 wall(275,197,23,5,18,1,1,(65,38))
-prop(506,242,23,12,7,2,1,(109,69))
-for j in range(3):prop(92+37*j,348,23,8+j,30,1,2,(46,135),29)
+prop(506,242,23,12,6.5,2,1.5,(109,69))
+for j in range(3):prop(92+37*j,348,23,8+j,29.25,1,2.75,(44,121),29)
 prop(506,352,23,0,21,2,2,(73,107),38)
-prop(207,340,23,1,15,1,1,(55,57))
+prop(207,340,23,1,14.5,1,1.5,(46,62))
 glow(106,219,128,(40,16,56));finish((1,.92,1.07))
 # Brass Hart, alehouse with dining alcove and paired chamber doors
 lodging(17,(22,1,5),(15,6,24,3,3),WOOD,(321,132,203,(73,37,7)))
@@ -614,7 +652,7 @@ counter(19,(10,6,10,3,2),170,61)
 
 prop(489,269,9,4,13,2,2,(107,99))
 for x in (89,157,449,525):
- prop(x,364,26,1,1,1,2,(76,88),43)
+ prop(x,364,26,1,0,1,3,(65,98),29)
 
 prop(125,262,9,9,8,2,3,(88,107),39)
 glow(117,131,113,(75,26,11));finish((.93,1.04,.85))
@@ -632,12 +670,12 @@ prop(506,365,12,12,23,1,1,(128,62))
 glow(139,264,132,(23,30,49));finish((1.04,.93,.87))
 # Wool & Linen, spinning wheels and baskets
 lodging(21,(15,32,25),(15,1,24,3,3),STONE,(244,185,201,(64,43,14)))
-for j in range(9):wall(245+37*j,126,23,5+j,12,1,2,(43,88))
+for j in range(9):wall(245+37*j,126,23,5+j,12,1,2,(41,65))
 prop(134,170,23,8,19,2,2,(122,150),56)
 counter(21,(10,1,12,3,2),169,66)
 wall(332,200,23,4,18,1,1,(66,39))
-prop(506,242,23,14,5,2,1,(125,98))
-for i in range(3):prop(82+i*49,344,23,i,17,1,1,(46,54))
+prop(506,242,23,14,4.5,2,1.5,(125,78))
+for i in range(3):prop(82+i*49,344,23,i,16.5,1,1.5,(46,54))
 for x in (115,494):prop(x,251 if x==115 else 369,23,0,0,2,2,(102,99),38)
 finish((1.07,.99,.92))
 # Bell Inn, common room musicians' bench
@@ -679,12 +717,12 @@ bed(500,13,0,113,158)
 wall(305,117,11,4,34,1,1,(77,76))
 prop(110,167,31,1,3,1,2,(57,119),30)
 prop(136,311,28,2,4,2,1,(133,94),57)
-wall(304,335,11,13,37,3,2,(165,112))
+wall(304,335,11,13,36.25,3,2.75,(165,112))
 finish((1.04,.91,.79))
 lodging(25,(22,1,5),(15,6,24,3,3),WOOD,(136,175,143,(67,21,33)))
 bed(127,13,24,114,161)
 wall(156,124,33,0,3,3,2,(160,112))
-prop(503,176,14,0,0,1,2,(68,118),36)
+prop(503,176,14,0,0,2,2.6,(93,118),36)
 
 prop(485,336,28,14,4,2,1,(161,82))
 finish((1.01,.89,.97))
@@ -692,13 +730,13 @@ lodging(26,(15,32,28),(15,24,27,3,3),WOOD,(310,135,177,(47,52,66)))
 bed(500,27,8,103,154)
 prop(125,198,24,15,3,1,3,(55,167),23)
 wall(323,116,5,12,3,1,2,(67,94))
-prop(125,357,8,2,41,3,2,(126,96))
+prop(125,357,20,3,0,2,3,(105,108))
 wall(123,321,11,4,17,1,1,(41,38))
 finish((.94,1.01,1.09))
 lodging(27,(15,32,28),(15,24,27,3,3),WOOD,(116,168,166,(64,43,23)))
 bed(127,27,16,106,146)
-prop(531,174,8,12,12,1,2,(73,129),37)
-place(fragment("Planters",4,0,1,3),556,278,61,14)
+prop(517,174,14,3,0,1,2.6,(54,121),37)
+place(fragment("Flowers",4,3),556,278,61,14)
 wall(300,111,11,9,41,1,2,(47,99))
 prop(490,333,14,4,3,1,3,(81,133),35)
 finish((1,.96,.9))
@@ -712,3 +750,9 @@ for a,b in combinations(sorted(ledger),2):
 Path('notes/buildings.json').write_text(json.dumps({a:sorted(b) for a,b in sorted(ledger.items())},indent=2)+'\n')
 print(len(ledger),'buildings,',len(audit),'pairs, maximum',max(audit)[0])
 assert max(audit)[0]<=1
+
+# Inspection art is drawn from the very same sprites as the world objects.
+for n,a in enumerate([fragment('Chests',2,0),tex(11,14,0),tex(11,6,25),
+ tex(9,7.25,2,2,3),tex(8,13,45),Image.open('pipeline/wains/wain10.png'),tex(11,10,2),
+ fragment('Chests',1,0),tex(18,3,3,3,1)],4):
+ a.crop(a.getbbox()).save(f'assets/relic{n}.png')

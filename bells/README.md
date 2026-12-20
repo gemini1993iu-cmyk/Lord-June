@@ -1,11 +1,17 @@
 # The Legend of Lord June
-## The Bells of Melior · Chapter I · Build 2.10.0
+## The Bells of Melior · Chapter I · Build 2.11.0
 
-[Animal care, placement fixes and 2.10.0 handoff](notes/BUILD2100.md)
+[The High Gallery, royal household and 2.11.0 handoff](notes/BUILD2110.md)
 
 For twelve generations Mondu’s bell called the herd home. Last night the twelfth cow answered from under the hill.
 
-[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.10.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.11.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+
+[Watch the 46-second High Gallery tour](release/High-Gallery.mp4)
+
+Press **E** by the four portraits upstairs. After their first errands, return to Orin, Linnet, Bess and Hobb. **Tab → Journal** shows what each friend needs next. The King’s Hall has new candlelit tables, and five cargo wagons now stand along the route from the castle to Mondu.
+
+![The Queen of the Loaves in the High Gallery](tools/art/yseld.webp)
 
 [Watch the 30-second animal and river preview](release/Along-the-Leat.mp4)
 
@@ -43,10 +49,10 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 2.10.0 reads saves from 2.6 through 2.9 and writes an extended save with animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 2.11.0 reads saves from 2.6 through 2.10 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 
-From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with all three previews. It joins the original gameplay capture from `release/footage/`. The older three-part game remains available through `python3 restore.py`.
+From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with all five previews. It joins the original gameplay capture from `release/footage/`. The older three-part game remains available through `python3 restore.py`.
 
 ![The throne dais](tools/art/audience.webp)
