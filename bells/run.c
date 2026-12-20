@@ -93,9 +93,13 @@ static void story(){
  cross(12,352,556);walk(452,283);cross(13,448,439);ss(206);
  cross(10,448,413);walk(341,324);ss(207);
  walk(335,745);cross(15,529,742);
- speak(38,320,260);waitfor(1.05);press(ACT,.75);assert(g.gear&2);
- if(movie){press(PACK,.35);press(ACT,1.04);press(ACT,.63);press(PACK,.23);}
+ speak(38,320,260);waitfor(.6);press(RIGHT,.3);press(DOWN,.2);press(RIGHT,.3);press(DOWN,.3);press(RIGHT,1.15);ss(723);
+ press(ACT,.75);assert(fitted(HAND)==CUSTOM);
+
  speak(53,505,302);waitfor(1.5);press(ACT,.2);
+ cross(10,320,401);walk(1034,754);ss(726);
+ cross(18,1644,742);speak(41,320,260);press(RIGHT,1.35);ss(724);press(ACT,.65);assert(fitted(BOW)==SHORTBOW);
+ press(ESC,.15);press(PACK,.25);press(RIGHT,1.4);ss(725);press(PACK,.25);
  cross(10,320,401);walk(1034,754);walk(1034,328);walk(913,325);ss(226);
  if(!movie){speak(21,1158,341);finish(0,0);}
  walk(1234,324);ss(227);

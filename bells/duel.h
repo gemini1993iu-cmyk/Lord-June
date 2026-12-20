@@ -12,33 +12,35 @@ static void mechanics(){
  if(!drill&&!duel&&!won)return;
  parry-=dt;lockout-=dt;roll-=dt;breakTime-=dt;
  if(key[PARRY]&&lockout<=0&&stun<=0&&blade<=0){
-  parry=.34f;lockout=.60f;g.face=direction((drill?389:botx)-g.x,(drill?435:boty)-g.y);
+  parry=.34f+.09f*(fitted(GUARDIAN)==BUCKLER)+.08f*(fitted(CHARM)==STAR);lockout=.60f;g.face=direction((drill?389:botx)-g.x,(drill?435:boty)-g.y);
   sound(13,.18);
  }
  if(duel&&key[DASH]&&roll<=0&&blade<=0&&stun<=0){
   int dx=down[RIGHT]-down[LEFT],dy=down[DOWN]-down[UP];
   if(!dx&&!dy){dx=(g.x>=botx?1:-1);}
   float k=dx&&dy?.7071:1;
-  moveby(48*dx*k,48*dy*k);roll=1.18;inv=hi(inv,.26);sound(21,.26);
+  moveby(48*dx*k,48*dy*k);roll=fitted(CHARM)==JADE?.82:1.18;inv=hi(inv,.26);sound(21,.26);
  }
- if(key[HIT]&&blade<=0&&post<=0&&stun<=0&&!won&&(!drill||practiced==0||practiced==2)){
+ if((key[HIT]||(key[SHOOT]&&duel&&fitted(BOW)))&&blade<=0&&post<=0&&stun<=0&&!won&&(!drill||practiced==0||practiced==2)){
   float x=drill?389:botx,y=drill?435:boty;
-  if(dist(g.x,g.y,x,y)<83)g.face=direction(x-g.x,y-g.y);
-  blade=.39;post=.49;parry=0;struck=0;walking=0;sound(21+(stepid++&1),.4);
+  shooting=duel&&key[SHOOT]&&fitted(BOW);
+  if(shooting||dist(g.x,g.y,x,y)<83)g.face=direction(x-g.x,y-g.y);
+  blade=.39;post=drill?.49:shooting?1.52-.13*item(fitted(BOW)).speed:.70-.06*item(fitted(HAND)).speed;parry=0;struck=0;walking=0;sound(21+(stepid++&1),.4);
  }
  if(blade>0){
   blade-=dt;
   if(blade<.20&&!struck){
    struck=1;
    float x=drill?389:botx,y=drill?435:boty;
-   if(dist(x,y,g.x,g.y)<=59&&direction(x-g.x,y-g.y)==g.face){
+   int reach=drill?59:shooting?item(fitted(BOW)).reach*48:38+item(fitted(HAND)).reach*7;
+   if(dist(x,y,g.x,g.y)<=reach&&direction(x-g.x,y-g.y)==g.face){
     hit((g.x+x)*.5,(g.y+y)*.5);
     if(drill){
      practiced++;warning=practiced==1?1.42:0;
     }else if(stagger>0){
      stain(x,y);
      int before=duel;
-     duel=hi(0,duel-((g.gear&2)?3:2));
+     duel=hi(0,duel-powerOf(fitted(shooting?BOW:HAND)));
      if(!duel){won=1;sound(39,.37);}
      else if((duel<=12&&before>12)||(duel<=6&&before>6)){
       breakTime=1.55;stagger=0;cooldown=1.36;attackNo=0;
@@ -79,10 +81,10 @@ static void mechanics(){
    if(parry>0){
     sound(12,.6);opening(1.36,"Parried    Strike twice");return;
    }
-   if(attack!=1&&down[PARRY]&&(g.gear&4)&&blade<=0){
-    sound(13,.47);opening(.68,"Blocked    Strike now");return;
+   if(attack!=1&&down[PARRY]&&fitted(GUARDIAN)&&blade<=0){
+    sound(13,.47);opening(fitted(GUARDIAN)==KITE?1.18:.68,"Blocked    Strike now");return;
    }
-   inv=.93;stun=.17;g.hp=hi(0,g.hp-(attack==1?2:1));
+   inv=.93;stun=fitted(COAT)==HIDE||fitted(COAT)==PLATE?.07:.17;g.hp=hi(0,g.hp-(attack==1&&fitted(COAT)!=MAIL&&fitted(COAT)!=PLATE?2:1));
    stain(g.x,g.y);moveby(dx/d*20,dy/d*20);
    if(g.hp<=0){g.hp=g.maxhp;zone(1,467,306,3);talk(707);return;}
   }

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-if [ ! -f assets/zone27.png ]; then python3 tools/restore.py; fi
+if [ ! -f assets/icon33.png ]; then python3 tools/restore.py; fi
 python3 pack.py
 mkdir -p out
 gcc -O3 -ffast-math -c codec.c -o out/codec.o
-for src in run check frames testintro levels filmtest market_test features; do
+for src in run check frames testintro levels filmtest market_test features kit_test; do
  gcc -O3 -ffast-math "$src.c" out/codec.o -lm -o "$src"
 done
 ./run
@@ -13,4 +13,5 @@ done
 ./filmtest
 ./market_test
 ./features
+./kit_test
 if [ "${1:-}" = "frames" ]; then ./check; ./frames; fi

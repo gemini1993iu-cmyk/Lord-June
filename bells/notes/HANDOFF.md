@@ -1,4 +1,4 @@
-Current release · [Build 2.7.0 guide, tests and handoff](BUILD270.md)
+Current release · [Build 2.8.0 guide, tests and handoff](BUILD280.md)
 
 The older notes below document Build 2.5.
 

@@ -42,6 +42,8 @@ with sync_playwright() as pw:
             file.delete()
             if n==exe:
                 assert sha256(data).hexdigest()==manifest['sha256']
+            elif n=='Lord-June-Download.html':
+                assert data==(out/n).read_bytes()
             elif n.endswith('.zip'):
                 with ZipFile(io.BytesIO(data)) as archive:
                     assert sha256(archive.read(exe)).hexdigest()==manifest['sha256']

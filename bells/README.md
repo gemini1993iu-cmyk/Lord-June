@@ -1,11 +1,11 @@
 # The Legend of Lord June
-## The Bells of Melior · Chapter I · Build 2.7.0
+## The Bells of Melior · Chapter I · Build 2.8.0
 
-[Inventory, chapel music, combat and 2.7.0 handoff](notes/BUILD270.md)
+[Inventory, smiths, armouries and 2.8.0 handoff](notes/BUILD280.md)
 
 For twelve generations Mondu’s bell called the herd home. Last night the twelfth cow answered from under the hill.
 
-[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.7.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.8.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
 
 [Watch the prologue](release/Melior.mp4) · [Watch the walk to Mondu](release/Road-to-Mondu.mp4) · [Developer handoff](notes/HANDOFF.md) · [Tests](notes/QA.md) · [Asset sources](notes/RESEARCH.md)
 
@@ -20,7 +20,10 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | WASD or arrows | Walk or choose a reply |
 | Shift | Run, or dodge in a duel |
 | F | Time a parry or hold to block ordinary cuts with the shield |
-| I | Inventory. Select gear and press E to equip or stow |
+| I | Open the inventory. Move with arrows or click a tile. Press E to equip, stow or consume |
+| 1 to 7 or Tab in inventory | Choose an item group |
+| B | Shoot an equipped bow when the highwayman leaves an opening |
+| Space in inventory | Add an edge rune to a bought or forged weapon for six gold |
 | P | Chapel bells. Use 1 through 0 to play, E for a rest and Space for playback |
 | Backspace, Left, Right | Remove the last beat or change the tempo in the chapel |
 | E or Enter | Talk, examine, use stairs, enter or leave |
@@ -32,7 +35,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | F6, F7, F8 | Music, ambience and effects levels |
 | M / F11 | Mute / full screen |
 
-Build 2.7.0 imports a valid 2.6 or 2.6.1 save into its own slot. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 2.8.0 imports a valid 2.7, 2.6.1 or 2.6 save into its own slot. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 

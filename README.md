@@ -1,14 +1,16 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 2.7.0 · Chapter I
+## The Bells of Melior · Build 2.8.0 · Chapter I
 
-[Build 2.7.0 changes and handoff](bells/notes/BUILD270.md)
+[Build 2.8.0 changes and handoff](bells/notes/BUILD280.md)
 
 [**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
 
-Save the launcher and open it in a browser. Select **Download Build 2.7.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+Save the launcher and open it in a browser. Select **Download Build 2.8.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
 
-Use **I** to manage equipment and **P** to compose music in the chapel. See the [2.7.0 guide](bells/notes/BUILD270.md) for the three-phase road duel and both inns.
+Use **I** to manage equipment. Design a weapon at the smith or buy ready-made gear from an armoury. See the [2.8.0 guide](bells/notes/BUILD280.md) for commissions, equipment, food and the journey to Mondu.
+
+![Inventory with the full catalogue unlocked for testing](bells/tools/art/fullpack.webp)
 
 This chapter follows teal-hooded June through three castle levels, Aster market, the east gate, the King’s Way and Mondu. Use E at doors and stairs in either direction.
 

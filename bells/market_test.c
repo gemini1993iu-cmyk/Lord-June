@@ -8,7 +8,16 @@ int main(){
   assert(!solid(g.x,g.y));assert(nearest()==i);
   received=0;g.hp=3;g.gold=36;g.potion=0;g.gear=4;dialog=0;draw();grab(600+i);
   talk(i);draw();if(i==37)grab(600);
-  g.hp=1;g.gold=40;g.gear=0;g.potion=0;
+  g.hp=1;g.gold=40;g.gear=0;g.potion=g.owned=0;memset(g.fit,0,sizeof g.fit);
+  if(k==1||k==4){
+   assert(trading());key[ACT]=1;update();key[ACT]=0;
+   if(k==1)assert(!dialog&&g.gold==26&&readyItem(CUSTOM));
+   else{
+    int v=i==41?SCIMITAR:ESTOC;assert(readyItem(v)&&g.gold==40-stock[v].cost);
+    int money=g.gold;key[ACT]=1;update();key[ACT]=0;assert(g.gold==money);closeTalk();
+   }
+   talk(52+i-37);draw();closeTalk();continue;
+  }
   key[ACT]=1;update();key[ACT]=0;assert(g.gold==40-cost[k]);
   assert(!dialog&&(k==0?g.potion==1:k==3?g.hp==g.maxhp:g.gear&(1<<ware[k])));
   int money=g.gold;talk(i);choice=1;key[ACT]=1;update();key[ACT]=0;assert(g.gold==money&&!dialog);
@@ -48,6 +57,6 @@ int main(){
  g.face=3;for(int j=0;j<17;j++)update();
  assert(fabsf(cosf(bearing))<.01&&sinf(bearing)<-.99);
  assert(clips[58].n>3*24000&&clips[58].ch==2);
- assert(countof(doors)==54&&countof(obj)==64);
+ assert(countof(doors)==54&&countof(obj)==73);
  fprintf(stderr,"Ten trades, ten room inspections and gate cue passed.\n");
 }

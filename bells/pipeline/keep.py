@@ -38,6 +38,8 @@ def cut(x,y,w,h,opacity=80):
  img.alpha_composite(Image.new('RGBA',(w,h),(19,12,38,opacity)),(x,y))
 def glow(x,y,r,c=(94,50,18)):lights.append((x,y,r,c))
 def object(a,cx,y,deep=None,sh=1):
+ key=a.info.get('asset')
+ if key and (Z not in (10,2) or not site):fixtures[Z].add(key)
  # Anchor and shadow at the foot of the object, cropped of atlas padding.
  if not a.getbbox():raise ValueError(("empty atlas region",cx,y))
  a=a.crop(a.getbbox());w,h=a.size
@@ -76,6 +78,7 @@ def start(z,w,h,ground,mat,top=128,base=32,side=40):
  fill(ground,0,top,w,h-top)
  hit(side,top+4,w-2*side,h-top-base-5,mat)
 def finish(balance=(1,1,1),strength=.89):
+ if Z!=10:dress(Z)
  shade=np.minimum(1,np.minimum(np.minimum(X,W-X)/74,np.minimum(Y,H-Y)/62))
  a=np.array(img.convert('RGB'),np.float32)*balance
  a*=((.55+.45*shade)*strength)[:,:,None]
@@ -133,6 +136,7 @@ def stair(cx,y,h,north):
   fill(tex(21,8,7,1,2,(20,64)),x-10,y,20,h)
   hit(x-10,y,20,h)
   prop(x,(y+h if north else y+16),3,7,3,1,3,(28,55),18)
+  fixtures[Z].discard('3@7,3:1x3') # integral stair post
  for j in range(h):
   cut(cx-56,y+j,112,1,int(169*(1-j/h if north else j/h)))
 def door(x,royal=False):
@@ -142,6 +146,7 @@ def lightwindow(x,y=119):
  wall(x,y,3,4,15,1,2,(49,96))
  glow(x,y-45,121,(29,47,64))
 def park(x,y):prop(x,y,3,7,17,1,2,(43,85))
+exec(Path('pipeline/district.py').read_text())
 site="Aster keep"
 oak=tex(3,3,0)
 stone=hue(tex(7,1.25,.25,2,2),1.04,.99,1.05)
@@ -153,17 +158,17 @@ interior(4,640,448,oak,WOOD,'oak')
 mat(208,176,6,6,(.62,1.39,1.32))
 wall(132,79,18,3,2,3,1,(117,42))
 for x in (256,368):
- lightwindow(x);wall(x,120,11,6,46,3,3,(102,108))
+ place(fragment("windows-doors",7,13,2,3),x,119,88);wall(x,120,11,6,46,3,3,(102,108))
 prop(125,240,3,3,7,2,3,(102,141))
 prop(115,279,6,4,8,2,1,(73,41))
 prop(492,167,3,1,14,1,3,(47,122),27)
-wall(555,109,18,1,0,1,2,(40,82))
+place(fragment('windows-doors',6,0,1,2),555,109,43)
 prop(529,242,20,3,3,3,2,(132,88))
 wall(488,211,11,7,0,1,1,(32,32))
 candle(566,204,2)
 prop(524,289,3,1,17)
 prop(135,374,11,10,37,3,2,(124,75),0,0)
-park(560,371)
+place(fragment('Planters',4,1.45,1,1.3),560,371,52,14)
 glow(122,163,175,(51,26,7))
 finish((1.05,.94,.89))
 # High gallery with a portrait cycle and a memorial to the ferryman.
@@ -172,11 +177,11 @@ mat(128,216,20,3,(.8,.92,1.4))
 door(160,True);door(736,True)
 for x,u,v in [(80,0,0),(276,1,0),(616,2,0),(816,0,2)]:
  wall(x,117,18,u,v,1,2,(48,96));glow(x,86,76,(46,31,12))
-for x in (345,551):lightwindow(x)
+for x in (345,551):place(fragment('windows-doors',12,13,1,3),x,117,88)
 wall(448,99,18,3,3,3,1,(143,48))
 prop(448,160,3,2.65,17,1.7,1,(112,48))
-wall(448,135,11,7,1)
-for x in (98,798):park(x,186)
+place(fragment('Clutter',1,2),448,138,41)
+for x in (98,798):place(fragment('Planters',1,0,1,2.8),x,188,82,15)
 for x in (196,700):prop(x,382,3,5,13,2,2,(114,94))
 stair(448,337,111,False)
 finish((.94,1,.99))
@@ -206,7 +211,7 @@ prop(320,201,20,0,5,3,4,(126,89))
 wall(320,169,11,6,1)
 for x in (277,363):candle(x,166,3)
 for y0 in (286,354,422):
- for x in (165,475):prop(x,y0,8,6,35,2,2,(138,56))
+ for x in (165,475):place(fragment('SofasFormal',10,0,2,1.6),x,y0,108,20)
 prop(495,215,5,14.4,5,2.7,3,(98,93))
 glow(320,97,200,(32,53,77))
 finish((.85,.94,1.15),.85)
@@ -218,11 +223,11 @@ prop(340,153,9,7,2,3,3,(140,140))
 wall(343,143,9,6,6)
 for x in [143,340]:glow(x,138,126,(99,42,6))
 for x in (462,504):prop(x,144,14,1,3,1,3,(42,117))
-prop(602,165,11,0,0,3,3)
+for x in (578,626):place(fragment('Barrels',4,0,1,2),x,165,68,18)
 prop(162,263,20,3,3,3,2,(180,103))
 for x,y,u,v in [(109,231,4,25),(155,228,10,25),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(40,40))
 prop(564,344,8,0,34,4,3,(155,113))
-wall(518,307,11,6,1);wall(591,308,19,3,2);wall(615,301,19,5,2)
+place(fragment('Clutter',2,3),518,307,33);wall(591,308,19,3,2);wall(615,301,19,5,2)
 wall(560,70,11,6,29,4,1)
 prop(95,373,9,0,11,2,2)
 prop(201,362,6,1,8,2,2)
@@ -248,7 +253,7 @@ door(176);door(720)
 for x in (76,277,619,820):column(x,174)
 for x in (333,563):flag(x,120,14)
 for x in (80,276,620,816):column(x,431)
-for x in (176,720):prop(x,414,3,7,17,1,2,(43,85))
+for x in (176,720):place(fragment('Planters',0,1,1,2),x,414,65,16)
 stair(448,54,152,1)
 stair(448,364,148,0)
 for x in (176,720):glow(x,185,141,(38,29,20))
@@ -260,16 +265,16 @@ stair(448,48,155,1)
 for x in (75,273,620,821):wall(x,109,7,18,3,1,1,(42,64))
 prop(140,400,8,9,20.48,2,3.45)
 prop(220,409,8,3,22,3,1)
-prop(302,403,8,2,14)
+place(fragment('Barrels',3,0,1,2),302,403,53,14)
 prop(742,413,8,6.12,44,3.75,2.4,(156,103))
-prop(626,424,8,13,45,1,1)
+place(fragment('Chests',3,1),626,424,47,12)
 flag(301,118,10);flag(594,118,11)
 mat(400,299,3,4,(.86,.88,.92))
 glow(448,407,172,(47,31,11))
 finish((1,.94,.83))
 # King's court. Two side aisles, a raised throne dais and a clear drill floor.
 interior(0,704,608,stone,STONE,0)
-for x in (123,581):wall(x,115,0,16,13,3,5,(72,111))
+for x in (123,581):place(fragment('windows-doors',10,14,1,2),x,116,90)
 for x in (242,462):flag(x,116,14)
 for x in (73,631):
  for y in (186,353,516):column(x,y)
@@ -300,15 +305,13 @@ def facade(cx,w,base,k):
   if side<0:cut(u+4,base-108,8,108,95)
   else:cut(u+w-12,base-108,8,108,120)
   offset=(w-67)//4+33
-  if k in (1,6,10,12,15):wall(cx+side*offset,base-27,7,20,k%3,1,1,(26,35))
-  elif k in (0,3,4,11,13,14,16):wall(cx+side*offset,base-28,15,36+k%3,22,1,2,(29,56))
+  if k in (1,6,10,12,15):wall(cx+side*offset,base-27,7,20,(k+1 if k==12 else k)%3,1,1,(26,35))
+  elif k in (0,3,4,11,13,14,16):wall(cx+side*offset,base-28,15,36+(k+1 if k==4 else k)%3,22,1,2,(29,56))
   elif k in (5,8):wall(cx+side*offset,base-24,11,(13 if k==8 else 15),41,1,2,(27,59))
   elif k==7:wall(cx+side*offset,base-30,23,side+4,30,1,2,(16,45))
   elif k==2:wall(cx+side*offset,base-18,8,side+3,38,1,3,(34,74))
   else:wall(cx+side*offset,base-32,11,side+4,39,1,1,(26,33))
- if k in (0,4,6,7,10,11,14):wall(cx,base,0,11,14,2,2,(66,73))
- elif k in (1,2,5,8,12,13,16):wall(cx,base,3,3,13,2,2,(62,72))
- else:wall(cx,base,21,1,4,3,3,(76,77))
+ newdoor(k,cx,base)
  if k<10:plate([0,1,3,4,2,29,22,3,4,23][k],cx,base-75,27)
  elif k==14:wall(cx,base-72,8,13,45,1,1,(31,31))
  elif k==15:wall(cx,base-72,8,14,2,1,1,(26,33))
@@ -337,8 +340,8 @@ prop(1301,254,8,13,45)
 prop(1595,247,7,14,12,2,1)
 # One public bread board and the scrap scales retain their quest approaches.
 prop(209,484,8,0,34,4,3,(158,105))
-for k in range(7):wall(157+(k%4)*32,417+(k//4)*30,11,4+k%5,25)
-wall(254,449,11,8,26)
+for k in range(7):place(fragment('bread-pastry',1+k,0),157+(k%4)*32,417+(k//4)*25,26)
+place(fragment('bread-pastry',5,1),254,442,27)
 prop(420,500,11,0,0,3,3,(107,99))
 prop(571,502,8,6.12,41,3.75,2.4,(145,105))
 for x in (730,922):prop(x,487,7,17,4,1,2,(47,93))
@@ -401,6 +404,7 @@ for z in (1,2,3):
   for x,y,t in [(802,250,tex(8,6.12,44,3.75,2.4)),(725,253,tex(8,13,45)),(1241,254,tex(8,5,2,1,2)),(169,418,Image.open('assets/ex10.png'))]:
    t=t.crop(t.getbbox());u=x-t.width//2
    depth.paste((0,y>>8,y&255),(u,y-t.height,u+t.width,y),t.getchannel('A'))
+  dress(z)
   depth_save(z)
 
  elif z==2:
@@ -410,7 +414,7 @@ for z in (1,2,3):
   depth_start(W,H);site='Brewhouse'
   log('farm slate')
   put(hue(tex(15,19,27,3,3,(184,87)),.8,.84,.91),478,153)
-  wall(570,242,3,3,13,2,2,(76,87))
+  newdoor(9,570,242)
   for j in (511,629):
    wall(j,213,7,18,2,1,2,(39,56))
    wall(j,237,11,3,0,1,1,(36,34))
@@ -422,6 +426,7 @@ for z in (1,2,3):
   hit(390,410,294,24)
 
  else:
+  depth_start(W,H);dress(z)
   hit(0,0,W,216);hit(0,0,298,H);hit(502,0,W-502,H)
   hit(0,216,358,46);hit(443,216,357,46)
  img.convert('RGB').save(f'assets/zone{z}.png')
@@ -441,6 +446,7 @@ def shopfront(x,w,j,city):
  hit(x-w//2+4,594,w-8,108)
  site=None
 for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1370,182),(1644,189)]),(2,[340,755],[(148,218),(481,148),(630,125),(902,156),(1072,164)])]:
+ Z=z
  old=Image.open(f'assets/zone{z}.png').convert('RGBA')
  W,H=old.width,880
  img=Image.new('RGBA',(W,H),'#342939');put(old,0,0)
@@ -478,8 +484,9 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
  for j,(x,w) in enumerate(shops):shopfront(x,w,j,city)
  if city:
   fill(tex(21,4,0,3,2),0,827,W,53)
-  for x in (52,720,1130,1750):prop(x,716,3,7,17,1,2,(45,84),23)
+  for x in (52,1750):prop(x,716,3,7,17,1,2,(45,84),23)
  else:put(old.crop((0,432,W,488)),0,824)
+ dress(z)
  depth_save(z)
  img.convert('RGB').save(f'assets/zone{z}.png');mask.save(f'assets/solid{z}.png')
 
@@ -553,7 +560,7 @@ prop(207,340,23,1,15,1,1,(55,57))
 glow(106,219,128,(40,16,56));finish((1,.92,1.07))
 # Brass Hart, alehouse with dining alcove and paired chamber doors
 lodging(17,(22,1,5),(15,6,24,3,3),WOOD,(321,132,203,(73,37,7)))
-for x in (123,515):wall(x,132,3,3,13,2,2,(108,105))
+for x in (123,515):newdoor(16,x,132)
 wall(320,109,11,2,34,1,1,(80,88))
 for x in (221,419):wall(x,122,11,13,13,1,2,(41,82))
 counter(17,(10,1,8,3,2),202,62)
@@ -571,7 +578,7 @@ counter(18,(25,4,1,2,3),172,58)
 plate(2,277,197,42);plate(25,359,198,40)
 prop(118,365,6,6,8,1,2,(78,135),39)
 prop(505,351,12,6,25,2,2,(137,107))
-wall(504,307,12,7,28,1,1,(69,64))
+
 finish((.96,1,1.11))
 # Hedge remedies, kiln and a winter garden
 lodging(19,(15,32,28),(22,1,0,2,4),STONE,(486,207,175,(71,62,18)))
@@ -611,7 +618,7 @@ for x in (115,494):prop(x,251 if x==115 else 369,23,0,0,2,2,(102,99),38)
 finish((1.07,.99,.92))
 # Bell Inn, common room musicians' bench
 lodging(22,(15,32,28),(15,24,27,3,3),WOOD,(151,231,202,(37,42,67)))
-for x in (123,515):wall(x,132,0,11,14,2,2,(101,106))
+for x in (123,515):newdoor(15,x,132)
 wall(290,117,11,0,39,1,1,(55,65))
 for x in (213,371):wall(x,112,11,13,0,1,1,(47,60))
 counter(22,(10,6,8,3,2),171,57)
@@ -622,7 +629,7 @@ prop(500,348,11,12,0,1,2,(81,93))
 prop(430,370,11,13,1,1,1,(58,59),23)
 glow(429,187,153,(79,39,8));finish((.95,1,1.08))
 # Oak & Iron, fletcher and shield maker
-lodging(23,(15,32,31),(15,12,30,3,3),STONE,(277,164,196,(79,34,15)))
+lodging(23,(15,32,31),(15,6,30,3,3),STONE,(277,164,196,(79,34,15)))
 for x in (108,474,548):wall(x,127,8,3,48,1,1,(69,88))
 wall(291,121,11,4,44,2,2,(101,93))
 counter(23,(24,0,0,2,4),157,54)
@@ -671,12 +678,13 @@ prop(486,241,32,4,3,1,1,(64,75),29)
 wall(300,111,11,9,41,1,2,(47,99))
 prop(490,333,14,4,3,1,3,(81,133),35)
 finish((1,.96,.9))
+exportField()
 assert set(trades)<=ledger.keys()
 audit=[]
 for a,b in combinations(sorted(ledger),2):
  common=sorted(ledger[a]&ledger[b])
- if len(common)>2:print('Overlap',a,b,common)
+ if len(common)>1:print('Overlap',a,b,common)
  audit.append((len(common),a,b,common))
 Path('notes/buildings.json').write_text(json.dumps({a:sorted(b) for a,b in sorted(ledger.items())},indent=2)+'\n')
 print(len(ledger),'buildings,',len(audit),'pairs, maximum',max(audit)[0])
-assert max(audit)[0]<=2
+assert max(audit)[0]<=1

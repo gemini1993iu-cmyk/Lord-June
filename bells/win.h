@@ -15,6 +15,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case WM_CLOSE:quit=1;return 0;
  case WM_PAINT:{PAINTSTRUCT p;HDC dc=BeginPaint(w,&p);redraw(dc);EndPaint(w,&p);return 0;}
  case WM_ERASEBKGND:return 1;
+ case WM_LBUTTONDOWN:if(mode==GAME&&(menu==2||trading())){int sw=lo(cw,ch*W/H),sh=sw*H/W;if(sw&&sh)packClick(((int)LOWORD(l)-(cw-sw)/2)*W/sw,((int)HIWORD(l)-(ch-sh)/2)*H/sh);}return 0;
  case WM_SIZE:cw=LOWORD(l);ch=HIWORD(l);return 0;
  case WM_ACTIVATEAPP:active=!!k;memset(down,0,sizeof down);memset(key,0,sizeof key);return 0;
  case WM_KEYUP:case WM_KEYDOWN:{
@@ -25,6 +26,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case VK_RETURN:case 'E':case 'Z':j=ACT;break;case VK_SPACE:case 'X':j=HIT;break;
  case VK_SHIFT:j=DASH;break;case VK_ESCAPE:j=ESC;break;case VK_TAB:j=TAB;break;
  case 'I':j=PACK;break;case 'P':j=PLAY;break;case 'F':j=PARRY;break;
+ case 'B':j=SHOOT;break;
  case VK_BACK:j=ERASE;break;
  case '0':case '1':case '2':case '3':case '4':case '5':case '6':case '7':case '8':case '9':
  j=NOTE+(k-'0'+9)%10;break;
