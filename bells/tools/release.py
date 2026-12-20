@@ -2,7 +2,7 @@
 import hashlib, json, pathlib, os
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
-path = Path("out/Lord-June-Build-2.8.0.exe")
+path = Path("out/Lord-June-Build-2.9.0.exe")
 pak = Path("june.pak").read_bytes()
 exe = path.read_bytes()
 def entry(data):

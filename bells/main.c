@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -56,8 +57,8 @@ static Img trainer,raider,tempered,mounts[72],icons[72],exhibit[20],codex,vellum
 static int foot,depthX,depthY,behind;
 static Img cover;
 static float bearing,received;
-static Img fonts[14],people,steel,maps[28],masks[28],cow,bird;
-static byte *widths[14];
+static Img fonts[19],people,steel,maps[28],masks[28],cow,bird;
+static byte *widths[19];
 static inline U mix(U a,U b,int k){
  U s=256-k;
  return ((((a&0xff00ff)*s+(b&0xff00ff)*k)>>8)&0xff00ff)|((((a&0xff00)*s+(b&0xff00)*k)>>8)&0xff00);
@@ -169,7 +170,7 @@ static void init(){
 #endif
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
- for(int i=9;i<14;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
+ for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
  codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
@@ -505,9 +506,10 @@ static void hit(float x,float y){
 #include "doors.h"
 #include "music.h"
 #include "inventory.h"
+#include "pause.h"
 static void titlepage(){mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
 static void update(){
- now+=dt;age+=dt;
+ now+=dt;if(mode!=GAME||!menu)age+=dt;
  if(key[MUTE])muted=!muted;
  for(int k=0;k<3;k++)if(key[TRACKS+k])volume[k]=(volume[k]+4)%5;
  if(mode==TALE){
@@ -544,20 +546,14 @@ static void update(){
    if(z==7)soundAt(66,.085,.36);
    if(z==1&&fabsf(g.x-467)<185)soundAt(63,.092,clamp((467-g.x)/300,-.62,.62));
  }
+ if(menu==1){pauseInput();return;}
+ if(menu==2){packInput();return;}
+ if(!menu&&!dialog&&(key[TAB]||key[ESC])){pauseOpen(0);return;}
+ if(!dialog&&!menu&&key[PACK]&&!won){toPack(0);return;}
  received-=dt;fade=hi(0,fade-dt);since+=dt;notice-=dt;headtime-=dt;
  if(z==4&&!g.watch&&age>=1.05&&!dialog&&!menu){g.watch=1;talk(90);return;}
- if(menu==2){packInput();return;}
  if(menu==3){compose();return;}
- if(!dialog&&menu!=3&&key[PACK]&&!won){menu=2;resetPack();choice=0;received=0;sound(15,.21);return;}
- if(!dialog&&!menu&&z==7&&key[PLAY]){menu=3;litTime=0;replay=0;return;}
- if(menu){
- if(key[ESC]||key[TAB])menu=0;
- else{cursor(3);if(key[ACT]){
- if(!choice)menu=0;
- if(choice==1&&!duel){save(1);titlepage();}
- if(choice==1&&duel)menu=0;
- if(choice==2)quit=1;}}
- return;}
+ if(!dialog&&z==7&&key[PLAY]){menu=3;litTime=0;replay=0;return;}
  if(trading()){packInput();return;}
  if(dialog){
  if(key[ESC]&&((dialog>=27&&dialog<=36)||(dialog>=47&&dialog<=63)||dialog==ROAD||dialog==SIGN)){closeTalk();return;}
@@ -570,7 +566,7 @@ static void update(){
  if(s.a)cursor(2+!!s.c);
  if(key[ACT]&&since>=.10){int p=g.potion;next();if(g.potion>p)takeItem(0);}
  return;}
- if(key[TAB]||key[ESC]){menu=1;choice=0;sound(15,.11);return;}
+
  if(fade>.39||(!g.watch&&z==4))return;
  clockgame+=dt;post-=dt;inv-=dt;stun-=dt;flash-=dt;
  guardtime=hi(0,guardtime-dt);obj[GUARD].x=g.guard==2?389+36*smooth(1-guardtime/.74f):389;
@@ -840,7 +836,7 @@ static void hud(){
  const char *s=goal();
  fog(0,128,0x08151e,208,1);
  text(2,35,34,places[g.zone],GOLD);
- text(0,35,66,s,CREAM);text(2,511,34,"I   Inventory      Tab   Journal",CREAM);
+ text(0,35,66,s,CREAM);text(2,511,34,"I   Inventory      Tab   Menu",CREAM);
  if(g.zone==2||g.zone==10){
  each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
   int x=hudX(doors[i].x),y=hudY(573);
@@ -916,35 +912,7 @@ static void hud(){
  }
 }
 #include "speech.h"
-static void journal(){
- box(0,0,W,H,0x03101a,171);ribbon(125,48,902,572,246);
- center(3,576,99,"The missing herd",GOLD);rule(576,135,266);
- text(2,182,183,"Chapter I",GOLD);text(0,182,223,goal(),CREAM);
- char b[120];sprintf(b,"Health   %d / %d        Cordials   %d",g.hp,g.maxhp,g.potion);text(0,182,269,b,SILVER);
- const char *clues[]={g.bell==2?"Clover's bell returned":g.bell?"Clover's bell":"",g.witness?"Mara heard her own voice":"",g.tracks?"Sunken hoofprints":"",g.page==3?"The tunnel under the well":g.clue?"The empty cart":"",g.shrine?"Blessing of Omnia":"",g.judgment==3?"Left him to bleed":g.judgment==2?"A prisoner for the watch":g.toll==3?"The robber spared":g.toll?"Safe passage":""};
- int k=0;
- text(2,687,183,"Findings",GOLD);
- each(i,clues)if(*clues[i]){text(0,687,219+k*27,clues[i],CREAM);k++;}
- if(!k)text(0,687,221,"None yet",SILVER);
- if(g.guard!=2||g.zone>=4){
- box(665,152,330,283,VELVET,256);text(2,687,183,"Castle errands",GOLD);
- text(0,687,222,g.page==3?"Charter restored":g.page==2?"Leaf to the archive":g.page?"Leaf in the kitchen":"Visit the archivist",g.page==3?MINT:CREAM);
- text(0,687,254,g.loaf==2?"Bread delivered":g.loaf?"Bread to Brann":"Speak to the cook",g.loaf==2?MINT:CREAM);
- text(0,687,286,g.pin==2?"Wheel repaired":g.pin?"Pin to Edrin in the market":"Seek the smith",g.pin==2?MINT:CREAM);
- text(0,687,318,g.song==2?"The silver reed":g.song?"Play the chapel prayer":"Visit the chapel",g.song==2?MINT:CREAM);
- int found=0;for(int i=0;i<7;i++)found+=(g.secret>>i)&1;
- sprintf(b,"Secrets found     %d / 5",found);text(0,687,377,b,GOLD);
- }
- if(g.vigil)text(0,182,296,g.vigil==1?"Eighth loaf    Take to Mondu well":"Vigil kept at the well",MINT);
- text(0,182,329,"WASD   Walk     Shift   Run     E   Speak or use",CREAM);
- text(0,182,355,"Space   Strike     F   Guard     I   Inventory",CREAM);
- text(0,182,389,muted?"M   Sound off       F11   Full screen":"M   Sound on       F11   Full screen",CREAM);
- snprintf(b,sizeof b,"F6   Music   %d%%          F7   Ambience   %d%%          F8   Effects   %d%%",25*volume[0],25*volume[1],25*volume[2]);
- center(0,576,452,b,SILVER);box(182,473,788,1,GOLD,115);
- const char*l[]={"Resume",duel?"Return to duel":"Save and return","Quit"};
- for(int i=0;i<3;i++){int x=299+i*277;center(2,x,520,l[i],i==choice?GOLD:CREAM);if(choice==i)diamond(x,548,4,GOLD);}
- center(0,576,583,duel?"During a duel the last safe checkpoint is kept.":"Arrows   Choose      Enter   Select      Esc   Resume",SILVER);
-}
+#include "pause_art.h"
 static void ending(){
  world();box(0,0,W,H,0,smooth(age/.88)*256);
 }
@@ -952,8 +920,9 @@ static void ending(){
 static void draw(){
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
- world();if(trading())inventory();else if(dialog){if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu)journal();else hud();
- if(!dialog&&!menu&&!duel)instruments();if(fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
+ if(menu==1){drawPause();return;}
+ world();if(trading())inventory();else if(dialog){if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else hud();
+ if(!dialog&&!menu&&!duel)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }
 #include "win.h"
 

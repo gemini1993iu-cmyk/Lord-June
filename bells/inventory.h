@@ -29,10 +29,11 @@ static void scrollTo(int n){
 }
 static void cycle(int f){tabFilter=f;sel=topRow=replaceAsk=0;response=NULL;}
 static int design(){return recipe[0]+3*recipe[1]+9*recipe[2];}
+static void returnFromPack(int journal);
 static void packInput(){
  if(key[ESC]||key[PACK]){
   if(packHelp){packHelp=0;return;}
-  if(trading())closeTalk();else menu=choice=0;
+  if(trading())closeTalk();else returnFromPack(0);
   return;
  }
  if(key[SKIP]&&!packHelp){packHelp=1;return;}
@@ -81,7 +82,7 @@ static void packInput(){
   drink();response=g.potion?toast:NULL;scrollTo(getList(list));
  }else if(a.slot<6){
   equipItem(id);sound(13,.22);response=readyItem(id)?"Equipped":"Stowed";
- }else{menu=0;if(id==LOGBOOK){menu=1;choice=0;}return;}
+ }else{returnFromPack(id==LOGBOOK);return;}
  if(!duel&&!won)save(1);
 }
 static void packClick(int x,int y){
@@ -219,7 +220,7 @@ static void inventory(){
   if(store)sprintf(u,"%d gold",a.cost);
   else if(atk)sprintf(u,id==CUSTOM?"%s rune":readyItem(id)?"Equipped":"In pack",marks[g.pattern/9]);
   else if(id>=PEAR)sprintf(u,"+%d health",a.power);
-  else sprintf(u,"%s",id==CORDIAL?"+2 health":id==LOGBOOK?"Tab to read":"Lord June");
+  else sprintf(u,"%s",id==CORDIAL?"+2 health":id==LOGBOOK?"E to read":"Lord June");
   text(11,820,254,u,GOLD);
   wrap(11,790,322,a.story,324,22,CREAM,1);
   if(atk){

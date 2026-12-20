@@ -17,7 +17,7 @@ with sync_playwright() as playwright:
     page.context.set_offline(True)
     page.evaluate('document.fonts.ready')
     page.screenshot(path='out/desktop.png',full_page=True)
-    for i in range(3):
+    for i in range(4):
         with page.expect_download(timeout=65000) as event:
             page.locator(f'[data-index="{i}"]:not(.viewer)').click()
         download=event.value
@@ -28,14 +28,13 @@ with sync_playwright() as playwright:
         expected = json.loads(Path('release/manifest.json').read_text())['sha256'] if i==0 else hashlib.file_digest(Path('release',requested).open('rb'),'sha256').hexdigest()
         assert h==expected
         download.delete()
-    page.locator('.viewer').first.click()
-    page.wait_for_function('document.querySelector("video").currentTime>0.1',timeout=6000)
-    page.locator('.viewer').last.click()
-    page.wait_for_function('document.querySelectorAll("video")[1].currentTime>0.1',timeout=6000)
+    for j in range(3):
+        page.locator('.viewer').first.click()
+        page.wait_for_function('j=>document.querySelectorAll("video")[j].currentTime>0.1',arg=j,timeout=8000)
     print('Media',page.evaluate('[...document.querySelectorAll("video")].map(v=>[v.paused,v.duration,v.videoWidth])'))
     page.locator('.shot').first.click()
     page.keyboard.press('ArrowRight')
-    assert page.locator('#caption').inner_text()=='The prayer to Omnia'
+    assert page.locator('#caption').inner_text()=='Castle errands'
     page.keyboard.press('Escape')
     page.set_viewport_size({'width':390,'height':820})
     page.evaluate('window.scrollTo({top:0,behavior:"instant"})')

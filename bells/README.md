@@ -1,15 +1,17 @@
 # The Legend of Lord June
-## The Bells of Melior · Chapter I · Build 2.8.0
+## The Bells of Melior · Chapter I · Build 2.9.0
 
-[Inventory, smiths, armouries and 2.8.0 handoff](notes/BUILD280.md)
+[Pause controls, save slots and 2.9.0 handoff](notes/BUILD290.md)
 
 For twelve generations Mondu’s bell called the herd home. Last night the twelfth cow answered from under the hill.
 
-[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.8.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.9.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
 
 [Watch the prologue](release/Melior.mp4) · [Watch the walk to Mondu](release/Road-to-Mondu.mp4) · [Developer handoff](notes/HANDOFF.md) · [Tests](notes/QA.md) · [Asset sources](notes/RESEARCH.md)
 
-![June and Perrin](notes/Summons.png)
+[Watch the new pause menu](release/Pause.mp4) · [Inventory and forges](notes/BUILD280.md)
+
+![Pause menu in the hall](tools/art/hallmenu.webp)
 
 ### First morning in Aster
 
@@ -29,16 +31,18 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | E or Enter | Talk, examine, use stairs, enter or leave |
 | Space | Strike in combat, pause or resume the prologue |
 | Q | Drink a cordial |
-| Tab | Skip the prologue or open the journal |
+| Tab | Skip the prologue, pause during play, or resume from the menu |
 | Left and Right | Previous and next reading in the prologue |
-| Esc | Journal, back or quit from title |
+| Esc | Pause, back or quit from title |
 | F6, F7, F8 | Music, ambience and effects levels |
 | M / F11 | Mute / full screen |
 
-Build 2.8.0 imports a valid 2.7, 2.6.1 or 2.6 save into its own slot. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
+
+Build 2.9.0 uses the 2.8 autosave and can import valid 2.7, 2.6.1 and 2.6 saves. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 
-From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with both full previews. It joins the original gameplay capture from `release/footage/`. The older three-part game remains available through `python3 restore.py`.
+From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with all three previews. It joins the original gameplay capture from `release/footage/`. The older three-part game remains available through `python3 restore.py`.
 
 ![The throne dais](tools/art/audience.webp)

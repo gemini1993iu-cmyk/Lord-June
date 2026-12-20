@@ -1,20 +1,22 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 2.8.0 · Chapter I
+## The Bells of Melior · Build 2.9.0 · Chapter I
 
-[Build 2.8.0 changes and handoff](bells/notes/BUILD280.md)
+[Build 2.9.0 changes and handoff](bells/notes/BUILD290.md)
 
 [**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
 
-Save the launcher and open it in a browser. Select **Download Build 2.8.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+Save the launcher and open it in a browser. Select **Download Build 2.9.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
 
-Use **I** to manage equipment. Design a weapon at the smith or buy ready-made gear from an armoury. See the [2.8.0 guide](bells/notes/BUILD280.md) for commissions, equipment, food and the journey to Mondu.
+[Watch the pause menu](bells/release/Pause.mp4)
 
-![Inventory with the full catalogue unlocked for testing](bells/tools/art/fullpack.webp)
+Press **Tab** or **Esc** during exploration or combat. Use the arrows and Enter or click a row. **Save** has three slots separate from the autosave. **Load** can restore any of the four. During a fight **Retry** returns to the safe checkpoint.
+
+![Pause menu on the King’s Way](bells/tools/art/pause.webp)
 
 This chapter follows teal-hooded June through three castle levels, Aster market, the east gate, the King’s Way and Mondu. Use E at doors and stairs in either direction.
 
-The current source lives in [bells/](bells/). A local checkout also works offline. Run `python3 bells/tools/restore.py` for the EXE or `python3 bells/tools/page.py` for a single HTML file containing both full previews and the game.
+The current source lives in [bells/](bells/). A local checkout also works offline. Run `python3 bells/tools/restore.py` for the EXE or `python3 bells/tools/page.py` for a single HTML file containing all three previews and the game.
 
 [Developer handoff](bells/notes/HANDOFF.md) · [Test record](bells/notes/QA.md) · [Media notes](bells/notes/RESEARCH.md)
 
