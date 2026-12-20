@@ -36,3 +36,7 @@ python3 tools/page.py --offline
 Open `out/Lord-June-Download.html` or launch `out/Lord-June-Build-2.3.exe`. For the C source build, run `bash build.sh` with Zig 0.13.0 on Linux. Run `bash test.sh` with GCC for the route simulation. See [test results and commands](notes/QA.md), [sources and research](notes/RESEARCH.md) and [media notices](notes/MEDIA.txt).
 
 The original Windows [Build 1](../README.md) remains at the repository root.
+
+### Serve a local preview
+
+After restoring the release and generating the offline HTML, run `python3 tools/preview.py` and serve only `out/site/` with a static web server. For example, `python3 -m http.server 3000 --bind 127.0.0.1 --directory out/site` makes the game, two videos, screenshots, and the self-contained offline HTML available at http://127.0.0.1:3000/. The site directory uses hard links on supported filesystems. Regenerate it after updating any release file.

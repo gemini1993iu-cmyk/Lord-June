@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import os, sys, hashlib, shutil, threading
+import json, os, sys, hashlib, shutil, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 os.chdir(Path(__file__).resolve().parents[1])
 Path("out").mkdir(exist_ok=True)
@@ -25,9 +25,9 @@ with sync_playwright() as playwright:
         requested=download.suggested_filename
         path=download.path()
         h=hashlib.file_digest(path.open('rb'),'sha256').hexdigest()
-        other=Path('out' if not i else 'release',requested)
         print(requested,h,flush=True)
-        assert h==hashlib.file_digest(other.open('rb'),'sha256').hexdigest()
+        expected = json.loads(Path('release/manifest.json').read_text())['sha256'] if i==0 else hashlib.file_digest(Path('release',requested).open('rb'),'sha256').hexdigest()
+        assert h==expected
         download.delete()
     page.locator('.viewer').first.click()
     page.wait_for_function('document.querySelector("video").currentTime>0.1',timeout=6000)

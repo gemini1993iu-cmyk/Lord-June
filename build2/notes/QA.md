@@ -31,3 +31,7 @@ bash video.sh game ./run record
 ```
 
 The capture harness runs at fixed time steps. It cannot benchmark frame pacing on another CPU. Allow several hundred megabytes of scratch space for frame exports. The previews in release/ and the file integrity manifest are the publication source of truth.
+
+### Published files
+
+The public GitHub ZIP was downloaded, unzipped and compared with Download.html. The connected download page returned the exact EXE and two MP4 hashes and the players advanced. The local automated browser did not trust the environment's outbound HTTPS proxy certificate. A test-only browser context allowed the proxy for that pass. The delivered files retain normal browser security settings. The hosted variant was also tested over plain local HTTP with the standard browser context. All four downloads, including the complete offline HTML file, matched. The test reached the server directly on this machine. A personal preview also requires its owner's authenticated Cloud session.
