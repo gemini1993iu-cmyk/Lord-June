@@ -41,7 +41,7 @@ static void fullscreen(){
 }
 static HWAVEOUT device;
 #define BS 480
-static short samples[5][BS];
+static short samples[5][BS*2];
 static WAVEHDR blocks[5];
 static void pump(){
  static int pos=0;
@@ -63,7 +63,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  win=CreateWindowExW(0,wc.lpszClassName,L"The Legend of Lord June",WS_OVERLAPPEDWINDOW,(sx-w)/2,(sy-h)/2,w,h,NULL,NULL,inst,NULL);
  if(!win)return 1;
  draw();ShowWindow(win,SW_SHOW);UpdateWindow(win);
- WAVEFORMATEX format={WAVE_FORMAT_PCM,1,24000,48000,2,16,0};
+ WAVEFORMATEX format={WAVE_FORMAT_PCM,2,24000,96000,4,16,0};
  if(waveOutOpen(&device,WAVE_MAPPER,&format,0,0,CALLBACK_NULL)==MMSYSERR_NOERROR){
  each(i,blocks){blocks[i].lpData=(char*)samples[i];blocks[i].dwBufferLength=sizeof samples[i];waveOutPrepareHeader(device,&blocks[i],sizeof(WAVEHDR));}
  }else device=NULL;

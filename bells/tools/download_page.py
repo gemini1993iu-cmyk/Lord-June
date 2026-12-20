@@ -1,0 +1,62 @@
+"""Build the small HTML front page. No embedded EXE, videos or JS download API."""
+import json
+from pathlib import Path
+from footage import restore
+restore()
+from hashlib import sha256
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(__file__).resolve().parents[1]
+release = root / 'release'
+out = root / 'out'
+tools = root / 'tools'
+out.mkdir(exist_ok=True)
+manifest = json.loads((release / 'manifest.json').read_text())
+exe = manifest['file']
+movies = [
+    ('Melior.mp4','The war of Melior','battle','1:08','The eight leaves of the candlelit prologue'),
+    ('Chapter-One.mp4','The road to Mondu','audience','2:12','From the summons to the village well'),
+]
+scenes = [('demon','Hagaraga'),('omnia','The prayer to Omnia'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
+          ('summons','The summons'),('gallery','High gallery'),('archive','Royal archives'),('stairs','Crown landing'),('chapel','The chapel'),('audience','The King’s Hall'),('duel','The lesson'),
+          ('kitchen','Castle kitchen'),('smith','The forge'),('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]
+
+def build():
+    data = b''.join((release / part['file']).read_bytes() for part in manifest['parts'])
+    if sha256(data).hexdigest() != manifest['sha256']:
+        raise ValueError('Corrupt game archive')
+    target = out / 'downloads'
+    target.mkdir(exist_ok=True)
+    (target / exe).write_bytes(data)
+    with ZipFile(target / 'Lord-June-Windows.zip','w',compression=ZIP_DEFLATED) as archive:
+        archive.writestr(exe, data)
+    html = (tools / 'page.in.html').read_text()
+    html = html[:html.index('@data@')] + '''<script>
+document.querySelectorAll('video').forEach(v=>v.onplay=()=>document.querySelectorAll('video').forEach(other=>{if(other!==v)other.pause()}));
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+''' + html[html.index('const gallery='):]
+    html = html.replace('</style>', '''
+    .get{display:inline-flex;text-shadow:none;text-decoration:none}
+    .download{text-decoration:none}
+    .zip{display:inline-block;color:var(--gold);font-size:16px;margin-top:6px;text-underline-offset:3px}
+    .previews video{aspect-ratio:16/9;height:auto;background:#051117;outline:1px solid var(--line)}
+    @media(max-width:450px){.copy .caps{letter-spacing:.65px;gap:7px}.copy h1{margin-top:14px}
+    .copy p{font-size:17px;margin-bottom:15px}.sub{font-size:13px}.chapter{height:auto;min-height:485px}
+    .copy{margin-bottom:0}.copy .get{padding:14px 16px}.zip{font-size:15px}}
+    </style>''')
+    html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/cover.webp')
+    html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
+    html = html.replace('Download Build 2.5</button>','Download Build 2.5</a>')
+    html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
+    html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
+    html = html.replace('@movies@', ''.join(f'''
+    <article><video controls playsinline preload="none" aria-label="{title}" poster="art/{poster}.webp" src="watch/{file}"></video>
+    <div class="row"><h3>{title}</h3><a class="download" download href="download/{file}" aria-label="Download {title}"><svg><use href="#arrow"/></svg>Save MP4</a></div>
+    <div class="muted">{duration} · {blurb}</div></article>''' for file,title,poster,duration,blurb in movies))
+    html = html.replace('@gallery@',''.join(f'<button class="shot"><img loading="lazy" src="art/{name}.webp" alt="{label}"><span>{label}</span></button>' for name,label in scenes))
+    html = html.replace('</head>', '<!--\n'+'\n'.join((tools / 'art' / item).read_text() for item in ['OFL.txt','Spectral-OFL.txt'])+'\n-->\n</head>')
+    (target / 'index.html').write_text(html)
+    print('Page:',len(html.encode()),'bytes. Game:',len(data),'bytes.',flush=True)
+
+if __name__ == '__main__':
+    build()

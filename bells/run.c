@@ -1,91 +1,133 @@
 #include "grab.h"
 #include <assert.h>
-FILE *aud;
-static int record,frames,highlight;
-void info(const char *s){fprintf(stderr,"%5.1f %s m%d d%d c%d n%d z%d (%d,%d) hp%d t%d d%d\n",now,s,mode,dialog,choice,nearest(),g.zone,(int)g.x,(int)g.y,g.hp,g.toll,duel);}
-void tick(){
- dt=1.f/30;update();memset(key,0,sizeof key);
- if(record){
- draw();short s[800];audio(s,800);
- fwrite(s,2,800,aud);fwrite(pix,4,W*H,stdout);}
- frames++;
+static FILE *pcm;
+static int movie,screen,elapsed;
+static void tick(void){
+ dt=1.f/24;update();memset(key,0,sizeof key);
+ if(movie){
+  short s[2000];audio(s,1000);draw();
+  fwrite(pix,4,W*H,stdout);fwrite(s,2,2000,pcm);
+ }
+ elapsed++;
 }
-void waitfor(float t){for(int i=0;i<round(t*30);i++)tick();}
-void press(int i,float sec){key[i]=down[i]=1;tick();down[i]=0;waitfor(sec);}
-void answer(float sec){press(ACT,sec);info("talk");}
-void go(int dir,int n,int run){
- down[DASH]=run;down[dir]=1;
- for(int j=0;j<n;j++)tick();
- down[DASH]=down[dir]=0;info("walk");
+static void waitfor(float sec){for(int i=0;i<(int)roundf(sec*24);i++)tick();}
+static void press(int k,float sec){key[k]=1;tick();waitfor(sec);}
+static void ss(int n){if(!movie){draw();grab(n);}}
+static void fail(char *s,int t){
+ fprintf(stderr,"Failure %s %d time %.2f zone %d [%.1f %.1f] near=%d door=%d dialog=%d\n",s,t,now,g.zone,g.x,g.y,nearest(),gateNear(),dialog);exit(1);
 }
-void until(int d,int val,int run){
- down[DASH]=run;down[d]=1;
- for(int i=0;i<270;i++){
- if((d==RIGHT&&g.x>=val)||(d==LEFT&&g.x<=val)||(d==UP&&g.y<=val)||(d==DOWN&&g.y>=val)||dialog)break;
- tick();}
- down[DASH]=down[d]=0;info("target");
+// Breadth first path on the engine's 24 Hz walk lattice. Replay one key per
+// frame, without teleporting, switching maps, or bypassing collision checks.
+static int q[512*230],prev[512*230],seq[8192],offset[]={-512,512,-1,1};
+static void walk(int x,int y){
+ float ox=g.x,oy=g.y,step=104.f/24;
+ int root=roundf(ox/step)+512*(int)roundf(oy/step);
+ int first=0,last=1,goal=root,n=0;float best=1e6;
+ q[0]=root;memset(prev,0,sizeof prev);prev[root]=7;
+ while(first<last){
+  int cur=q[first++];float a=ox+(cur%512-root%512)*step,b=oy+(cur/512-root/512)*step;
+  float score=dist(a,b,x,y);
+  if(score<best){best=score;goal=cur;if(best<3.1)break;}
+  for(int i=0;i<4;i++){
+   int dir=(abs(x-a)>=abs(y-b)?(int[]){2,3,0,1}:(int[]){0,1,2,3})[i];
+   int next=cur+offset[dir];if(prev[next])continue;
+   float dx=step*((dir==3)-(dir==2)),dy=step*((dir==1)-(dir==0));
+   if(solid(a+dx,b+dy)||solid(a+dx*.5,b+dy*.5))continue;
+   q[last++]=next;prev[next]=dir+1;
+  }
+ }
+ if(best>9)fail("path",x);
+ for(int i=goal;i!=root;){int k=prev[i]-1;seq[n++]=k;i-=offset[k];}
+ while(n&&!dialog){
+  int k=seq[--n];down[k]=1;tick();down[k]=0;
+ }
+ if(!dialog&&dist(g.x,g.y,x,y)>12)fail("movement",x);
 }
-void door(int d,int run){
- int z=g.zone;down[DASH]=run;down[d]=1;
- for(int i=0;i<245&&z==g.zone&&!dialog;i++)tick();
- down[DASH]=down[d]=0;waitfor(1.25);info("door");}
-void ss(int n){if(!highlight)return;draw();grab(n);}
-void path1(){
- answer(4.32);assert(dialog==90);ss(33);answer(2.17);answer(1.4);ss(34);until(UP,220,0);waitfor(.48);
- answer(5.2);assert(dialog==KING);answer(5.35);answer(2.5);ss(35);press(DOWN,1.48);answer(4.67);assert(dialog==104);answer(3.6);answer(4.52);answer(.75);
- assert(g.oath==2&&g.mission==1);
- until(DOWN,419,0);waitfor(.56);answer(4.38);assert(dialog==GUARD);answer(4.61);answer(1.48);
- assert(g.guard==1);press(HIT,.221);ss(36);waitfor(.74);assert(practiced==1);
- press(HIT,.682);assert(dialog==202);waitfor(4.58);answer(4.4);answer(1.02);assert(g.guard==2);
- door(DOWN,0);assert(g.zone==1);until(RIGHT,468,1);until(UP,301,0);waitfor(1.27);ss(37);
- until(UP,282,0);answer(2.2);assert(dialog==SHRINE);press(DOWN,.54);answer(3.3);assert(dialog==302);answer(.35);
- until(DOWN,304,0);until(RIGHT,797,1);waitfor(.38);answer(4.35);assert(dialog==CART);answer(3.1);answer(.66);assert(g.bell==1);
- until(RIGHT,923,0);assert(dialog==TOLL);waitfor(4);answer(2.1);press(DOWN,.55);press(DOWN,.93);ss(38);answer(.58);assert(duel);
- until(RIGHT,925,0);waitfor(1.09);info("duel");press(HIT,.22);ss(39);waitfor(.46);press(HIT,.66);press(HIT,.87);
- info("end");assert(dialog==706);waitfor(2.74);answer(.8);
- door(RIGHT,1);assert(g.zone==2);until(RIGHT,312,1);waitfor(.44);until(RIGHT,582,0);until(UP,340,0);waitfor(1.2);ss(40);answer(4.6);assert(dialog==CHIEF);ss(41);
- answer(5.5);answer(5.61);answer(1.4);press(DOWN,.9);press(DOWN,1.2);assert(dialog==603);
+static void cross(int z,int x,int y){
+ walk(x,y);waitfor(.18);
+ if(gateNear()<0||doors[gateNear()].to!=z)fail("missing threshold",z);
+ press(ACT,.56);if(g.zone!=z)fail("travel",z);
+ fprintf(stderr,"%.2f   %s\n",now,places[z]);
 }
-void path2(){
- answer(.42);answer(.44);assert(g.news);until(RIGHT,860,1);answer(.4);assert(dialog==MARA);answer(.3);answer(.3);answer(.3);assert(g.witness&&g.bell==2);
- until(RIGHT,953,0);until(UP,298,0);answer(.32);assert(dialog==TRACE);answer(.4);assert(g.tracks);
- until(DOWN,348,0);until(LEFT,582,1);answer(.43);answer(.35);assert(dialog==603);answer(.41);assert(dialog==604);answer(.36);answer(.35);answer(.6);assert(g.mission==3);
- door(RIGHT,1);assert(g.zone==3);until(UP,309,1);waitfor(.88);ss(42);until(UP,267,0);answer(.45);assert(dialog==CAVE);
- press(DOWN,.32);answer(.27);assert(mode==GAME&&!dialog);
- door(DOWN,1);assert(g.zone==2);door(RIGHT,0);assert(g.zone==3);
- until(UP,266,1);answer(.5);answer(4);assert(mode==ENDING);ss(43);press(ESC,.31);assert(mode==GAME);
+static void finish(int special,int response){
+ for(int j=0;dialog&&j<13;j++){
+  if(dialog==special)for(int k=0;k<response;k++)press(DOWN,.15);
+  if(dialog==102)ss(204);
+  if(dialog==603)ss(213);
+  float seconds=movie?clamp(strlen(lines(dialog).s)*.025,1.12,2.7):.18;
+  waitfor(seconds);press(ACT,.16);
+ }
+ if(dialog)fail("stuck",dialog);
 }
-void paths(){
- play(1);dialog=0;talk(KING);next();next();next();next();next();assert(g.maxhp==4&&g.mission==1);
- zone(0,355,522,2);waitfor(.8);go(DOWN,35,1);assert(!g.zone);
- g.guard=2;zone(1,469,267,0);talk(SHRINE);next();next();assert(g.shrine&&g.maxhp==5);
- zone(1,900,334,3);talk(TOLL);next();next();next();next();next();assert(g.toll==1&&g.clue);
- zone(2,568,343,0);talk(CHIEF);next();next();next();next();assert(dialog==605);next();next();next();assert(g.mission==3);
- play(1);talk(KING);next();next();choice=2;next();next();next();assert(g.potion==2);g.guard=2;
- zone(1,898,303,3);talk(TOLL);next();choice=1;next();next();assert(g.potion==1&&g.toll==2);
- g.toll=0;talk(TOLL);next();choice=2;next();g.hp=1;waitfor(6);assert(g.hp==g.maxhp&&g.x==467&&dialog==707);next();
- g.hp=1;press(SKIP,.5);assert(g.hp==3&&g.potion==0);
- zone(2,181,347,0);waitfor(.8);answer(.4);assert(dialog==ELSA);next();next();assert(g.thanks&&g.potion==1);
- zone(2,566,344,0);waitfor(.8);talk(CHIEF);next();next();next();choice=1;next();assert(dialog==608);next();next();next();assert(g.mission==3&&g.outcome==2);
- for(int i=0;i<6;i++){
- zone(2,1134,277+24*i,3);waitfor(.8);door(RIGHT,1);assert(g.zone==3);
- until(UP,246,1);assert(nearest()==CAVE);
- door(DOWN,1);assert(g.zone==2);}
- info("PASS");
+static void speak(int id,int x,int y){
+ walk(x,y);waitfor(.15);if(nearest()!=id)fail("expected interaction",id);
+ press(ACT,.23);if(dialog!=id)fail("expected line",id);
+}
+static void story(){
+ play(1);waitfor(.81);ss(201);waitfor(.55);assert(dialog==90);ss(200);
+ finish(0,0);
+ cross(5,320,394);ss(202);walk(441,270);ss(224);
+ cross(12,448,391);ss(225);cross(0,176,159);
+ walk(336,254);ss(203);walk(350,220);speak(KING,350,220);finish(0,0);assert(g.mission);
+ speak(GUARD,352,423);finish(0,0);assert(g.guard==1);waitfor(.32);
+ press(HIT,.21);ss(205);waitfor(.52);press(HIT,.57);assert(dialog==202);finish(0,0);
+ waitfor(.76);assert(g.guard==2);
+ cross(12,352,556);walk(452,283);cross(13,448,439);ss(206);
+ cross(10,448,413);walk(341,324);ss(207);walk(913,325);ss(226);
+ if(!movie){speak(21,1158,341);finish(0,0);}
+ walk(1234,324);ss(227);
+ cross(11,1752,321);speak(22,346,351);ss(208);finish(0,0);
+ speak(23,653,354);ss(209);finish(0,0);assert(g.pass==3);
+ cross(1,801,341);walk(470,296);ss(210);speak(CART,802,306);finish(0,0);assert(g.bell);
+ walk(928,301);if(dialog!=TOLL)fail("highwayman",dialog);ss(211);
+ finish(0,0);assert(g.toll==1);cross(2,1368,304);
+ walk(582,342);ss(212);
+ if(movie){speak(CHIEF,582,342);waitfor(2);ss(213);return;}
+ speak(CHIEF,582,342);finish(603,2);assert(g.news);
+ speak(MARA,861,342);finish(0,0);assert(g.witness&&g.bell==2);
+ speak(TRACE,940,309);finish(0,0);assert(g.tracks);
+ speak(CHIEF,586,342);finish(0,0);assert(g.mission==3);
+ cross(3,1188,344);walk(401,300);ss(214);speak(CAVE,401,265);finish(CAVE,1);assert(mode==GAME);
+ cross(2,400,686);cross(3,1188,345);speak(CAVE,401,265);press(ACT,.95);
+ assert(mode==ENDING);draw();each(i,pix)assert(pix[i]==0);waitfor(.7);
+ assert(mode==TALE&&page==0&&hasSave);press(ACT,.6);assert(mode==GAME&&g.zone==3);
+ fprintf(stderr,"PASS summons to cave, blackout, automatic menu and Continue\n");
+}
+static void errands(){
+ play(1);waitfor(1.4);finish(0,0);cross(5,320,392);
+ cross(6,733,163);speak(17,353,270);finish(0,0);assert(g.page==1);
+ cross(5,336,434);cross(12,446,390);
+ cross(7,720,159);speak(18,367,268);press(ACT,3.6);assert(dialog==819);
+ press(UP,.15);press(LEFT,.15);press(RIGHT,.15);press(DOWN,.15);finish(0,0);assert(g.song==2);
+ cross(12,321,461);cross(13,448,439);cross(8,176,159);
+ speak(19,370,290);finish(0,0);assert(g.loaf);
+ speak(28,151,288);finish(0,0);assert(g.page==2);
+ cross(13,351,388);cross(9,720,162);speak(20,353,296);finish(0,0);assert(g.pin==1);
+ cross(13,320,390);cross(12,448,171);cross(5,448,171);cross(6,736,156);
+ speak(17,351,265);finish(0,0);assert(g.page==3);cross(5,336,433);
+ cross(12,448,385);cross(13,448,438);cross(10,448,438);
+ speak(24,644,340);finish(24,1);speak(34,205,361);finish(0,0);assert(g.vigil==1);
+ speak(21,1158,337);finish(0,0);assert(g.pin==2);
+ cross(11,1752,330);speak(22,344,347);finish(0,0);assert(g.loaf==2&&g.pass==0);
+ cross(10,41,345);cross(13,42,331);
+ fprintf(stderr,"PASS kitchen, archive, forge, music, wheel pin, loaf, ballad, return stair\n");
+}
+static void branches(){
+ play(1);g.watch=1;talk(KING);finish(102,2);assert(g.potion==2);
+ zone(1,467,289,0);waitfor(.7);talk(SHRINE);finish(0,0);assert(g.shrine);
+ zone(1,900,302,3);talk(TOLL);finish(701,1);assert(g.toll==2&&g.potion==1);
+ g.toll=0;talk(TOLL);finish(701,2);g.hp=1;waitfor(6);assert(g.x==467&&dialog==707);finish(0,0);
+ zone(1,902,302,3);talk(TOLL);finish(701,2);waitfor(.83);
+ for(int i=0;i<8&&duel;i++){press(HIT,.62);if(dialog)break;}
+ assert(dialog==706);finish(0,0);assert(g.toll==3);
+ zone(2,468,381,0);g.vigil=1;assert(nearest()==WELL);talk(WELL);finish(0,0);assert(g.vigil==2&&g.clue);
+ talk(CHIEF);finish(603,1);assert(g.outcome==2&&g.mission==3);
+ fprintf(stderr,"PASS alternate oath, shrine, toll, defeat, sword duel, vigil and alternate counsel\n");
 }
 int main(int argc,char**argv){
- init();int intro=argc>1&&!strcmp(argv[1],"intro");record=intro||(argc>1&&!strcmp(argv[1],"game"));highlight=!record;
- if(record)aud=fopen(intro?"intro.pcm":"game.pcm","wb");
- if(intro||!record){
- waitfor(3.27);ss(30);
- for(int i=1;i<=12;i++){answer(i==1?8.85:i==6?9.35:i==10?8.9:8.31);assert(page==i);if(i==6)ss(31);if(i==2)ss(32);}
- }else{age=3;page=12;}
- if(!intro)path1();
- if(record&&!intro){
- answer(4.2);answer(1.08);assert(g.news);until(RIGHT,860,1);waitfor(.64);answer(3.48);assert(dialog==MARA);answer(4.25);answer(5.38);answer(.74);assert(g.witness&&g.bell==2);
- until(RIGHT,953,0);until(UP,298,0);answer(5.02);assert(dialog==TRACE);answer(.72);assert(g.tracks);
- until(DOWN,348,0);until(LEFT,582,1);waitfor(.54);answer(4.38);answer(2.55);assert(dialog==603);answer(5.28);assert(dialog==604);answer(5.52);answer(3.43);answer(.91);assert(g.mission==3);
- door(RIGHT,1);assert(g.zone==3);until(UP,353,1);until(UP,302,0);waitfor(3.41);}
- if(record){fclose(aud);fprintf(stderr,"frames %d  %f\n",frames,frames/30.0);return 0;}
- path2();paths();return 0;}
-
+ init();movie=argc>1;
+ if(movie)pcm=fopen("game.pcm","wb");
+ story();
+ if(movie){fclose(pcm);return 0;}
+ errands();branches();return 0;
+}

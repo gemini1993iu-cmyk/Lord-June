@@ -1,12 +1,24 @@
 # The Legend of Lord June
 
-## Current game · The Bells of Melior
+## The Bells of Melior · Build 2.5 · Chapter I
 
-[Download the HTML page (ZIP)](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download.zip) · [Restored source and game](bells/) · [Media sources](bells/SOURCES.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
 
-Extract the ZIP, open Download.html and click Download for Windows. This restores the first revision after the original. June wears a teal hood and starts in the King’s Hall. The earlier EXE carries its original internal version 2.0. The game runs offline.
+Save the launcher and open it in a browser. Select **Download Build 2.5** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
 
-For a local checkout run `python3 bells/restore.py` to verify the three parts, recover the exact Windows game in bells/out and extract the runtime assets. Use `bash bells/build.sh` with Zig 0.13.0 to rebuild. The files below document the original archive.
+This chapter follows teal-hooded June through three castle levels, Aster market, the east gate, the King’s Way and Mondu. Use E at doors and stairs in either direction.
+
+The current source lives in [bells/](bells/). A local checkout also works offline. Run `python3 bells/tools/restore.py` for the EXE or `python3 bells/tools/page.py` for a single HTML file containing both full previews and the game.
+
+[Developer handoff](bells/notes/HANDOFF.md) · [Test record](bells/notes/QA.md) · [Media notes](bells/notes/RESEARCH.md)
+
+![June in his quarters](bells/notes/Teal-Hood.png)
+
+### Bells 2.0 archive
+
+The three `bells/June.part*` files and original manifest preserve the earlier game starting in the King’s Hall. `python3 bells/restore.py` restores that version to `bells/out/Bells-of-Melior.exe` and keeps its assets isolated in `bells/out/legacy/`. Archive-2.0.html and Archive-2.0.zip are the old network downloaders.
+
+---
 
 ## Original archive
 

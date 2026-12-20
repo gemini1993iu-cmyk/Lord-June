@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+if [ ! -f assets/zone13.png ]; then python3 tools/restore.py; fi
+python3 pack.py
+mkdir -p out
+gcc -O3 -ffast-math -c codec.c -o out/codec.o
+for src in run check frames testintro levels filmtest; do
+ gcc -O3 -ffast-math "$src.c" out/codec.o -lm -o "$src"
+done
+./run
+./levels
+./filmtest
+if [ "${1:-}" = "frames" ]; then ./check; ./frames; fi

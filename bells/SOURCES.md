@@ -1,5 +1,7 @@
 # The Legend of Lord June
-## Chapter I · Build 2 · Asset sources
+## Chapter I · Original Bells 2.0 asset sources
+
+For the current 2.5 prologue, score, portraits and expanded world see [the media and research notes](notes/RESEARCH.md). This inventory documents the preserved three-part archive.
 
 The Windows build stores all game media locally. The following links identify the artist libraries and source files used for this revision. No download, account or network connection is required to play.
 

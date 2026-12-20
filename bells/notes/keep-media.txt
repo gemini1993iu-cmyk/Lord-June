@@ -1,0 +1,367 @@
+Additional sprites from Universal LPC at revision 5062450da9533a28e24c80fb5da959af3c225b82
+Clothing recoloured and composited.
+hat/helmet/mail/adult/idle.png    reduced palette version by Napsio     Napsio (Vitruvian Studio),Johannes Sjölund (wulax),JaidynReiman     OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/cloth/bandana/adult/idle.png         Matthew Krohn (makrohn),JaidynReiman,Marcel van de Steeg (MadMarcel),JaidynReiman     OGA-BY 3.0,CC-BY-SA 3.0     https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle,https://github.com/makrohn/Universal-LPC-spritesheet/commit/f50007cb47c235d8896cafae7a613f0b6a9a09a8?short_path=02b86d4#diff-02b86d45789a3e3e8e79519c7d17d15c9e6ecc9b4ddecb1bcd8dfbbaef430b75,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/pirate/bonnie/adult/idle.png    Bonnie Hat by Bluecarrot16, layers and added animations by JaidynReiman     bluecarrot16,JaidynReiman     OGA-BY 3.0     https://opengameart.org/content/lpc-pirates,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/pirate/bonnie/feather/adult/idle.png    Bonnie Hat by Bluecarrot16, layers and added animations by JaidynReiman     bluecarrot16,JaidynReiman     OGA-BY 3.0     https://opengameart.org/content/lpc-pirates,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/cloth/leather_cap/adult/idle.png    original by Johannes Sjölund (wulax), female by Matthew Krohn, mapped to all frames w/recolors by JaidynReiman     Johannes Sjölund (wulax),Matthew Krohn (Makrohn),JaidynReiman     OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/cloth/leather_cap/feather/adult/idle.png    original by Johannes Sjölund (wulax), female by Matthew Krohn, mapped to all frames w/recolors by JaidynReiman     Johannes Sjölund (wulax),Matthew Krohn (Makrohn),JaidynReiman     OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/helmet/legion/adult/idle.png         bluecarrot16,Nila122,JaidynReiman,Matthew Krohn (makrohn),Johannes Sjölund (wulax)     OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0     https://opengameart.org/content/lpc-roman-armor,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/helmet/armet/adult/idle.png    previously called helmet/armor, original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman     bluecarrot16,Johannes Sjölund (wulax),JaidynReiman     OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/formal/tophat/adult/idle.png         bluecarrot16     CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-gentleman,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+hat/cloth/hijab/thin/idle.png         thecilekli     CC0     https://opengameart.org/content/lpc-hijab,https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+arms/armour/plate/male/idle.png    original by wulax, recolors by bigbeargames; adapted to v3 bases and further recolors by bluecarrot16, climb/emote/jump by JaidynReiman     Michael Whitlock (bigbeargames),Matthew Krohn (makrohn),Johannes Sjölund (wulax),bluecarrot16,JaidynReiman     OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,http://opengameart.org/content/lpc-clothing-updates
+beards/beard/basic/idle.png    Original by Nemisys, repositioning by JaidynReiman.     JaidynReiman,Carlo Enrico Victoria (Nemisys)     CC-BY-SA 3.0,GPL 3.0     https://opengameart.org/content/lpc-white-beard
+
+Map materials cropped, assembled, coloured and lit. Retain original licence terms for adapted media.
+bluecarrot16    https://opengameart.org/content/lpc-castle-mega-pack
+Sharm    https://opengameart.org/content/lpc-interior-castle-tiles
+Evert    https://opengameart.org/content/lpc-castle
+Eliza Wyatt    https://opengameart.org/content/lpc-revised-base-object-kit
+Tuomo Untinen    https://opengameart.org/content/lpc-city-inside
+Tuomo Untinen    https://opengameart.org/content/lpc-city-outside
+Tuomo Untinen    https://opengameart.org/content/lpc-house-interior-and-decorations
+JaidynReiman    https://opengameart.org/content/lpc-revised-fully-configured-4-seasons-tilesets-for-tiled-map-editor
+bluecarrot16    https://opengameart.org/content/lpc-tavern
+LPC contributors    https://opengameart.org/content/lpc-revised-workshop-tilesets
+LPC contributors    https://opengameart.org/content/lpc-medieval-village-decorations
+Creative Commons Attribution ShareAlike 3.0 https://creativecommons.org/licenses/by-sa/3.0/ where available. Details per pack follow.
+
+lpc-tavern/CREDITS-tavern.txt
+"[LPC] Tavern" by bluecarrot16, Lanea Zimmerman (Sharm), William.Thompsonj, Jetrel, DCSS Contributors, Reemax, Hyptosis, Daniel Eddeland (Daneeklu), BenCreating, Evert, tapatilorenzo. License: CC-BY-SA 3.0. <https://opengameart.org/content/lpc-tavern>
+
+Liberated Pixel Cup (LPC) Base Assets
+Lanea Zimmerman (Sharm)
+OGA-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+
+LPC: Interior Castle Tiles
+Lanea Zimmerman (Sharm)
+CC-BY 4.0 / CC-BY 3.0 / CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0
+https://opengameart.org/content/lpc-interior-castle-tiles
+
+LPC Fireplace
+Lanea Zimmerman (Sharm)
+OGA-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0
+https://opengameart.org/content/lpc-fireplace
+
+[LPC] Dungeon Elements
+Lanea Zimmerman (Sharm), William.Thompsonj
+CC-BY 4.0 / CC-BY 3.0 / CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0
+https://opengameart.org/content/lpc-dungeon-elements
+
+RPG item set
+Jetrel
+CC0
+https://opengameart.org/content/rpg-item-set
+
+Dungeon Crawl 32x32 tiles
+DCSS Contributors
+CC0
+https://opengameart.org/content/dungeon-crawl-32x32-tiles
+
+LPC Weapons
+Reemax
+CC-BY 4.0 / CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0
+https://opengameart.org/content/lpc-weapons
+
+Lots of free 2d tiles and sprites by Hyptosis
+Hyptosis
+CC-BY 3.0
+https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+
+[LPC] Farming tilesets, magic animations and UI elements
+Daniel Eddeland (Daneeklu)
+CC-BY-SA 3.0 / GPL 3.0
+https://opengameart.org/content/lpc-farming-tilesets-magic-animations-and-ui-elements
+
+LPC Wild Boar
+BenCreating
+CC-BY-SA 3.0 / GPL 3.0
+https://opengameart.org/content/lpc-wild-boar
+
+LPC style farm animals
+Daniel Eddeland (daneeklu)
+CC-BY 3.0+ / GPL 2.0+
+https://opengameart.org/content/lpc-style-farm-animals
+
+LPC Faun and Minotaur
+Evert, Daniel Eddeland
+CC-BY-SA 3.0 / GPL 3.0
+https://opengameart.org/content/lpc-faun-and-minotaur
+
+[LPC] bears, deer, lions and more
+tapatilorenzo
+CC-BY 4.0
+https://opengameart.org/content/lpc-bears-deer-lions-and-more
+
+Lots of Hyptosis' tiles organized!
+Hyptosis
+CC-BY 3.0
+https://opengameart.org/content/lots-of-hyptosis-tiles-organized
+
+* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+
+Almost everything in this submission is actually OGA-BY 3.0+ / CC-BY 3.0+; the following items are exceptions and cannot be licensed as such
+
+- bear skin rugs (Hyptosis, CC-BY 3.0)
+- taxidermy head mounts (Daniel Eddeland, Evert, BenCreating, tapatilorenzo; CC-BY-SA 3.0 / GPL 3.0)
+- logs CC-BY-SA 3.0 / GPL 3.0
+- purple-hue metal shields (Hyptosis, CC-BY 3.0)
+- logs (Daniel Eddeland, CC-BY-SA 3.0 / GPL 3.0)
+
+Objects/Furniture/Credits.txt
+
+
+Bedding
+---------
+ * All headboards originally made by Lanea Zimmerman. Adjustments, resizing to different beds, and recolors by Eliza Wyatt.
+ * Mattresses by Eliza Wyatt, with some elements (children's pillow) by Lanea Zimmerman.
+ * Bed bases by Lanea Zimmerman and BlueCarrot16. Adjustments, resizes, and recolors by Eliza Wyatt.
+
+Seating
+---------
+ * Bar stool original by Lanea Zimmerman. Adjustments and recolors by Eliza Wyatt.
+ * Dining chairs by Lanea Zimmerman and BlueCarrot16. Adjustments and recolors by Eliza Wyatt.
+ * Sofa Chairs by Lanea Zimmerman and BlueCarrot16. Adjustments and recolors by Eliza Wyatt.
+ * Ottomans by Lanea Zimmerman and BlueCarrot16. Adjustments and recolors by Eliza Wyatt.
+ * Casual sofas by Lanea Zimmerman and BlueCarrot16. Side and back views by Eliza Wyatt. Adjustments and recolors by Eliza Wyatt.
+ * Formal sofas by Lanea Zimmerman and BlueCarrot16. Adjustments and recolors by Eliza Wyatt.
+ * Front-facing throne by Lanea Zimmerman. Side and back views by Eliza Wyatt. Recolors by Eliza Wyatt.
+
+Misc
+---------
+ * Cauldron by Lanea Zimmerman. Adjustments and recolors by Eliza Wyatt.
+ * Plumbing by Lanea Zimmerman. Adjustments and recolors by Eliza Wyatt.
+ * Tables by Lanea Zimmerman. Adjustments and recolors by Eliza Wyatt.
+ * Countertops by Lanea Zimmerman. Adjustments and recolors by Eliza Wyatt.
+ * Decorative furniture by Lanea Zimmerman and BlueCarrot16. Adjustments and recolors by Eliza Wyatt.
+
+
+
+Links:
+https://opengameart.org/content/lpc-upholstery
+https://opengameart.org/content/lpc-interior-castle-tiles
+https://opengameart.org/content/lpc-dungeon-elements
+
+Objects/Storage/Credits.txt
+Base barrels, buckets, cabinets, and chests by Lanea Zimmerman.
+Variants and recolors by Eliza Wyatt.
+
+Objects/Decoration/Credits.txt
+
+ * Crumpled Blankets by Lanea Zimmerman. Recolors by Eliza Wyatt.
+ * Clutter by Lanea Zimmerman, Hyptosis, and Eliza Wyatt. Recolors by Eliza Wyatt.
+ * Curtains by Lanea Zimmerman and BlueCarrot16. Recolors by Eliza Wyatt.
+ * Filth & Debris by Lanea Zimmerman. Recolors by Eliza Wyatt.
+ * Flowers by Lanea Zimmerman and Eliza Wyatt. Recolors by Eliza Wyatt.
+ * Pillows by Lanea Zimmerman and BlueCarrot16. Recolors by Eliza Wyatt.
+ * Planters by Lanea Zimmerman. Recolors by Eliza Wyatt.
+
+Paintings
+-----------
+* King's portrait by Lanea Zimmerman. Recolors by Eliza Wyatt.
+* Woman's small portrait by Lanea Zimmerman. Recolors by Eliza Wyatt.
+* Mountain landscape by Lanea Zimmerman. Recolors by Eliza Wyatt.
+* Queen's portrait by Eliza Wyatt.
+* Knight's portrait by Eliza Wyatt.
+* Tree by river by Eliza Wyatt.
+* Small white flowers by Eliza Wyatt.
+* Red boquet by Eliza Wyatt.
+* Sailboat at sunset by Eliza Wyatt.
+* Still life with fruit and pitcher by Eliza Wyatt.
+* 3-part abstract in red and violet by Eliza Wyatt.
+* Abstract in yellow and ocre by Eliza Wyatt.
+* Abstract in blue by Eliza Wyatt.
+* Starry docks abstract by Eliza Wyatt.
+* Beach landscape by Eliza Wyatt.
+* Arid farm landscape by Eliza Wyatt.
+* White flowers on parchment by Eliza Wyatt.
+
+
+Links:
+https://opengameart.org/content/lpc-arabic-elements
+https://opengameart.org/content/lpc-upholstery
+https://opengameart.org/content/lpc-interior-castle-tiles
+https://opengameart.org/content/lpc-dungeon-elements
+https://opengameart.org/content/mage-city-arcanos
+
+LPC_city_inside/credits.txt
+city_inside.png
+= Red carpets =
+* From LPC base tileset by Daniel Armstrong (AKA HughSpectrum)
+= Beds =
+* Based on bed from LPC base tileset by Lanea Zimmerman (AKA Sharm)
+= Wooden big table =
+* Based on table from LPC base tileset by Lanea Zimmerman (AKA Sharm)
+= Cloth big table =
+* By Tuomo Untinen
+= Brazier =
+* By Tuomo Untinen
+= Throne =
+* By Tuomo Untinen
+= Doors =
+* Based on door by Guido Bos
+= Cupboard, small table and table with mirror =
+* Cupboard based on LPC base tileset by Lanea Zimmerman (AKA Sharm)
+* Tables are from Castle_2.png by Lanea Zimmerman (AKA Sharm)
+* Mirror by Tuomo Untinen
+= Red banners, paintings and old papers =
+* By Tuomo Untinen
+= Small footchair =
+* By Tuomo Untinen
+= Double bed =
+* By Tuomo Untinen
+= Plants in pots =
+* By Tuomo Untinen
+= Gray bright windows =
+* By Tuomo Untinen
+= Short column and statue =
+* By Tuomo Untinen
+= Stone sign =
+* By Tuomo Untinen
+= Horse head =
+* By Tuomo Untinen
+= Grand piano =
+* By Tuomo Untinen
+= Cobblestone floor =
+* By Tuomo Untinen
+= Cellwall and door =
+* By Tuomo Untinen
+= Yellow stone floor =
+* Based from LPC base tileset by Daniel Armstrong (AKA HughSpectrum)
+= Gray wall topping  =
+* Tuomo Untinen
+= Vases with cover =
+* Based LPC base tiles by Lanea Zimmerman (AKA Sharm)
+* Modifications by Tuomo Untinen
+= Fireplace =
+* By Lanea Zimmerman
+
+
+LPC_city_outside/credits.txt
+city_outside.png
+= Stone floor bricks  =
+ * By Tuomo Untinen
+= Stone floor bricks with water and Stone brick with deep water  =
+ * Water from LPC made by Lanea Zimmerman (Sharm)
+ * Bricks by Tuomo Untinen
+= Brown windows  =
+ * Hyptosis
+ * Plants by Tuomo Untinen
+= Cement stair tiles  =
+ * Based on cement tiles in LPC made by Lanea Zimmerman (Sharm)
+= Doors  =
+ * By Guido Bos
+= Blueish roof and red roof with tower tops=
+ * Based LPC made by Lanea Zimmerman (Sharm)
+ * Recoloration by Tuomo Untinen
+ * Clock by Tuomo Untinen
+= Red brick wall =
+ * From LPC made by Lanea Zimmerman (Sharm)
+ * Wall base by Tuomo Untinen
+= White wall =
+ * By Tuomo Untinen
+ * Wall base from cement tiles in LPC made by Lanea Zimmerman (Sharm)
+= White and blue roof =
+ * By Tuomo Untinen
+= Gray windows =
+ * By Tuomo Untinen
+= Gray brick wall =
+ * By Tuomo Untinen
+= Yellow brick wall =
+ * By Tuomo Untinen
+= Red banners and red flag =
+ * By Tuomo Untinen
+= Monk statues  =
+ * Bright statue base is made by Johann C
+ * Statues are made by Johannes Sjölund
+= Obelisk  =
+ * Obelisk base is made by Johann C
+ * Tuomo Untinen
+= Pedastal and sun clock =
+ * Tuomo Untinen
+= Well =
+ * Xenodora
+ * Wooden parts by Tuomo Untinen
+= Blueish gray brick floor tiles  =
+ * By Tuomo Untinen
+ * Dark border is from Castle_2.png by Lanea Zimmerman (AKA Sharm)
+= Lamp post =
+ * Lanea Zimmerman
+ * William Thompson
+ * Animation done by Tuomo Untinen
+= Red chimney =
+ * Tuomo Untinen
+= Round flowerbeds =
+ * Tuomo Untinen
+ * Plant from Daniel Eddeland (http://opengameart.org/content/lpc-farming-tilesets-magic-animations-and-ui-elements)
+= Market place =
+ * Roof based on "Adobe Town Set" Artist: bluecarrot16 License: CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 Please link to page on opengameart. Based on "[LPC] Adobe Building Set" Artist: Sharm (Lanea Zimmerman) Contributor: William.Thompsonj (William Thompson) License: CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 http://opengameart.org/content/lpc-adobe-building-set
+ * Table top Based on LPC base tileset by Lanea Zimmerman (AKA Sharm)
+ * Plants,hammers, tongs and box from Daniel Eddeland (http://opengameart.org/content/lpc-farming-tilesets-magic-animations-and-ui-elements)
+ * Chest from LPC base tileset by Lanea Zimmerman (AKA Sharm)
+ * Rocks, papers and scissors by caeles.
+ * Dark green bottles by Tuomo Untinen
+ * Purple and green bottle from Hyptosis Mage city
+ * Kettle, pan and scoop by Lanea Zimmerman (AKA Sharm)
+ * Hanging cloths and sack by Tuomo Untinen
+= Boats =
+ * Daniel Eddeland (http://opengameart.org/content/lpc-farming-tilesets-magic-animations-and-ui-elements)
+
+
+LPC_house_interior/credits.txt
+= Wooden floor(CC-BY-SA) =
+ * Horizontal wooden floor by Lanea Zimmerman (AKA Sharm)
+ * Horizontal wooden floor with hole by Lanea Zimmerman (AKA Sharm) and Tuomo Untinen
+ * Vertical wooden floor by Tuomo Untinen
+ * Vertical wooden floor with hole by Tuomo Untinen
+= Wooden wall topping (CC-BY-SA) =
+ * Tuomo Untinen
+= Pile of barrels =
+ * Based LPC base tiles by Lanea Zimmerman (AKA Sharm)
+= Decorational stuff (CC-BY-SA) =
+ * Green bottle
+ * Wine glass and bottle
+ * Hanging sacks
+ * Wall mounted rope and ropes
+ * Wall mounted swords
+ * Wall mounted kite shield
+ * Wall hole
+ By Tuomo Untinen
+ * Small sack from LPC farming tileset by Daniel Eddeland (http://opengameart.org/content/lpc- farming-tilesets-magic-animations-and-ui-elements)
+ * Purple bottles and gray lantern from Hyptosis Mage city
+ * Green and blue bottle by Tuomo Untinen
+= Wall clock (CC-BY-SA) =
+ * Lanea Zimmerman AKA Sharm
+ * Tuomo Untinen (Scaled down and animation)
+= Stone floor (CC-BY-SA)=
+ * Tuomo Untinen
+= Cobble stone floor (CC-BY-SA)=
+ * Based on LPC base tileset by Lanea Zimmerman (AKA Sharm)
+= Cabinets and kitchen stuff including metal stove(CC-BY-SA) =
+ * Based on LPC base tileset by Lanea Zimmerman (AKA Sharm)
+ * Cutboard is made by Hyptosis
+ * Sacks based on LPC farming tileset by Daniel Eddeland (http://opengameart.org/content/lpc- farming-tilesets-magic-animations-and-ui-elements)
+ * Spears by Tuomo Untinen
+ * Vertical chest by Tuomo Untinen based on LPC base tiles Lanea Zimmerman (AKA Sharm)
+Manuel Riecke (AKA MrBeast)
+= Skull (CC-BY-SA) =
+ * http://opengameart.org/content/lpc-dungeon-elements
+ * Graphical artist Lanea Zimmerman AKA Sharm
+ * Contributor William Thompson
+= pile sacks =
+ * LPC farming tileset by Daniel Eddeland (http://opengameart.org/content/lpc- farming-tilesets-magic-animations-and-ui-elements)
+= Pile of papers(CC-BY-SA) =
+ * Based on caeles papers
+= Armor shelves(CC-BY-SA) =
+ * Based on LPC base tileset by Lanea Zimmerman (AKA Sharm)
+ * Armors by: Adapted by Matthew Krohn from art created by Johannes Sjölund
+= Table lamp =
+  * Tuomo Untinen
+= Distiller =
+ * Table is from LPC base tileset by Lanea Zimmerman (AKA Sharm)
+ * Distiller by Tuomo Untinen
+= Fireplace =
+ * Tuomo Untinen
+ * Inspired by Lanea Zimmerman (AKA Sharm) Fireplace

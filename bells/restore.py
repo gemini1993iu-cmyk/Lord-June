@@ -1,4 +1,4 @@
-"""Verify and join release parts. Restore missing assets without overwriting edits."""
+"""Restore the original Bells game in isolation. For Build 2.5 use tools/restore.py."""
 import hashlib, json, os, struct
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
@@ -13,7 +13,7 @@ base = pack["offset"]
 pak = checked(exe[base:base+pack["bytes"]], pack)
 Path("out").mkdir(exist_ok=True)
 Path("out",manifest["file"]).write_bytes(exe)
-Path("assets").mkdir(exist_ok=True)
+Path("out/legacy/assets").mkdir(parents=True,exist_ok=True)
 pos = cnt = 0
 while pos+28 <= len(pak):
     name, length = struct.unpack_from("<24sI",pak,pos)
@@ -21,7 +21,7 @@ while pos+28 <= len(pak):
     pos += 28
     if not name: break
     if not all(c.isalnum() or c in "._-" for c in name) or name in ['.','..'] or pos+length>len(pak):raise ValueError(name)
-    target=Path("assets",name)
+    target=Path("out/legacy/assets",name)
     if not target.exists():target.write_bytes(pak[pos:pos+length])
     pos += (length+3)&~3
     cnt+=1
