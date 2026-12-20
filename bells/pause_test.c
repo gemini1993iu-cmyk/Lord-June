@@ -7,7 +7,7 @@ static void frame(int k){
  update();memset(key,0,sizeof key);
  if(filmMode){
   short samples[2000];audio(samples,1000);draw();
-  fwrite(pix,4,W*H,stdout);fwrite(samples,2,1000,stream);
+  fwrite(pix,4,W*H,stdout);fwrite(samples,2,2000,stream);
  }
 }
 static void waitframes(int n){while(n-->0)frame(-1);}

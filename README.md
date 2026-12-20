@@ -1,12 +1,16 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 2.9.0 · Chapter I
+## The Bells of Melior · Build 2.10.0 · Chapter I
 
-[Build 2.9.0 changes and handoff](bells/notes/BUILD290.md)
+[Build 2.10.0 changes and handoff](bells/notes/BUILD2100.md)
 
 [**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
 
-Save the launcher and open it in a browser. Select **Download Build 2.9.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+Save the launcher and open it in a browser. Select **Download Build 2.10.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+
+[Watch the 30-second animal and river preview](bells/release/Along-the-Leat.mp4)
+
+Press **E** at the feed crates in the lower court, north Aster or south Mondu. Buy apple slices, cooked fish or grain for one gold each. Approach an animal and press **E** to feed it or give it a name. The two horses already have names. **I** opens the pack.
 
 [Watch the pause menu](bells/release/Pause.mp4)
 

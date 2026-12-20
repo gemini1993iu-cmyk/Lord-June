@@ -1,4 +1,4 @@
-Current release · [Build 2.9.0 guide, tests and handoff](BUILD290.md)
+Current release · [Build 2.10.0 guide, tests and handoff](BUILD2100.md)
 
 The older notes below document Build 2.5.
 

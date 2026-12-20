@@ -57,6 +57,6 @@ int main(){
  g.face=3;for(int j=0;j<17;j++)update();
  assert(fabsf(cosf(bearing))<.01&&sinf(bearing)<-.99);
  assert(clips[58].n>3*24000&&clips[58].ch==2);
- assert(countof(doors)==54&&countof(obj)==73);
+ assert(countof(doors)==54&&countof(obj)==85);
  fprintf(stderr,"Ten trades, ten room inspections and gate cue passed.\n");
 }

@@ -19,7 +19,7 @@ static void fail(char *s,int t){
 // Breadth first path on the engine's 24 Hz walk lattice. Replay one key per
 // frame, without teleporting, switching maps, or bypassing collision checks.
 static int q[512*230],prev[512*230],seq[8192],offset[]={-512,512,-1,1};
-static void walk(int x,int y){
+static void walkRoute(int x,int y,int tries){
  float ox=g.x,oy=g.y,step=104.f/24;
  int root=roundf(ox/step)+512*(int)roundf(oy/step);
  int first=0,last=1,goal=root,n=0;float best=1e6;
@@ -41,8 +41,10 @@ static void walk(int x,int y){
  while(n&&!dialog){
   int k=seq[--n];down[k]=1;tick();down[k]=0;
  }
- if(!dialog&&dist(g.x,g.y,x,y)>12)fail("movement",x);
+ if(!dialog&&dist(g.x,g.y,x,y)>12){if(!tries)fail("movement",x);walkRoute(x,y,tries-1);}
 }
+// Replan if a passing animal steps into the route before June arrives.
+static void walk(int x,int y){walkRoute(x,y,3);}
 static void cross(int z,int x,int y){
  walk(x,y);waitfor(.18);
  if(gateNear()<0||doors[gateNear()].to!=z)fail("missing threshold",z);

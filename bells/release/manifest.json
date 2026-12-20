@@ -1,47 +1,47 @@
 {
-  "file": "Lord-June-Build-2.9.0.exe",
-  "bytes": 59826176,
-  "sha256": "a739729ffb393655ea38bfcb4659f1b2608e6c5fdae8d99e9c79e4ac5b946fa9",
+  "file": "Lord-June-Build-2.10.0.exe",
+  "bytes": 59927552,
+  "sha256": "5819374e45fcbc6e35f2cf782b62dc63ce8dd2d4d11d969576336e13fbe4a4bb",
   "pack": {
-    "offset": 415552,
-    "bytes": 59303064,
-    "sha256": "3dc37b4e92c8b0d2483fde10c01a568f27479790218ef0a15f34306bd1fc8a67"
+    "offset": 431424,
+    "bytes": 59384496,
+    "sha256": "c15d0376430edff2a87421df2bad42418207da993c6e8b8c8769255b3e6d4d94"
   },
   "parts": [
     {
-      "file": "Lord-June-Build-2.9.0.exe.00",
+      "file": "Lord-June-Build-2.10.0.exe.00",
       "bytes": 9950000,
-      "sha256": "a2c55a2aa182cc15063136e17a1df42199ef52ccdc8302026dae47e2e3a7861d"
+      "sha256": "c160879f62d29dbba75e1dfc7e206197f5d179f55717faab6a8e2433492785ec"
     },
     {
-      "file": "Lord-June-Build-2.9.0.exe.01",
+      "file": "Lord-June-Build-2.10.0.exe.01",
       "bytes": 9950000,
-      "sha256": "291a22110ce534d9e73a2f27294697fe02396cd63e3595f75bc9e5256ac50a7b"
+      "sha256": "4449e730acf31a2c09cf9ee42c656f2c528c2e7ede634dfd5530dc4078b3762b"
     },
     {
-      "file": "Lord-June-Build-2.9.0.exe.02",
+      "file": "Lord-June-Build-2.10.0.exe.02",
       "bytes": 9950000,
-      "sha256": "e3aeec2268b4d163dac546138ea82f393559c0639013ce467d5139050e41308e"
+      "sha256": "c4917646794bd5a1a06e750f08747b82f26e0d6e67401ebd2141721cbf0c7ac4"
     },
     {
-      "file": "Lord-June-Build-2.9.0.exe.03",
+      "file": "Lord-June-Build-2.10.0.exe.03",
       "bytes": 9950000,
-      "sha256": "3bf9e0fc079fb25a41161204cd2ccb265dcbab9a59115927ce2b470c478ec1c0"
+      "sha256": "249b5553d5c6dd8cd1eb126508ed7bacb47a3f6cf93132b4dcd8077616c255e3"
     },
     {
-      "file": "Lord-June-Build-2.9.0.exe.04",
+      "file": "Lord-June-Build-2.10.0.exe.04",
       "bytes": 9950000,
-      "sha256": "e5c868b2a6604f63dc3ad53eb92160174174193cd6c0d0ce79c9177e2ab56a44"
+      "sha256": "b31df4c77af0d798eb80a8c666f5c2c6b4fd3e2ccf32e0c1f5716c19e1c199f1"
     },
     {
-      "file": "Lord-June-Build-2.9.0.exe.05",
+      "file": "Lord-June-Build-2.10.0.exe.05",
       "bytes": 9950000,
-      "sha256": "98aa4f1cf9ca49b70801958c87793e9097604b55bf94105bb490967cd321152d"
+      "sha256": "674c5e7e0aebabaca0490b11aa9364422832d2dde9fe38ce642590890893f69c"
     },
     {
-      "file": "Lord-June-Build-2.9.0.exe.06",
-      "bytes": 126176,
-      "sha256": "e89512cad2c0fb3ba20e9db28819611593d20c05ea37d6e5a8adc2618f0b6502"
+      "file": "Lord-June-Build-2.10.0.exe.06",
+      "bytes": 227552,
+      "sha256": "6ecb7b8df81aff544970eac9229bcf30ec42bb0dc4df3afd6d1c704b2afcb7cc"
     }
   ]
 }

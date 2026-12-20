@@ -20,5 +20,5 @@ doc=doc[:start]+"""
  }
  report('Checking file…');
 """ + doc[end:]
-doc=doc.replace('Includes the game and all three previews. Works offline.','Downloads from the Lord-June repository. The game plays offline.').replace('Open the self-contained HTML in a browser and retry.', 'Check your connection and download the latest launcher from GitHub.')
+doc=doc.replace('Includes the game and all four previews. Works offline.','Downloads from the Lord-June repository. The game plays offline.').replace('Open the self-contained HTML in a browser and retry.', 'Check your connection and download the latest launcher from GitHub.')
 Path('Download-Lord-June.html').write_text(doc)

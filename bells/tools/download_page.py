@@ -14,11 +14,12 @@ out.mkdir(exist_ok=True)
 manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
+    ('Along-the-Leat.mp4','Along the leat','thistle','0:30','Feed Thistle, name a stray and listen by the river'),
     ('Pause.mp4','The pause menu','pause','0:17','Journal, manual save slots and audio controls'),
     ('Melior.mp4','The war of Melior','battle','1:08','Eight illustrated leaves under moonlight'),
-    ('Chapter-One.mp4','The road to Mondu','audience','3:12','A commission, a bow purchase and a duel on the King’s Way'),
+    ('Chapter-One.mp4','The road to Mondu','audience','3:16','A commission, a bow purchase and a duel on the King’s Way'),
 ]
-scenes = [('pause','The King’s Way at rest'),('errands','Castle errands'),('records','Saving a journey'),('options','Audio and display'),('hallmenu','The King’s Hall menu'),('demon','Hagaraga'),('omnia','The prayer to Omnia'),('fullpack','Loadout with all stock unlocked'),('forgework','Designing a steel hammer'),('shop','West Armoury'),('commission','June’s new hammer'),('mill','Water along the south bank'),('paddock','The west croft'),('inventory','Stowing the oak shield'),('bells','Chapel arrangement'),('duelfield','The highwayman'),('stag','Stag chamber'),('loft','Loft at the Bell'),('stalls','Guild street in Aster'),('trade','Moon Apothecary'),('royalforge','Royal Forge'),('inn','Brass Hart Inn'),('storefront','Mondu lane'),('loom','Wool & Linen'),('armoury','Oak & Iron'),('reading','Kitchen ledger'),('letter','A knight’s rule'),('clock','The royal clock'),('music','At the Ford'),('wagon','The abandoned cart'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
+scenes = [('pause','The King’s Way at rest'),('errands','Castle errands'),('thistle','Thistle, the grey mare'),('grain','The feed merchant'),('mouser','A name for the mouser'),('pantry','The castle kitchen'),('ink','The scribe’s desk'),('blades','The weapon racks'),('bay','Bracken in Aster'),('ford','At the water’s edge'),('records','Saving a journey'),('options','Audio and display'),('hallmenu','The King’s Hall menu'),('demon','Hagaraga'),('omnia','The prayer to Omnia'),('fullpack','Loadout with all stock unlocked'),('forgework','Designing a steel hammer'),('shop','West Armoury'),('commission','June’s new hammer'),('mill','Water along the south bank'),('paddock','The west croft'),('inventory','Stowing the oak shield'),('bells','Chapel arrangement'),('duelfield','The highwayman'),('stag','Stag chamber'),('loft','Loft at the Bell'),('stalls','Guild street in Aster'),('trade','Moon Apothecary'),('royalforge','Royal Forge'),('inn','Brass Hart Inn'),('storefront','Mondu lane'),('loom','Wool & Linen'),('armoury','Oak & Iron'),('reading','Kitchen ledger'),('letter','A knight’s rule'),('clock','The royal clock'),('music','At the Ford'),('wagon','The abandoned cart'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
           ('summons','The summons'),('gallery','High gallery'),('stairs','Crown landing'),('audience','The King’s Hall'),('duel','The lesson'),
           ('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]
 
@@ -54,7 +55,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/cover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 2.9.0</button>','Download Build 2.9.0</a>')
+    html = html.replace('Download Build 2.10.0</button>','Download Build 2.10.0</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

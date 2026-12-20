@@ -74,6 +74,7 @@ static void packInput(){
   if(id<CUSTOM||id>=STAFF||(a.slot!=HAND&&a.slot!=BOW)||(g.runes&(1u<<id)))return;
   if(g.gold<6){response="A rune costs 6 gold";return;}
   g.gold-=6;g.runes|=1u<<id;response="Edge rune set";sound(39,.29);
+ }else if(id>=APPLE){response="Press E beside an animal";return;
  }else if(id>=PEAR){
   if(g.hp==g.maxhp){response="Already at full health";return;}
   g.snacks[id-PEAR]--;g.hp=lo(g.maxhp,g.hp+a.power);
@@ -192,7 +193,7 @@ static void inventory(){
    int k=j+3*topRow,v=k<n?list[k]:0;
    if(v){
     if(store)sprintf(t,owns(v)?"Owned":"%d g",item(v).cost);
-    else if(v>=PEAR||v==CORDIAL)sprintf(t,"x%d",v==CORDIAL?g.potion:g.snacks[v-PEAR]);
+    else if(v>=PEAR||v==CORDIAL)sprintf(t,"x%d",v==CORDIAL?g.potion:v>=APPLE?g.feed[v-APPLE]:g.snacks[v-PEAR]);
     else if(stock[v].slot==HAND||stock[v].slot==BOW)sprintf(t,"%d",powerOf(v));
     else t[0]=0;
    }else t[0]=0;
@@ -214,11 +215,13 @@ static void inventory(){
   int power=smith?a.power+enchanted+(fitted(CHARM)==RUBY):powerOf(id);
   if(atk)sprintf(t,"%d damage",power);
   else if(a.slot==STORY)sprintf(t,"Quest item");
+  else if(id>=APPLE)sprintf(t,"%d of 9",g.feed[id-APPLE]);
   else if(a.slot==PROVISION)sprintf(t,"%d of 3",id==CORDIAL?g.potion:g.snacks[id-PEAR]);
   else sprintf(t,"%s",readyItem(id)?"Equipped":owns(id)?"In pack":"In stock");
   diamond(799,216,8,grade);text(12,820,216,t,MILK);
   if(store)sprintf(u,"%d gold",a.cost);
   else if(atk)sprintf(u,id==CUSTOM?"%s rune":readyItem(id)?"Equipped":"In pack",marks[g.pattern/9]);
+  else if(id>=APPLE)sprintf(u,"Animal feed");
   else if(id>=PEAR)sprintf(u,"+%d health",a.power);
   else sprintf(u,"%s",id==CORDIAL?"+2 health":id==LOGBOOK?"E to read":"Lord June");
   text(11,820,254,u,GOLD);
@@ -240,7 +243,7 @@ static void inventory(){
     if(j==2&&a.slot==HAND&&fitted(CHARM)==RUBY)icon(48,x,506,32);
    }
   }
-  const char *action=smith?"E    Commission":store?(owns(id)?"Owned":"E    Buy and equip"):id>=PEAR?"E    Eat":id==CORDIAL?"E    Drink":id==LOGBOOK?"E    Open journal":a.slot==STORY?"E    Return":id==STAFF&&readyItem(id)?"Ready":readyItem(id)?"E    Stow":"E    Equip";
+  const char *action=smith?"E    Commission":store?(owns(id)?"Owned":"E    Buy and equip"):id>=APPLE?"Use by an animal":id>=PEAR?"E    Eat":id==CORDIAL?"E    Drink":id==LOGBOOK?"E    Open journal":a.slot==STORY?"E    Return":id==STAFF&&readyItem(id)?"Ready":readyItem(id)?"E    Stow":"E    Equip";
   rect(788,541,325,42,0xaf9072);rect(791,544,319,36,0x261e25);
   center(response?11:12,950,562,response?response:action,response?MINT:CREAM);
  }else center(12,946,280,"No items here",SILVER);

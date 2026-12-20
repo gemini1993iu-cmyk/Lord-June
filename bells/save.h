@@ -1,6 +1,14 @@
-// The 2.8 binary layout is unchanged. Slot zero is Continue. A failed
+// The 2.8 binary layout remains the prefix of a 2.10 record. Slot zero is Continue. A failed
 // read must never replace the live character, even in a confirmation menu.
+static int validPetLetter(int c){
+ return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
+}
 static int validRecord(const Save *s){
+ each(i,s->feed)if((unsigned)s->feed[i]>9)return 0;
+ each(i,s->petName){
+  const char *a=s->petName[i];if(a[15])return 0;
+  for(;*a;a++)if(!validPetLetter(*a))return 0;
+ }
  each(i,s->snacks)if((unsigned)s->snacks[i]>3)return 0;
  if((unsigned)s->pattern>=27||(s->owned&~((1u<<STAFF)-16u))||(s->runes&~s->owned))return 0;
  each(i,s->fit)if(s->fit[i]&&((unsigned)s->fit[i]>=STAFF||stock[s->fit[i]].slot!=i||!(s->owned&(1u<<s->fit[i]))))return 0;
@@ -29,12 +37,20 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- int ok=fwrite(state,sizeof *state,1,f)==1;
+ Save disk=*state;disk.version=2100;
+ int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
  testRecords[slot]=*state;
 #endif
  return 1;
+}
+static int decodeRecord(Save *s,size_t bytes){
+ if(s->version==280&&bytes==offsetof(Save,feed)){
+  memset(&s->feed,0,sizeof *s-bytes);return 1;
+ }
+ if(s->version!=2100||bytes!=sizeof *s)return 0;
+ s->version=280;return 1;
 }
 // 1 = readable, 0 = empty, -1 = unreadable.
 static int readRecord(int slot,Save *dest){
@@ -49,7 +65,8 @@ static int readRecord(int slot,Save *dest){
  }
  if(!f)return errno==ENOENT?0:-1;
  size_t n=legacy==2?offsetof(Save,stowed):legacy?offsetof(Save,owned):sizeof s;
- int ok=fread(&s,n,1,f)==1&&fgetc(f)==EOF&&!ferror(f);fclose(f);
+ size_t bytes=fread(&s,1,n,f);
+ int ok=fgetc(f)==EOF&&!ferror(f)&&((legacy&&bytes==n)||(!legacy&&decodeRecord(&s,bytes)));fclose(f);
  if(!ok)return -1;
  if(legacy==2&&s.version==260){s.version=280;s.tempo=96;}
  if(legacy==1&&s.version==270)s.version=280;

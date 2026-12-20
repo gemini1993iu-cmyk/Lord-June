@@ -1,11 +1,15 @@
 # The Legend of Lord June
-## The Bells of Melior · Chapter I · Build 2.9.0
+## The Bells of Melior · Chapter I · Build 2.10.0
 
-[Pause controls, save slots and 2.9.0 handoff](notes/BUILD290.md)
+[Animal care, placement fixes and 2.10.0 handoff](notes/BUILD2100.md)
 
 For twelve generations Mondu’s bell called the herd home. Last night the twelfth cow answered from under the hill.
 
-[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.9.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.10.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+
+[Watch the 30-second animal and river preview](release/Along-the-Leat.mp4)
+
+Press **E** at the feed crates in the lower court, north Aster or south Mondu. Buy apple slices, cooked fish or grain for one gold each. Approach an animal and press **E** to feed it or give it a name. The two horses already have names. **I** opens the pack.
 
 [Watch the prologue](release/Melior.mp4) · [Watch the walk to Mondu](release/Road-to-Mondu.mp4) · [Developer handoff](notes/HANDOFF.md) · [Tests](notes/QA.md) · [Asset sources](notes/RESEARCH.md)
 
@@ -39,7 +43,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 2.9.0 uses the 2.8 autosave and can import valid 2.7, 2.6.1 and 2.6 saves. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 2.10.0 reads saves from 2.6 through 2.9 and writes an extended save with animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 

@@ -43,7 +43,7 @@ static void movieSound(){
  Cut c=cuts[page];int battle=c.music==36;
  woodEcho=1;loop(0,page<3?4:c.music,stopped?.04:page==17?.045:page==10?.13:battle?.26:.245);
  int bed=page==9||page==4||page==14?63:battle||c.music==38?65:page>=16?71:page>3?67:71;
- loop(1,bed,stopped?.02:bed==65?.21:bed==63?.19:.09);
+ loop(1,bed==71?5:bed,bed==65?0:stopped?.01:bed==63?.16:bed==71?.04:.065);
  if(stopped)return;
  if((page==1||page==5||page==11||page==17)&&age>.72&&age-dt<=.72)soundAt(page==17?45:42,.18,-.47);
  if((page==1||page==5||page==11)&&age>1.82&&age-dt<=1.82)soundAt(44,.12,.54);

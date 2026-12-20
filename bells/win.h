@@ -11,6 +11,9 @@ static void redraw(HDC dc){
 }
 static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  switch(m){
+ case WM_CHAR:
+  if(mode==GAME&&menu==4&&naming&&k<128)petType((int)k);
+  return 0;
  case WM_DESTROY:quit=1;return 0;
  case WM_CLOSE:quit=1;return 0;
  case WM_PAINT:{PAINTSTRUCT p;HDC dc=BeginPaint(w,&p);redraw(dc);EndPaint(w,&p);return 0;}
@@ -22,7 +25,8 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
   if(sw&&sh){
    int x=((short)LOWORD(l)-(cw-sw)/2)*W/sw,y=((short)HIWORD(l)-(ch-sh)/2)*H/sh;
    if(x<0||x>=W||y<0||y>=H)return 0;
-   if(menu==1)pausePoint(x,y,click);
+   if(menu==4&&click)tendClick(x,y);
+   else if(menu==1)pausePoint(x,y,click);
    else if(click&&(menu==2||trading()))packClick(x,y);
   }
   return 0;
@@ -30,6 +34,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case WM_SIZE:cw=LOWORD(l);ch=HIWORD(l);return 0;
  case WM_ACTIVATEAPP:active=!!k;memset(down,0,sizeof down);memset(key,0,sizeof key);return 0;
  case WM_KEYUP:case WM_KEYDOWN:{
+ if(m==WM_KEYDOWN&&menu==4&&naming&&k!=VK_RETURN&&k!=VK_ESCAPE&&k!=VK_BACK)return 0;
  int j=-1;
  switch(k){
  case VK_UP:case 'W':j=UP;break;case VK_DOWN:case 'S':j=DOWN;break;
@@ -92,7 +97,7 @@ int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  QueryPerformanceCounter(&t);dt=lo(.045f,(double)(t.QuadPart-last.QuadPart)/f.QuadPart);
  if(!active||IsIconic(win)){pump();Sleep(24);last=t;continue;}
  if(dt<.0162f){pump();Sleep(1);continue;}
- last=t;
+ last=t;pump();
  if(key[FULL])fullscreen();
  update();if(requestScreen){requestScreen=0;fullscreen();}memset(key,0,sizeof key);draw();
  HDC dc=GetDC(win);redraw(dc);ReleaseDC(win,dc);pump();

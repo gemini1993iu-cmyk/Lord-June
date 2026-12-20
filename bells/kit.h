@@ -3,7 +3,7 @@
 enum {HAND,COAT,BOW,GUARDIAN,CLOAK,CHARM,PROVISION,STORY};
 typedef struct {int art,slot,cost,power,speed,reach;const char *name,*story;} Item;
 enum {OAK=1,OLDSTEEL,MANTLE,CUSTOM,SCIMITAR,SHORTBOW,MAIL,KITE,RUBY,GREAT,AXE,
-      ESTOC,LONGBOW,PLATE,BUCKLER,JADE,GLAIVE,HIDE,STAR,STAFF,CORDIAL,LOGBOOK,HYMN,SEAL,PEAR,CHEESE,GRAPES};
+      ESTOC,LONGBOW,PLATE,BUCKLER,JADE,GLAIVE,HIDE,STAR,STAFF,CORDIAL,LOGBOOK,HYMN,SEAL,PEAR,CHEESE,GRAPES,APPLE,FISH,GRAIN};
 static const Item stock[]={
  {0},
  {2,GUARDIAN,9,1,3,4,"OAK SHIELD","Bound in iron by the royal wheelwright. Hold F to turn aside a light cut."},
@@ -32,7 +32,10 @@ static const Item stock[]={
  {54,STORY,0,0,0,0,"KING'S WRIT","The king sends thee to Mondu. Seek Kirodu and learn what became of the cattle."},
  {56,PROVISION,1,1,0,0,"ORCHARD PEAR","A juicy pear from the north market in Aster. Restores one health."},
  {57,PROVISION,2,2,0,0,"CAVE CHEESE","A wedge of sharp cheese from the castle kitchen. Restores two health."},
- {58,PROVISION,1,1,0,0,"BLACK GRAPES","A small bunch from Mondu's vineyard. Restores one health."}
+ {58,PROVISION,1,1,0,0,"BLACK GRAPES","A small bunch from Mondu's vineyard. Restores one health."},
+ {72,PROVISION,1,0,0,0,"APPLE SLICES","A treat for a horse, cow, ewe or pig. Approach the animal and press E."},
+ {73,PROVISION,1,0,0,0,"COOKED FISH","Boned and wrapped in a leaf for the hound or cat. Press E beside them."},
+ {74,PROVISION,1,0,0,0,"GRAIN","Scatter a pinch for the hens or wild birds. Press E beside them."}
 };
 static const int capital[]={SCIMITAR,SHORTBOW,MAIL,KITE,RUBY,GREAT,AXE,OAK,STAR};
 static const int village[]={ESTOC,LONGBOW,PLATE,BUCKLER,JADE,GLAIVE,HIDE};
@@ -49,6 +52,7 @@ static Item item(int id){return id==CUSTOM?customItem(g.pattern):stock[id];}
 static int bitFor(int id){return id==OAK?4:id==OLDSTEEL?2:id==MANTLE?8:0;}
 static int owns(int id){
  switch(id){
+ case APPLE:case FISH:case GRAIN:return g.feed[id-APPLE]>0;
  case PEAR:case CHEESE:case GRAPES:return g.snacks[id-PEAR]>0;
  case STAFF:case LOGBOOK:return 1;
  case CORDIAL:return g.potion>0;

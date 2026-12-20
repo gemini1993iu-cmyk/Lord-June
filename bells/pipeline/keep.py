@@ -18,7 +18,9 @@ trades=['Moon Apothecary','Royal Forge','Silk House','Brass Hart','West Armoury'
 def log(key):
  if site and key:ledger[site].add(key)
 def tex(i,x,y,w=1,h=1,sz=None):
- a=sheets[i].crop(tuple(round(n*32) for n in (x,y,x+w,y+h)))
+ bounds=tuple(round(n*32) for n in (x,y,x+w,y+h))
+ assert bounds[0]>=0 and bounds[1]>=0 and bounds[2]<=sheets[i].width and bounds[3]<=sheets[i].height,(i,bounds,sheets[i].size)
+ a=sheets[i].crop(bounds)
  a.info['asset']=f"{i}@{x:g},{y:g}:{w:g}x{h:g}"
  if sz:a=a.resize(sz,0)
  return a
@@ -43,8 +45,8 @@ def object(a,cx,y,deep=None,sh=1):
  # Anchor and shadow at the foot of the object, cropped of atlas padding.
  if not a.getbbox():raise ValueError(("empty atlas region",cx,y))
  a=a.crop(a.getbbox());w,h=a.size
- if h>y:a.thumbnail((w,max(1,y-1)),0);w,h=a.size
- if cx-w//2<0 or cx-w//2+w>W:raise ValueError(("outside map",cx,w,W))
+ if h>y:raise ValueError(("above map",Z,cx,y,h))
+ if cx-w//2<0 or cx-w//2+w>W or y>H:raise ValueError(("outside map",cx,w,W))
  x=max(0,min(W-w,cx-w//2))
  if sh:
   mask=Image.new('L',(w+40,40))
@@ -61,10 +63,16 @@ def object(a,cx,y,deep=None,sh=1):
 
  put(a,x,y-h)
  # Encode foot depth, preserving the silhouette of each source sprite.
- if deep!=0:depth.paste((0,y>>8,y&255),(x,y-h,x+w,y),a.getchannel('A').point(lambda v:255 if v>=90 else 0))
+ # Tableware and its support share a single draw order, including areas
+ # above the back edge. A keeper cannot paint over a plate or a lamp.
+ front=next((f for z,l,r,t,b,f in surfaces if Z==z and l<=cx<=r and t<=y<=b),0) if deep==0 else y
+ if front:depth.paste((0,front>>8,front&255),(x,y-h,x+w,y),a.getchannel('A').point(lambda v:255 if v>=90 else 0))
 def prop(x,y,i,u,v,w=1,h=1,sz=None,deep=None,sh=1):
  object(tex(i,u,v,w,h,sz),x,y,deep,sh)
 def wall(x,y,i,u,v,w=1,h=1,sz=None):prop(x,y,i,u,v,w,h,sz,0,0)
+surfaces=[(4,472,585,184,216,242),(6,453,577,266,311,356),
+ (7,257,383,154,177,201),(8,81,243,204,233,263),(8,488,640,236,325,344),
+ (10,130,288,395,469,484),(10,1286,1428,406,485,503)]
 def depth_start(w,h):
  global depth
  depth=Image.new('RGB',(w,h))
@@ -79,6 +87,8 @@ def start(z,w,h,ground,mat,top=128,base=32,side=40):
  hit(side,top+4,w-2*side,h-top-base-5,mat)
 def finish(balance=(1,1,1),strength=.89):
  if Z!=10:dress(Z)
+ for z,l,r,t,b,f in surfaces:
+  if Z==z:hit(l,t,r-l+1,f-t)
  shade=np.minimum(1,np.minimum(np.minimum(X,W-X)/74,np.minimum(Y,H-Y)/62))
  a=np.array(img.convert('RGB'),np.float32)*balance
  a*=((.55+.45*shade)*strength)[:,:,None]
@@ -158,15 +168,15 @@ interior(4,640,448,oak,WOOD,'oak')
 mat(208,176,6,6,(.62,1.39,1.32))
 wall(132,79,18,3,2,3,1,(117,42))
 for x in (256,368):
- place(fragment("windows-doors",7,13,2,3),x,119,88);wall(x,120,11,6,46,3,3,(102,108))
+ wall(x,114,0,16,13,3,5,(55,95));wall(x,120,11,6,46,3,3,(102,108))
 prop(125,240,3,3,7,2,3,(102,141))
-prop(115,279,6,4,8,2,1,(73,41))
+place(fragment('Chests',0,0,2,1),123,284,68,24)
 prop(492,167,3,1,14,1,3,(47,122),27)
 place(fragment('windows-doors',6,0,1,2),555,109,43)
 prop(529,242,20,3,3,3,2,(132,88))
-wall(488,211,11,7,0,1,1,(32,32))
+wall(488,211,11,8,3,1,1,(32,32))
 candle(566,204,2)
-prop(524,289,3,1,17)
+
 prop(135,374,11,10,37,3,2,(124,75),0,0)
 place(fragment('Planters',4,1.45,1,1.3),560,371,52,14)
 glow(122,163,175,(51,26,7))
@@ -179,7 +189,7 @@ for x,u,v in [(80,0,0),(276,1,0),(616,2,0),(816,0,2)]:
  wall(x,117,18,u,v,1,2,(48,96));glow(x,86,76,(46,31,12))
 for x in (345,551):place(fragment('windows-doors',12,13,1,3),x,117,88)
 wall(448,99,18,3,3,3,1,(143,48))
-prop(448,160,3,2.65,17,1.7,1,(112,48))
+prop(448,167,20,3,3,3,2,(114,64))
 place(fragment('Clutter',1,2),448,138,41)
 for x in (98,798):place(fragment('Planters',1,0,1,2.8),x,188,82,15)
 for x in (196,700):prop(x,382,3,5,13,2,2,(114,94))
@@ -194,8 +204,8 @@ mat(230,177,6,7,(.5,1.55,1.04))
 for y0 in [259,376]:
  for j in range(3):prop(81+40*j,y0,14,2+(j+(y0==376))%3,3.18,1,2.82,(42,103))
 prop(515,356,20,3,3,3,2,(152,134))
-for x,y,u,v in [(471,278,7,1),(537,270,6,0),(508,329,6,1),(556,315,8,2)]:wall(x,y,11,u,v)
-candle(554,259,0)
+for x,y,u,v in [(473,293,7,1),(530,290,6,0),(505,304,6,1),(551,307,8,2)]:wall(x,y,11,u,v,1,1,(24,24))
+wall(560,285,11,8,13,1,2,(21,42));glow(560,249,58,(45,25,9))
 prop(424,302,3,7,13,1,2)
 prop(330,171,6,6,6,1,2,(58,82))
 glow(299,280,164,(30,19,7))
@@ -209,33 +219,33 @@ mat(272,206,3,7,(.38,.96,1.98))
 for x in (79,561):column(x,194)
 prop(320,201,20,0,5,3,4,(126,89))
 wall(320,169,11,6,1)
-for x in (277,363):candle(x,166,3)
+for x in (277,363):wall(x,167,11,11,13,1,2,(22,44));glow(x,135,60,(35,19,4))
 for y0 in (286,354,422):
  for x in (165,475):place(fragment('SofasFormal',10,0,2,1.6),x,y0,108,20)
 prop(495,215,5,14.4,5,2.7,3,(98,93))
-glow(320,97,200,(32,53,77))
+glow(320,97,200,(14,27,39))
 finish((.85,.94,1.15),.85)
 # Banqueting kitchen with a hung pot on one hearth, a bread oven and pantry.
 interior(8,704,448,hue(flagstone,1.09,.74,.63),STONE,1)
-prop(147,154,9,0,0,4,5,(149,157))
+prop(147,154,9,0,0,4,5,(140,146))
 wall(147,145,9,2,6,3,1);wall(129,139,9,2,7,1,2)
 prop(340,153,9,7,2,3,3,(140,140))
 wall(343,143,9,6,6)
 for x in [143,340]:glow(x,138,126,(99,42,6))
 for x in (462,504):prop(x,144,14,1,3,1,3,(42,117))
-for x in (578,626):place(fragment('Barrels',4,0,1,2),x,165,68,18)
+place(fragment('Barrels',3,0,2,2),596,169,81,35)
 prop(162,263,20,3,3,3,2,(180,103))
-for x,y,u,v in [(109,231,4,25),(155,228,10,25),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(40,40))
+for x,y,u,v in [(109,231,4,25),(155,228,10,25),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(32,32))
 prop(564,344,8,0,34,4,3,(155,113))
-place(fragment('Clutter',2,3),518,307,33);wall(591,308,19,3,2);wall(615,301,19,5,2)
-wall(560,70,11,6,29,4,1)
+wall(518,307,11,7,0);wall(591,308,19,3,2);wall(615,301,19,5,2)
+
 prop(95,373,9,0,11,2,2)
 prop(201,362,6,1,8,2,2)
 finish((1.1,.96,.86))
 # Smithy. The hood and fired hearth are different parts of one forge.
 interior(9,640,448,hue(ash,.86,.85,.97),STONE,'vault')
 prop(335,171,12,12,4,4,4,(172,143))
-wall(335,99,12,0,0,4,4,(172,122))
+wall(335,104,12,0,0,4,4,(138,96))
 glow(335,123,151,(157,62,4))
 prop(525,165,12,0,10,4,2)
 wall(529,98,12,7,29,6,2,(135,54))
@@ -296,7 +306,7 @@ def facade(cx,w,base,k):
  u=cx-w//2
  roof=[(1,0),(19,8),(1,8),(19,0),(1,16),(19,16),(1,13),(19,13),(1,5),(19,5),(1,21),(19,21),(19,0),(1,8),(19,5),(1,16),(19,8)][k]
  x,y=[(13,24),(31,27),(19,24),(19,27),(13,30),(1,24),(13,27),(19,30),(31,24),(1,27),(1,30),(31,30),(13,27),(1,24),(13,24),(19,30),(31,24)][k]
- eaves=[55,76,53,68,58,53,67,48,60,58,62,48,58,50,60,54,58][k]
+ eaves=min(base-110,[55,76,53,68,58,53,67,48,60,58,62,48,58,50,60,54,58][k])
  fill(tex(15,12 if x==13 else 30 if x==31 else x,y,3,3,(87,112)),u+4,base-112,w-8,112)
  cut(u+4,base-112,w-8,112,42)
  fill(tex(15,*roof,3,3,(88,eaves)),u,base-108-eaves,w,eaves)
@@ -337,19 +347,20 @@ prop(962,252,8,4.2,23.1,2.69,1.9)
 prop(1188,254,8,6.12,44,3.75,2.4,(156,101))
 wall(1188,219,11,3,0,2,2,(59,45))
 prop(1301,254,8,13,45)
-prop(1595,247,7,14,12,2,1)
+place(fragment('Barrels',0,0,1,2),1630,219,43,12)
 # One public bread board and the scrap scales retain their quest approaches.
 prop(209,484,8,0,34,4,3,(158,105))
 for k in range(7):place(fragment('bread-pastry',1+k,0),157+(k%4)*32,417+(k//4)*25,26)
 place(fragment('bread-pastry',5,1),254,442,27)
-prop(420,500,11,0,0,3,3,(107,99))
+prop(433,492,11,3,0,2,2,(74,72),43)
+place(fragment('Barrels',1,0,1,2),386,493,41,17)
 prop(571,502,8,6.12,41,3.75,2.4,(145,105))
 for x in (730,922):prop(x,487,7,17,4,1,2,(47,93))
 prop(827,488,8,0,18,2,2,(111,113))
-for x in (664,1581):prop(x,504,7,15,12)
+for x in (664,1581):place(fragment('Planters',1,0,1,3),x,504,53,12)
 prop(1117,479,8,6,35,2,2,(118,50))
 prop(1356,503,8,0,34,4,3,(147,110))
-wall(1356,440,11,7,1,1,1,(44,44))
+wall(1356,453,11,7,1,1,1,(34,34))
 wall(1310,450,12,3,28);wall(1403,454,12,7,28)
 prop(1654,482,12,2,25,2,2,(109,95))
 fill(tex(21,4,0,3,2),0,516,W,60)
@@ -369,7 +380,7 @@ for x in (40,303,488,788):prop(x,262,15,9,58,1,3,(43,122),27)
 prop(143,295,10,10,8,2,2,(139,83))
 wall(145,263,11,8,2)
 candle(97,252,1)
-prop(239,299,6,4,8,1,2,(41,98))
+place(fragment('Chests',3,0),239,293,53,21)
 fill(tex(15,30,27,3,3),0,456,W,56)
 for x in (170,650):prop(x,447,12,4,25,2,2,(93,78))
 for x in (338,455):prop(x,438,8,3,15)
@@ -464,7 +475,9 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
   fill(hue(stone,.69,.71,.78),0,568,W,312)
   hit(4,568,W-8,258,STONE)
  else:
-  fill(old.crop((0,422,W,522)),0,528,W,352)
+  # Continue the canopy with foliage, never the lower half of a haystack.
+  canopy=old.crop((10,444,201,513))
+  fill(canopy,0,514,W,366)
   hit(0,528,W,352)
   hit(4,670,W-8,23,GRASS)
  fill(floor,0,693,W,132);hit(4,693,W-8,131,material)
@@ -483,9 +496,13 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
   hit(x-r if city else x-51,y,r*2 if city else 102,760-y,material)
  for j,(x,w) in enumerate(shops):shopfront(x,w,j,city)
  if city:
+  # Open square between the through lanes. The coping at the north
+  # meets the wall, and the public fountain occupies only its own base.
+  fill(floor,1067,568,125,157);hit(1067,568,125,157,STONE)
+  prop(1130,655,8,0,16,2,2,(84,82))
   fill(tex(21,4,0,3,2),0,827,W,53)
   for x in (52,1750):prop(x,716,3,7,17,1,2,(45,84),23)
- else:put(old.crop((0,432,W,488)),0,824)
+ else:fill(canopy,0,824,W,56)
  dress(z)
  depth_save(z)
  img.convert('RGB').save(f'assets/zone{z}.png');mask.save(f'assets/solid{z}.png')
@@ -513,7 +530,11 @@ def lodging(z,ground,back,material,light,level=128):
  glow(*light)
 def counter(z,src,w,h):
  x=320 if z<19 else 287
- prop(x,222,*src,(w,h),min(47,h))
+ a=tex(*src,(w,h))
+ l,t,r,b=a.getbbox()
+ span=(r-l)//2
+ surfaces.append((z,x-span+3,x+span-3,222-(b-t),213,222))
+ object(a,x,222)
  # The keeper stands behind the desk.
  d.ellipse((x-12,168,x+12,184),255)
 def roomrug(x,y,w,h,src):
@@ -538,8 +559,8 @@ for x in (107,225):
 wall(446,122,12,0,25,2,2,(112,95))
 wall(536,119,12,10,16,1,1,(78,82))
 counter(15,(24,5,0,3,2),171,72)
-plate(1,377,189,44)
-prop(511,260,12,13.32,32,1.64,1,(122,63))
+
+prop(511,260,12,13.32,32,1.64,1,(90,48))
 prop(125,294,12,4,10,4,2,(148,92))
 prop(167,365,12,2,35,2,1,(107,62))
 prop(505,368,12,13,37,3,1,(155,62))
@@ -547,7 +568,9 @@ glow(473,266,148,(57,32,17));finish((1.02,.98,1.09))
 # Silk House, upright loom, samples, fitting screen and a dress form
 lodging(16,(3,3,0),(15,30,24,3,3),WOOD,(305,183,204,(65,28,41)))
 roomrug(321,375,145,140,(5,1,0,3,3))
-for x in (210,430):wall(x,131,33,8,0,3,2,(113,112))
+for x in (210,430):
+ wall(x,112,15,38,22,1,2,(49,91))
+ wall(x,126,33,8,0,3,2,(113,109))
 wall(320,109,23,4,12,1,2,(41,66))
 prop(110,199,23,14,0,2,2,(114,153),66)
 prop(529,169,23,12,19,2,2,(115,118),40)
@@ -564,10 +587,10 @@ for x in (123,515):newdoor(16,x,132)
 wall(320,109,11,2,34,1,1,(80,88))
 for x in (221,419):wall(x,122,11,13,13,1,2,(41,82))
 counter(17,(10,1,8,3,2),202,62)
-for j in range(4):wall(249+44*j,192,11,j,17)
+for j in range(2):wall(344+41*j,197,11,1+j,17,1,1,(23,23))
 prop(135,344,10,10,6,2,2,(115,89))
 wall(135,305,11,6,27,1,1,(48,36))
-prop(504,360,11,3,0,2,2,(108,103),62)
+prop(504,360,11,3,0,2,2,(94,91),55)
 for x in (69,205):prop(x,335,20,0,2,1,1,(42,48))
 finish((1.08,.93,.82))
 # West Armoury, guard lockers and a wall of mounted shields
@@ -575,7 +598,7 @@ lodging(18,(7,1.25,.25,2,2),(15,1,27,3,3),STONE,(313,150,184,(34,43,59)))
 for i in range(6):wall(89+i*92,118,11,8+i,39,1,1,(60,70))
 for x in (122,518):prop(x,207,12,4,25,2,2,(128,114),43)
 counter(18,(25,4,1,2,3),172,58)
-plate(2,277,197,42);plate(25,359,198,40)
+plate(2,281,197,28);plate(25,361,198,26)
 prop(118,365,6,6,8,1,2,(78,135),39)
 prop(505,351,12,6,25,2,2,(137,107))
 
@@ -584,14 +607,15 @@ finish((.96,1,1.11))
 lodging(19,(15,32,28),(22,1,0,2,4),STONE,(486,207,175,(71,62,18)))
 prop(119,157,9,7,3,3,2,(145,130),42)
 wall(115,152,9,3,6)
+wall(290,113,3,4,15,1,2,(52,94))
 wall(290,122,33,8,9,3,2,(161,103))
-for x in (445,561):prop(x,157,5,10,3,1,2,(66,113),30)
+for x in (410,566):prop(x,172,5,10,3,1,2,(49,85),24)
 counter(19,(10,6,10,3,2),170,61)
-for j in range(3):wall(231+j*53,198,11,1+j,30)
-prop(512,257,9,4,13,2,2,(115,107))
+
+prop(489,269,9,4,13,2,2,(107,99))
 for x in (89,157,449,525):
  prop(x,364,26,1,1,1,2,(76,88),43)
- wall(x,312,32,(x//16)%9,1,1,1,(48,52))
+
 prop(125,262,9,9,8,2,3,(88,107),39)
 glow(117,131,113,(75,26,11));finish((.93,1.04,.85))
 # Village forge, brick hearth, hand tools, quench tub and bellows
@@ -602,7 +626,7 @@ wall(138,118,24,0,7,4,1,(178,66))
 counter(20,(24,8,0,3,2),181,65)
 wall(233,187,24,2,10,2,1,(50,35))
 prop(110,267,12,2,35,2,1,(111,87))
-prop(511,260,12,12,33,1,1,(116,72))
+prop(511,260,12,12,33,1,1,(89,55))
 prop(165,367,24,8,3,3,1,(129,62))
 prop(506,365,12,12,23,1,1,(128,62))
 glow(139,264,132,(23,30,49));finish((1.04,.93,.87))
@@ -623,7 +647,7 @@ wall(290,117,11,0,39,1,1,(55,65))
 for x in (213,371):wall(x,112,11,13,0,1,1,(47,60))
 counter(22,(10,6,8,3,2),171,57)
 wall(252,193,11,2,25,1,1,(42,32))
-prop(127,370,11,12,2,1,1,(93,94))
+
 prop(91,268,11,10,0,1,1,(56,58))
 prop(500,348,11,12,0,1,2,(81,93))
 prop(430,370,11,13,1,1,1,(58,59),23)
@@ -631,12 +655,12 @@ glow(429,187,153,(79,39,8));finish((.95,1,1.08))
 # Oak & Iron, fletcher and shield maker
 lodging(23,(15,32,31),(15,6,30,3,3),STONE,(277,164,196,(79,34,15)))
 for x in (108,474,548):wall(x,127,8,3,48,1,1,(69,88))
-wall(291,121,11,4,44,2,2,(101,93))
-counter(23,(24,0,0,2,4),157,54)
-wall(294,200,24,0,9,2,1,(75,35))
+
+counter(23,(24,0,0,2,4),192,96)
+wall(279,201,24,0,9,2,1,(49,26))
 prop(118,365,12,2,25,2,2,(129,113))
 prop(501,358,24,2,0,2,4,(117,157))
-plate(24,501,293,71)
+plate(24,501,293,53)
 prop(119,214,24,8,13,2,1,(129,69))
 finish((1.02,.95,.89))
 def bed(x,i,u,w,h):
@@ -659,9 +683,9 @@ wall(304,335,11,13,37,3,2,(165,112))
 finish((1.04,.91,.79))
 lodging(25,(22,1,5),(15,6,24,3,3),WOOD,(136,175,143,(67,21,33)))
 bed(127,13,24,114,161)
-wall(327,124,33,0,3,3,2,(187,114))
+wall(156,124,33,0,3,3,2,(160,112))
 prop(503,176,14,0,0,1,2,(68,118),36)
-wall(503,95,32,6,2,1,1,(39,40))
+
 prop(485,336,28,14,4,2,1,(161,82))
 finish((1.01,.89,.97))
 lodging(26,(15,32,28),(15,24,27,3,3),WOOD,(310,135,177,(47,52,66)))
@@ -674,7 +698,7 @@ finish((.94,1.01,1.09))
 lodging(27,(15,32,28),(15,24,27,3,3),WOOD,(116,168,166,(64,43,23)))
 bed(127,27,16,106,146)
 prop(531,174,8,12,12,1,2,(73,129),37)
-prop(486,241,32,4,3,1,1,(64,75),29)
+place(fragment("Planters",4,0,1,3),556,278,61,14)
 wall(300,111,11,9,41,1,2,(47,99))
 prop(490,333,14,4,3,1,3,(81,133),35)
 finish((1,.96,.9))
