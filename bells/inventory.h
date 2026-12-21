@@ -158,8 +158,7 @@ static void inventory(){
  glow(734,0,590,0xb8431c,78);glow(190,376,210,0x996543,58);
  glow(998,512,246,0x723486,48);
  icon(6,40,40,33);sprintf(t,"%d",g.gold);text(12,64,40,t,MILK);
- for(int i=0;i<3;i++){Img h=icons[5];int x=133+i*34,w=clamp((3*g.hp-i*g.maxhp)*29/g.maxhp,0,29);
- sprite(h,x,28,29,25,0,0,h.w,h.h,0,0x644654);if(w)sprite(h,x,28,w,25,0,0,hi(1,w*h.w/29),h.h,0,0);}
+ icon(5,148,40,26);sprintf(t,"June    %d / %d health",g.hp,g.maxhp);text(11,171,40,t,MILK);
  title(12,575,37,store?places[g.zone]:"June's inventory",CREAM);
  for(int j=0;j<2;j++){rim(1032+j*57,24,34,j?SILVER:GOLD);center(12,1049+j*57,40,j?"x":"?",MILK);}
  const char *slot[]={"Hand","Armour","Bow","Shield","Mantle","Charm"};

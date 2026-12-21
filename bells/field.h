@@ -2,16 +2,9 @@ static void instruments(){
  char money[32];sprintf(money,"%d",g.gold);
  bubbleRound(728,13,402,54,14,0x0d1522,227);
  center(0,782,40,"Lord June",MILK);
- for(int i=0;i<3;i++){
-  int x=840+i*41;
-  Img h=icons[5];sprite(h,x,26,34,29,0,0,h.w,h.h,0,0x51414a);
-  int w=clamp((3*g.hp-i*g.maxhp)*34/g.maxhp,0,34);
-  if(w)sprite(h,x,26,w,29,0,0,hi(1,w*h.w/34),h.h,0,0);
- }
- Img c=icons[6];int w=4+28*fabsf(cosf(now*2.7));
- sprite(c,996-w/2,24,w,32,0,0,c.w,c.h,cosf(now*2.7)<0,0);
- text(1,1024,40,money,GOLD);
- if(g.potion){icon(0,1082,40,28);text(0,1102,40,((char*[]){"","1","2","3"})[g.potion],CREAM);}
+ icon(5,858,40,28);char life[28];sprintf(life,"%d / %d",g.hp,g.maxhp);text(1,882,40,life,MILK);
+ icon(6,970,40,30);text(1,994,40,money,GOLD);
+ icon(0,1082,40,28);text(0,1102,40,((char*[]){"0","1","2","3"})[g.potion],CREAM);
  // A fixed lubber mark frames a heading-up dial, with upright letters on the rim.
  int x=1065,y=560,r=72;
  float cs=cosf(bearing),sn=sinf(bearing);
@@ -89,7 +82,7 @@ static int reading(){
  case 34:head="The silver token";ex=3;break;
  case 35:head="The dealer's scales";ex=2;break;
  case 36:head="The eighth stroke";ex=10;break;
- case 50:head="Water of Aster";ex=5;body="Travellers may draw freely from this spring.";break;
+ case 50:head="Water of Aster";ex=5;body="Iven of the Ford stands to the west. Dame Nerys stands to the east. In their honour, all may drink here for free.";break;
  case 51:head="The hayrick";ex=7;body="Straw for twelve head. Eleven portions untouched.";break;
  case SHRINE:case 301:case 302:ex=5;head="Omnia's spring";break;
  case CART:ex=4;head="The abandoned wagon";break;

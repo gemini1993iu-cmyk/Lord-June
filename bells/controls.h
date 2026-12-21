@@ -18,7 +18,11 @@ static void binding(int vk,int action,int press,int repeated){
 static void pointControl(int x,int y,int click){
  if(x<0||x>=W||y<0||y>=H)return;
  if(mode==TALE&&click){
-  if(!page&&!confirmDeep){
+  if(!page&&confirmDeep){
+   if(y>=513&&y<560&&x>=440&&x<=785)key[x<620?ACT:ESC]=1;
+   return;
+  }
+  if(!page){
    if(x<350||x>802||y<450||y>=450+42*(2+hasSave))return;
    choice=(y-450)/42;
   }
@@ -34,6 +38,13 @@ static void pointControl(int x,int y,int click){
  if(menu==3){
   if(y>=355&&y<444&&x>=162&&x<990&&(x-162)%84<72)key[NOTE+(x-162)/84]=1;
   if(y>=516&&y<=563&&x>=220&&x<=930)key[x<576?HIT:ESC]=1;
+  return;
+ }
+ if(!menu&&g.zone>=34&&pit.fighting){
+  if(y>=555&&y<=644&&x>=250&&x<902){
+   int j=(x-250)/109;
+   if(j<6&&abs(x-304-109*j)<=48)key[((int[]){HIT,PARRY,DASH,SHOOT,SKIP,ACT})[j]]=1;
+  }
   return;
  }
  if(!dialog||dialog!=paintedDialog)return;

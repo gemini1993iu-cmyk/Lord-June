@@ -26,7 +26,7 @@ static const Item stock[]={
  {39,COAT,6,1,5,2,"TANNED HIDE","Stiff leather at the shoulder shortens the stagger from a blow."},
  {51,CHARM,9,1,4,3,"FROST STAR","A glass star from the high passes. Widens the moment to parry."},
  {7,HAND,0,2,3,3,"ASH STAFF","From the old ash beside the chapel. Ready whenever a weapon is stowed."},
- {0,PROVISION,4,2,0,0,"RED CORDIAL","A draught of dog rose and honey. Drink to mend two hearts."},
+ {0,PROVISION,4,2,0,0,"RED CORDIAL","A draught of dog rose and honey. Drink to mend wounds."},
  {71,STORY,0,0,0,0,"FIELD JOURNAL","June's own account of the road. Choose Journal in the pause menu to read your tasks."},
  {67,STORY,0,0,0,0,"CHAPEL AIR","A tune remembered by ear. Press P by the chapel organ to play it again."},
  {54,STORY,0,0,0,0,"KING'S WRIT","The king sends you to Mondu. Seek Kirodu and learn what became of the cattle."},

@@ -1,16 +1,6 @@
 // World draws at 2x then resolves into the same 768 x 384 camera as Aster.
 static void deepActor(int i,int pass){
  if(!pass){
-  if(pit.wind>0||pit.debris>0)for(int p=0;p<dangerSpots(i);p++){
-   float a,b;dangerPoint(p,&a,&b);
-   int x=X(a),y=Y(b),r=2*dangerRadius(i,p);
-   float t=pit.wind>0?1-pit.wind/below[i].tell:1;
-   oval(x,y,r,r,0xf83528,37+62*t);
-   for(int j=0;j<74;j++){
-    float a=j*.0849;
-    diamond(x+r*cosf(a),y+r*sinf(a),3,j<74*t?0xffdb92:0xff5e48);
-   }
-  }
   for(int j=0;j<6;j++)if(j!=4){
    int x=X(deepSites[i][j][0]),y=Y(deepSites[i][j][1]);
    int done=(j==1?g.glyphs:j==2?g.bones:j==3?g.hoard:0)>>i&1;
@@ -27,41 +17,28 @@ static void deepActor(int i,int pass){
    }
    if(j==3&&!done)sparkle(x,yy,5+4*sinf(now*2),MILK);
   }
-  if(shooting&&blade>.2&&g.beastHP&&pit.fighting){
-   float t=clamp((.39-blade)/.19,0,1);
-   icon(55,X(g.x+t*(pit.x-g.x)),Y(g.y+t*(pit.y-g.y))-44-14*sin(t*PI),38);
-  }
  }
- if(!g.beastHP||pass!=(pit.y>g.y))return;
+ if(pass!=(pit.y>g.y))return;
+ if(g.spoils){
+  int x=X(pit.x),y=Y(pit.y);
+  glow(x,y-40,100,GOLD,100);icon(item(spoilsAt(i)).art,x,y-48,73);
+  for(int k=0;k<4;k++)icon(6,x-32+k*18,y-8-6*(k%2),23);
+  sparkle(x+26,y-65+5*sin(now*4),9,MILK);return;
+ }
+ if(!g.beastHP)return;
  int x=X(pit.x),y=Y(pit.y),fly=i==0||i==5;
  int f=(int)(clockgame*(i==0?11:6))%6;
  if(i==5)f=(int[]){0,1,2,3,4,3,2,1}[(int)(clockgame*8)%8];
  if(i==0)f=(int[]){0,1,2,1}[(int)(clockgame*10)%4];
  int lift=fly?38+12*sinf(clockgame*6):0;
  int u=x,v=y;
- if(pit.debris>0&&i!=3){
-  float jump=.37*sin(PI*pit.debris/.29);
-  u+=jump*(X(pit.aimX)-x);v+=jump*(Y(pit.aimY)-y);
- }
- oval(x,y,69,19,0x080512,120);glow(x,y-55,125,0xef5032,pit.wind>0?125:22);
- if(i==2&&pit.wind>.25){
-  for(int j=0;j<19;j++)diamond(x+55*sinf(j*2.3),y-4-16*fabsf(sinf(j*3+clockgame*6)),4,0x94745d);
-  return;
- }
- if(i==3&&pit.wind>0){
-  float t=1-pit.wind/below[i].tell;
-  line(x,y-61,x+(X(pit.aimX)-x)*t,y-61+(Y(pit.aimY)-y+61)*t,0xb3d349,5);
- }
+ oval(x,y,69,19,0x080512,120);glow(x,y-55,125,0xef5032,27);
  foot=pit.y;
  sprite(fiends,u-128,v-lift-246,256,256,f*128,i*128,128,128,0,pit.shock>.08?0xffe2b1:0);
  foot=0;
- if(pit.fighting){
-  int top=v-lift-(int[]){103,142,179,210,192,194}[i];
-  top=hi(34,top);
-  rect(x-59,top,118,13,INK);rect(x-56,top+3,112*g.beastHP/below[i].hp,7,pit.open>0?MINT:0xf77853);
- }
 }
 static void deepGlow(int i){
+ caveLight(i);
  int x=X(g.x),y=Y(g.y)-54;
  glow(x,y,270,0xffb757,33+4*sinf(now*4));
  if(parry>0||(down[PARRY]&&fitted(GUARDIAN)))glow(x,y,84,MINT,87);
@@ -106,7 +83,8 @@ static void deepChart(int i){
   if(j!=3||found)diamond(ox+w*deepSites[i][j][0]/a.w,oy+h*deepSites[i][j][1]/a.h,6,cols[j]);
   int y=176+j*39;
   diamond(618,y,5,cols[j]);text(1,638,y,j==3&&!found?"Hidden cache":rows[j],found?MINT:MILK);
-  if(found)text(0,925,y,j==4?"Slain":"Recorded",SILVER);
+  if(j==4){sprintf(buf,"Lv %d   %s",levelAt(i),g.spoils?"Loot":g.beastHP?(found?"Returned":""):"Slain");text(0,902,y,buf,GOLD);}
+  else if(found)text(0,925,y,"Recorded",SILVER);
  }
  int x=ox+w*g.x/a.w,y=oy+h*g.y/a.h;
  oval(x,y,10,10,INK,219);sparkle(x,y,9,MILK);
@@ -126,7 +104,7 @@ static void deepHud(int i){
   wrap(1,191,245,"Brindle knows Mara's whistle. I heard it in the cave just now. Mara is a mile behind me, tending a calf with a broken leg.",770,31,CREAM,1);
   text(1,191,343,"J    Chart and clues       E    Inspect       I    Gear",GOLD);
   text(1,191,389,"Space    Strike     F    Parry     Shift    Dodge     Q    Drink",MILK);
-  wrap(1,191,440,"Step clear of the red circle or parry as its rim fills. Press B to fire an equipped bow. The beasts here are flesh and bone.",766,28,CREAM,1);
+  wrap(1,191,440,"Parry as the bar fills. Evade heavy blows. Ring the bell with E at three charges. Hold R to retreat.",766,28,CREAM,1);
   center(0,576,538,"ENTER     Take the first step",MINT);return;
  }
  if(menu==EXAMINE){
@@ -142,7 +120,7 @@ static void deepHud(int i){
  }
  if(menu==DECIPHER){
   deepFrame(157,39,838,566);
-  center(0,576,87,"THE FIRST MARK     /     A READING",GOLD);
+  center(0,576,87,"THE CARVING     /     A READING",GOLD);
   deepPaper(i,1,576,185,349);
   if(pit.reply==2){
    title(3,576,314,b->word,hue[i]);
@@ -181,11 +159,23 @@ static void deepHud(int i){
  sprintf(buf,"Lv %d    %d XP",caveRank(),caveXP());
  text(1,527,26,buf,GOLD);text(0,526,54,"J   Chart    I   Gear",SILVER);
  int j=deepNear(i);
- const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:i==5?"The Horn Gate":"Descend";
- if(notice>0||j>=0||pit.fighting){
+ const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:j==4?"Take guardian loot":i==5?"The Horn Gate":"Descend";
+ int repeat=g.beastHP&&(g.slain>>i&1)&&landmark(i,4)<(i==3?124:146)&&clearShot(g.x,g.y,pit.x,pit.y);
+ if(pit.cold>0&&notice<=0&&j<0&&!repeat){
+  static const char *echo[]={
+   "The bells stop. A single hoof keeps time.",
+   "Something in the silk whistles for Brindle.",
+   "Each time I stop, a man takes one more step.",
+   "A root draws back from the light of my lamp.",
+   "The cage is empty. The chain still strains.",
+   "A voice at my ear says, 'Let me take thy watch.'"};
+  int k=220*smooth(pit.cold/.58)*smooth((3.7-pit.cold)/.56);
+  box(184,515,727,52,0x080718,k);
+  center(1,547,541,echo[i],mix(0x120f19,0xf5e4ca,k));
+ }
+ if(notice>0||j>=0||repeat){
   if(notice>0)snprintf(buf,sizeof buf,"%s",toast);
-  else if(pit.snare>0)sprintf(buf,"Snared!    Shift and move to break free.");
-  else if(pit.fighting)sprintf(buf,"%s    /    %s",b->enemy,pit.wind>0?"Dodge or parry":pit.open>0?"Strike!":"Space    Strike     F    Parry");
+  else if(repeat&&j<0)sprintf(buf,"E    Challenge %s    /    Lv %d",b->enemy,levelAt(i));
   else sprintf(buf,"E     %s",action);
   int w=len(1,buf)+64;
   deepFrame(556-w/2,574,w,49);center(1,556,599,buf,GOLD);

@@ -40,7 +40,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case VK_RETURN:case 'E':case 'Z':j=ACT;break;case VK_SPACE:case 'X':j=HIT;break;
  case VK_SHIFT:j=DASH;break;case VK_ESCAPE:j=ESC;break;case VK_TAB:j=TAB;break;
  case 'J':j=JOURNAL;break;case 'I':j=PACK;break;case 'P':j=PLAY;break;case 'F':j=PARRY;break;
- case 'B':j=SHOOT;break;
+ case 'R':j=RECALL;break;case 'B':j=SHOOT;break;
  case VK_BACK:j=ERASE;break;
  case '0':case '1':case '2':case '3':case '4':case '5':case '6':case '7':case '8':case '9':
  j=NOTE+(k-'0'+9)%10;break;

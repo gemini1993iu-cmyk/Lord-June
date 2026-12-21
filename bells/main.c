@@ -52,7 +52,8 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps;
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],shout;
+static byte advances[96];
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img occlusion;
@@ -128,7 +129,7 @@ static void fog(int y,int h,U c,int a,int reverse){
 #define SOUNDS 163
 static int room,woodEcho;
 typedef struct{short*p;int n,ch;} Clip;
-typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;} Voice;
+typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;int end;} Voice;
 static Clip clips[SOUNDS];static Voice voices[24];
 static Voice *soundAt(int id,float v,float pan){static int next=5;Voice *out=voices+next++;*out=(Voice){id,0,v,v,0,pan};if(next>=24)next=5;return out;}
 static void sound(int id,float v){soundAt(id,v,0);}
@@ -147,15 +148,33 @@ static short headroom(float f){
  if(u<24000)return (short)f;
  return (short)copysignf(24000+8400*(u-24000)/(8400+u-24000),f);
 }
+// Four damped delay lines with a lossless scattering matrix before
+// attenuation. Only foley enters the cave return. Never feed music back.
+static float caveSend,caveTail;
+static void echoes(float *l,float *r,float send){
+ static float tap[4][2131],mem[4];static int pos[4],remaining;
+ static const int delay[]={719,1103,1657,2131};
+ if(caveSend)remaining=60000;
+ if(remaining<=0)return;
+ remaining--;
+ float sum=0;
+ for(int k=0;k<4;k++){mem[k]+=.41f*(tap[k][pos[k]]-mem[k]);sum+=mem[k]*.5;}
+ for(int k=0;k<4;k++){
+  tap[k][pos[k]]=send*caveSend+(sum-mem[k])*caveTail;
+  if(++pos[k]==delay[k])pos[k]=0;
+ }
+ *l+=.65*(mem[0]-mem[2]);*r+=.65*(mem[1]-mem[3]);
+}
 static void audio(short*out,int n){
  static float delay[2][4391]; static int phase;
  for(int i=0;i<n;i++){
- float l=0,r=0;
+ float l=0,r=0,send=0;
  each(j,voices){Voice*s=voices+j;if(!s->target&&!s->v)continue;
  Clip c=clips[s->id];if(!c.n)continue;
+ if(s->end)c.n=lo(c.n,s->end);
  if(s->pos>=c.n){if(!s->loop){s->v=s->target=0;continue;}s->pos=0;}
  if(s->loop)s->v+=clamp(s->target-s->v,j%2?-.000020:-.000025,j%2?.000016:.000024);
- if(s->id>=139&&!s->target)s->v=hi(0,s->v-.000022f);
+ if(!s->loop&&s->id>=139&&!s->target)s->v=hi(0,s->v-.000022f);
  float vol=s->v*.25f*volume[j==4||(s->id>=139&&s->id<146)?1:j<4?j%2:2];int u=s->pos*c.ch;
  float v=c.p[u],w=c.p[u+c.ch-1];
  if(s->speed){
@@ -164,18 +183,20 @@ static void audio(short*out,int n){
  }else s->pos++;
  // De-click the ends of short samples. Leave enough attack for steel.
  if(s->loop&&s->id<126)vol*=smooth(lo(s->pos,c.n-s->pos)/480.f);
- else if(!s->loop)vol*=clamp(lo(s->pos/30.f,(c.n-s->pos)/96.f),0,1);
+ else if(!s->loop)vol*=clamp(lo(s->pos/30.f,(c.n-s->pos)/(s->end?3200.f:96.f)),0,1);
  // The older steel, paper and chime recordings carry spikes near
  // Nyquist. Roll those off before their attack reaches the room sends.
  int bright=s->id==10||s->id==11||s->id==12||s->id==13||s->id==15||
             s->id==41||s->id==46||s->id==47;
- if(bright||j==1||j==3||j==4){
-  float k=bright?.29f:j==4?.64f:s->id==5||s->id==70?.44f:.32f;
+ if(bright||j==1||j==3||j==4||s->id>=152){
+  float k=s->id==158?.091f:bright?.29f:j==4?.64f:s->id==5||s->id==70?.44f:.32f;
   s->lowL+=k*(v-s->lowL);s->lowR+=k*(w-s->lowR);
   v=s->lowL;w=s->lowR;
  }
  float pan=s->pan?s->pan:c.ch==2?0:(j==1||j==3)?.12f:(s->id%2?.15f:-.15f);
+ if(j>=5)send+=(v+w)*vol*.5f;
  l+=v*vol*(1-pan);r+=w*vol*(1+pan);}
+ echoes(&l,&r,send);
  float dl=delay[0][phase],dr=delay[1][(phase+1104)%4391];
  delay[0][phase]=r+dr*.27;delay[1][phase]=l+dl*.3;phase=(phase+1)%4391;
  l+=dl*(room?.109:woodEcho?.154:.029);r+=dr*(room?.124:woodEcho?.126:.032);
@@ -196,6 +217,8 @@ static void init(){
  for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
+ shout=load("shout.png");memcpy(advances,get("shout.dat")->data,96);
+ for(int j=0;j<6;j++){char name[30];sprintf(name,"ring%d.png",j);rings[j]=load(name);}
  fiends=load("fiends.png");deeps=load("deeps.png");stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
@@ -209,7 +232,7 @@ static void init(){
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
  if(sr!=24000||(ch!=1&&ch!=2)||clips[i].n<=0){fprintf(stderr,"error %s\n",b);exit(1);}}
 }
-enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,SHOOT,ERASE,NOTE,REST=NOTE+10,JOURNAL,KEYS};
+enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,SHOOT,ERASE,NOTE,REST=NOTE+10,JOURNAL,RECALL,KEYS};
 static byte down[KEYS],key[KEYS];
 enum {TALE,GAME,ENDING};
 static int mode,page,choice,hasSave;
@@ -245,11 +268,12 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.0.0",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.1.2",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
-  center(0,576,537,"Manual saves are kept.    Enter   Begin     Esc   Cancel",GOLD);return;
+  center(0,576,580,"Manual saves are kept.",SILVER);
+  center(1,532,537,"Enter   Begin",GOLD);center(1,701,537,"Esc   Cancel",CREAM);return;
  }
  for(int j=0;j<2+hasSave;j++){
  const char *label=j==1+hasSave?"Chapter II    /    The Descent":!hasSave?"Begin the tale":j?"Begin anew":"Continue";
@@ -270,7 +294,7 @@ typedef struct{
  byte bellLaw,hollows,boon,moth;
  unsigned glyphs,bones,hoard,slain,solved;
  int beastHP;
- byte finished,briefed;
+ byte finished,briefed,spoils,bounty;
 } Save;
 static Save g;
 static int foundTrace(int i){return (g.finds[i/32]>>(i%32))&1u;}
@@ -587,6 +611,7 @@ static void hit(float x,float y){
 #include "descent.h"
 static void titlepage(){confirmDeep=0;mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
 static void update(){
+ if(mode!=GAME||g.zone<34){caveSend=0;caveTail=.46;}
  if(mode!=GAME){
   voices[4].target=0;
   for(int i=5;i<countof(voices);i++)if(voices[i].id>=139)voices[i].target=0;
@@ -670,7 +695,7 @@ static void update(){
  if(dialog==818||dialog==819){sing();return;}
  Speech s=lines(dialog);
  if(s.a)cursor(2+!!s.c);
- if(key[ACT]&&since>=.10){int p=g.potion;next();if(g.potion>p)takeItem(0);}
+ if(key[ACT]){int p=g.potion;next();if(g.potion>p)takeItem(0);}
  return;}
 
  if(fade>.39||(!g.watch&&z==4))return;
@@ -732,7 +757,7 @@ static void body(int id,int x,int y,int d,int index,int hurt){
  int shield=!id?shieldArt():id==7?24:id==22?23:id==3?26:id==23?25:-1;
  oval(x,y-5,32,9,0x101729,86);
  int side=d&1;
- int drawing=!id&&duel&&shooting&&blade>0;
+ int drawing=!id&&(duel||g.zone>=34)&&shooting&&blade>0;
  int bow=id?0:fitted(BOW);
  for(int front=0;front<2;front++){
   if(front){
@@ -879,6 +904,7 @@ static void sky(int z){
  dust(z?138:139,!z,z?.6:1.16,-camx*2,-camy*2);
 }
 #include "deep_art.h"
+#include "battle_art.h"
 static int framed(){
  int z=g.zone;
  return z==0|| (z>=4 && z<34 && z!=10);
@@ -1088,6 +1114,7 @@ static void draw(){
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
  if(menu==1){drawPause();return;}
+ if(g.zone>=34&&pit.fighting&&!menu){drawTrial(g.zone-34);return;}
  world();if(g.zone>=34&&menu!=2)deepHud(g.zone-34);else if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else if(menu>=5&&menu<=7)traceDraw();else hud();
  if(!dialog&&!menu)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }

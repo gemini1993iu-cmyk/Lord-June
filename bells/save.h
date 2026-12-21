@@ -6,7 +6,9 @@ static int validPetLetter(int c){
 }
 static int validRecord(const Save *s){
  if((s->finds[1]&0xffff0000u)||s->bellLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&(s->finds[0]!=0xffffffffu||s->finds[1]!=65535u)))return 0;
- if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||s->finished>1||s->briefed>1||(unsigned)s->beastHP>60)return 0;
+ if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||s->finished>1||s->briefed>1||(unsigned)s->beastHP>120)return 0;
+ if(s->spoils>6||s->bounty>12||(s->spoils&&(s->zone!=33+s->spoils||s->beastHP||!(s->slain&(1u<<(s->spoils-1))))))return 0;
+ if(s->zone>=34&&s->zone<40&&s->beastHP>(int[]){26,38,54,70,91,120}[s->zone-34])return 0;
  if(s->solved&~(s->glyphs&s->bones&s->slain))return 0;
  if(s->finished&&s->solved!=63)return 0;
  if(s->lore&~0x1fffu)return 0;
@@ -44,7 +46,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5000;
+ Save disk=*state;disk.version=5120;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -62,7 +64,15 @@ static int decodeRecord(Save *s,size_t bytes){
   memset(s->finds,0,sizeof *s-bytes);
  }else if(s->version==4100&&bytes==offsetof(Save,glyphs)){
   memset(&s->glyphs,0,sizeof *s-bytes);
- }else if(s->version!=5000||bytes!=sizeof *s)return 0;
+ }else if(s->version==5000&&bytes==sizeof *s){
+  s->spoils=s->bounty=0;
+  // Wounded guardians keep their health fraction when moving up from 5.0.
+  if(s->zone>=34&&s->zone<40&&s->beastHP>0){
+   int i=s->zone-34,old=(int[]){8,11,14,17,21,28}[i],hp=(int[]){26,38,54,70,91,120}[i];
+   if(s->beastHP>old)return 0;
+   s->beastHP=(s->beastHP*hp+old-1)/old;
+  }
+ }else if(s->version!=5120||bytes!=sizeof *s)return 0;
  s->version=280;return 1;
 }
 // 1 = readable, 0 = empty, -1 = unreadable.

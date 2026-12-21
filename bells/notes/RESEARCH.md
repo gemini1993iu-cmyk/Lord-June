@@ -1,4 +1,4 @@
-Current release · [Build 5.0.0 guide, tests and handoff](BUILD5.md) · [Prior Build 4.1.1](BUILD411.md)
+Current release · [Build 5.1.2 combat, research and QA](BUILD512.md) · [Prior Build 5.0.0](BUILD5.md)
 
 # Build 2.5 art and sound sources
 

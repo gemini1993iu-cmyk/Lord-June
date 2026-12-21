@@ -1,10 +1,10 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.0.0 · Chapters I and II
+## The Descent · Build 5.1.2 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Descent.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD5.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Vigil.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD512.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.0.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.1.2**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -12,7 +12,11 @@ Continue a Chapter I save and choose **Descend** at the cave above Mondu. To sta
 
 **J** opens the cave chart. Look for the amber glow of evidence and the coloured wall script. Use **E** to inspect both. Space strikes, F parries and Shift with a direction evades. Each descent asks you to infer one word from the two clues. Find all six hidden caches for a different final exchange.
 
-![June faces the drake in Lorkarada](tools/art/drake.webp)
+**Guardian fights** · The pallid bat begins at level 2. At the Horn Gate, a level 12 blind drake hunts with three wyrmlings. Watch the marked ground and the bar above it. Parry light blows with **F**. Dodge heavy blows with **Shift**. Strike in the opening. At three charges use **E** to ring the bell and break an attack. Hold **R** to retreat.
+
+**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to respawn the pack. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
+
+![June faces the drake in Lorkarada](tools/art/vigil.webp)
 
 ### Chapter I · The Bells of Melior
 
@@ -41,7 +45,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | F | Time a parry or hold to block ordinary cuts with the shield |
 | I | Open the inventory. Move with arrows or click a tile. Press E to equip, stow or consume |
 | 1 to 7 or Tab in inventory | Choose an item group |
-| B | Shoot an equipped bow when the highwayman leaves an opening |
+| B | Fire an equipped bow. In a lair the nearest enemy is targeted |
 | Space in inventory | Add an edge rune to a bought or forged weapon for six gold |
 | P | Chapel bells. Use 1 through 0 to play, E for a rest and Space for playback |
 | Backspace, Left, Right | Remove the last beat or change the tempo in the chapel |
@@ -57,7 +61,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 5.0.0 reads saves from 2.6 through Build 4.1.1 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Old versions cannot open saves written by Build 5.
+Build 5.1.2 reads saves from 2.6 through Build 5.0.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Build 5.0.0 cannot read new 5.1.2 saves.
 
 ### Using a repository checkout
 

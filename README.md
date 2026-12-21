@@ -1,10 +1,10 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.0.0 · Chapters I and II
+## The Descent · Build 5.1.2 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Descent.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD5.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Vigil.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD512.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.0.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.1.2**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -12,7 +12,11 @@ Continue a Chapter I save and choose **Descend** at the cave above Mondu. To sta
 
 **J** opens the cave chart. Look for the amber glow of evidence and the coloured wall script. Use **E** to inspect both. Space strikes, F parries and Shift with a direction evades. Each descent asks you to infer one word from the two clues. Find all six hidden caches for a different final exchange.
 
-![June faces the drake in Lorkarada](bells/tools/art/drake.webp)
+**Guardian fights** · The pallid bat begins at level 2. At the Horn Gate, a level 12 blind drake hunts with three wyrmlings. Watch the marked ground and the bar above it. Parry light blows with **F**. Dodge heavy blows with **Shift**. Strike in the opening. At three charges use **E** to ring the bell and break an attack. Hold **R** to retreat.
+
+**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to respawn the pack. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
+
+![June faces the drake in Lorkarada](bells/tools/art/vigil.webp)
 
 ### Chapter I · The Bells of Melior
 
@@ -30,7 +34,7 @@ Read the four portraits in the High Gallery. Speak to Bess about the death roll.
 
 ![Queen Yseld of Ash](bells/tools/art/yseld.webp)
 
-[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD5.md)
+[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD512.md)
 
 Run `python3 bells/tools/restore.py` to recover the Windows game and 530 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with all three previews.
 
@@ -47,6 +51,10 @@ The three `bells/June.part*` files and original manifest preserve the earlier ga
 [Download the original game](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/LordJune-Chapter-I.exe) · [Watch the first look](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/release/Previews/First-Look-Compact.mp4) · [Developer handoff](notes/HANDOFF.md) · [Asset sources](notes/SOURCES.md)
 
 Cattle vanish from the locked pens of Mondu. The king sends Lord June to question the villagers. A missing calf, a bell by the bridge and a frightened chief offer three ways into the mystery.
+
+**Guardian fights** · The pallid bat begins at level 2. At the Horn Gate, a level 12 blind drake hunts with three wyrmlings. Watch the marked ground and the bar above it. Parry light blows with **F**. Dodge heavy blows with **Shift**. Strike in the opening. At three charges use **E** to ring the bell and break an attack. Hold **R** to retreat.
+
+**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to respawn the pack. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
 
 ![June faces the king in the royal hall](release/Previews/Royal-Audience.png)
 

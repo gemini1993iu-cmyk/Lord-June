@@ -141,6 +141,9 @@ static void controlsArt(){
  const char *keys[]={"WASD","E","Shift","Space","F","B","Q","I","Tab","Esc","J","P"};
  const char *verbs[]={"Walk","Interact","Run / roll","Strike","Parry","Shoot","Heal","Inventory","Menu","Back","Secrets","Bells"};
  int art[]={-1,54,-4,heldArt(),shieldArt()<0?2:shieldArt(),fitted(BOW)?stock[fitted(BOW)].art:33,0,71,-2,-3,71,54};
+ if(g.zone>=34){
+  verbs[1]="Use / bell";verbs[10]="Chart";keys[11]="Hold R";verbs[11]="Retreat";art[11]=54;
+ }
  for(int j=0;j<12;j++)keyCard(643+(j%2)*247,222+j/2*39,keys[j],verbs[j],art[j]);
  beam(648,442,456);
  center(11,881,467,"F6 - F8   Volume       M   Mute       F11   Screen",GOLD);
