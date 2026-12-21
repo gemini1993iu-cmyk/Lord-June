@@ -14,7 +14,7 @@ media=[b''.join((release/part['file']).read_bytes() for part in m['parts'])]
 assert sha256(media[0]).hexdigest()==m['sha256']
 text=Path('tools/page.in.html').read_text()
 for name in ['cinzel','spectral','cover']:
-    text=text.replace('@'+name+'@',url(name+('.webp' if name=='cover' else '.ttf')))
+    text=text.replace('@'+name+'@',url(("horncover" if name=="cover" else name)+('.webp' if name=='cover' else '.ttf')))
 movies=''
 from download_page import movies as reels, scenes
 for index,(file,title,poster,duration,blurb) in enumerate(reels,1):

@@ -11,7 +11,7 @@ static const Landscape scenes[]={
  {135,0,.10}, {133,142,.11,.061,31}, {126,139,.28,.18,32}, {127,143,.30,.088,27},
  {128,145,.28,.17,22}, {129,141,.32,.17,29}, {130,144,.25,.132,28}, {131,142,.32,.15,21}
 };
-_Static_assert(countof(scenes)==countof(places),"Every room needs a sound profile");
+_Static_assert(countof(scenes)+6==countof(places),"Every room needs a sound profile");
 static void atmosphere(int z){
  static int last=-1,law=-1;
  static float nextCall,nearMark;

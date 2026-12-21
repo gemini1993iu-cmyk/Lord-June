@@ -1,12 +1,20 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 4.1.1 · Chapter I
+## The Descent · Build 5.0.0 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Inscriptions.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD411.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Descent.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD5.md)
 
-Save the HTML, open it in a browser and choose **Download Build 4.1.1**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.0.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-**New in 4.1.1** · Press **E** beside the gold diamonds at Aster’s spring, the Drowned Sluice and the Hollow Choir. Nine inscriptions identify who the carvings honour. **F7** adjusts the new location sounds. Click dialogue replies, book pages and musical keys or use the keyboard.
+**Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
+
+Continue a Chapter I save and choose **Descend** at the cave above Mondu. To start directly, select **Chapter II** at the title. The shortcut gives June a sword, shield, bow and two cordials. It replaces Continue after confirmation. Protect your current run in one of the three manual slots first.
+
+**J** opens the cave chart. Look for the amber glow of evidence and the coloured wall script. Use **E** to inspect both. Space strikes, F parries and Shift with a direction evades. Each descent asks you to infer one word from the two clues. Find all six hidden caches for a different final exchange.
+
+![June faces the drake in Lorkarada](bells/tools/art/drake.webp)
+
+### Chapter I · The Bells of Melior
 
 A guard knows every street in Aster. He has the key to his house, yet he cannot find his door. When a bell rings beneath the hill, he starts walking towards it.
 
@@ -22,7 +30,7 @@ Read the four portraits in the High Gallery. Speak to Bess about the death roll.
 
 ![Queen Yseld of Ash](bells/tools/art/yseld.webp)
 
-[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD411.md)
+[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD5.md)
 
 Run `python3 bells/tools/restore.py` to recover the Windows game and 530 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with all three previews.
 

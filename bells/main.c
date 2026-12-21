@@ -52,12 +52,12 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[34];
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps;
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img occlusion;
 static float bearing,received;
-static Img fonts[19],garb,people,steel,maps[34],masks[34];
+static Img fonts[19],garb,people,steel,maps[40],masks[40];
 static byte *widths[19];
 static inline U mix(U a,U b,int k){
  U s=256-k;
@@ -125,7 +125,7 @@ static void title(int f,int x,int y,const char*s,U c){center(f,x+2,y+3,s,0x180e2
 static void fog(int y,int h,U c,int a,int reverse){
  for(int j=0;j<h;j++)box(0,y+j,W,1,c,a*smooth((reverse?h-j:j)/(float)h));
 }
-#define SOUNDS 146
+#define SOUNDS 163
 static int room,woodEcho;
 typedef struct{short*p;int n,ch;} Clip;
 typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;} Voice;
@@ -156,7 +156,7 @@ static void audio(short*out,int n){
  if(s->pos>=c.n){if(!s->loop){s->v=s->target=0;continue;}s->pos=0;}
  if(s->loop)s->v+=clamp(s->target-s->v,j%2?-.000020:-.000025,j%2?.000016:.000024);
  if(s->id>=139&&!s->target)s->v=hi(0,s->v-.000022f);
- float vol=s->v*.25f*volume[j==4||s->id>=139?1:j<4?j%2:2];int u=s->pos*c.ch;
+ float vol=s->v*.25f*volume[j==4||(s->id>=139&&s->id<146)?1:j<4?j%2:2];int u=s->pos*c.ch;
  float v=c.p[u],w=c.p[u+c.ch-1];
  if(s->speed){
   if(s->pos+1<c.n){v+=s->sub*(c.p[u+c.ch]-v);w+=s->sub*(c.p[u+2*c.ch-1]-w);}
@@ -196,7 +196,7 @@ static void init(){
  for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
- stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
+ fiends=load("fiends.png");deeps=load("deeps.png");stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
  each(i,animals){sprintf(b,"life%d.png",i);animals[i]=load(b);}
@@ -239,18 +239,23 @@ static void dust(int n,int flame,float speed,int dx,int dy){
  if(b>.25){glow(x,y,6+rng(i+8)*17,c,b*(flame?67:33));box(x,y,1+(i%3),1+(i%3),flame?0xffe1a2:0xfffee2,220*b);}}
 }
 #include "overture.h"
+static int confirmDeep;
 static void film(){
  if(page){parchment();return;}
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 4.1.1",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.0.0",GOLD);
  rule(576,394,239);
- for(int j=0;j<1+hasSave;j++){
- const char *label=!hasSave?"Begin the tale":j?"Begin anew":"Continue";
- int y=477+46*j;if(j==choice){int w=len(2,label)/2+27;diamond(576-w,y,4,GOLD);diamond(576+w,y,4,GOLD);}
+ if(confirmDeep){
+  center(2,576,490,"Replace Continue with Chapter II?",CREAM);
+  center(0,576,537,"Manual saves are kept.    Enter   Begin     Esc   Cancel",GOLD);return;
+ }
+ for(int j=0;j<2+hasSave;j++){
+ const char *label=j==1+hasSave?"Chapter II    /    The Descent":!hasSave?"Begin the tale":j?"Begin anew":"Continue";
+ int y=471+42*j;if(j==choice){int w=len(2,label)/2+27;diamond(576-w,y,4,GOLD);diamond(576+w,y,4,GOLD);}
  center(2,576,y,label,j==choice?GOLD:SILVER);}
- center(0,576,606,hasSave?"Arrows   Choose       Enter   Select       Esc   Quit":"Enter   Begin        F11   Full screen        Esc   Quit",SILVER);
+ center(0,576,606,hasSave?"Arrows   Choose       Enter   Select       Esc   Quit":"Arrows   Choose     Enter   Begin        F11   Full screen        Esc   Quit",SILVER);
 }
 typedef struct{
  int version,zone;float x,y;
@@ -263,6 +268,9 @@ typedef struct{
  byte favour[4]; // 0 not taken, 1 active, 2 paid, 3 sworn
  unsigned finds[2];
  byte bellLaw,hollows,boon,moth;
+ unsigned glyphs,bones,hoard,slain,solved;
+ int beastHP;
+ byte finished,briefed;
 } Save;
 static Save g;
 static int foundTrace(int i){return (g.finds[i/32]>>(i%32))&1u;}
@@ -279,12 +287,15 @@ static void say(char*s){snprintf(toast,sizeof toast,"%s",s);notice=2.7f;}
 static void resetPack(void);
 static void talk(int j){resetPack();speaker=j==90?16:j==205||j==202?3:j==707?3:j==706?6:j;dialog=j;choice=0;walking=0;flash=0;blade=0;notice=0;since=0;headtime=0;if(j==30||j==31||j==48||j==27||j==33||j==49)sound(15,.24);else sound(18,.044);}
 static void closeTalk(){dialog=choice=0;save(1);}
+static void resetDeep(void);
+static void enterDeep(int,int);
 static void zone(int z,int x,int y,int dir){
  received=0;g.zone=z;g.x=x;g.y=y;g.face=dir;walking=0;walkbeat=walkTime=0;
  parry=lockout=roll=breakTime=0;wounds=0;
  notice=shooting=blade=botblade=flash=inv=since=post=stun=warning=0;duel=won=0;fade=.58f;headtime=2.3f;
+ if(z>=34)resetDeep();
  save(1);}
-static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir"};
+static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Chalk Throat","The Silk Weir","Blind River","Root Chapel","The Violet Pit","The Horn Gate"};
 static const char*names[]={"Lord June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -475,7 +486,7 @@ static Speech lines(int n){
  case 609:S(2,"Find Mara by the shed. Look at the straw while you are there. I shall wait by the well.");
  case 610:S(2,"Go east, then north to the cave. Look for six petals on the west side of the hill. Below them hangs the bell. It once led lost folk home.");
  case 611:S(0,"When I was six, I followed my father's voice into the fog. My father was asleep beside the fire. Keep your folk together, Kirodu.");
- case CAVE:S(14,g.moth?"The little moth goes first. My father's voice calls from the dark. This time I wait. Two knocks, a pause, then one. I knock back. 'I know the way, Father.'":fullBook()?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the rug in my room.":g.bellLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.bellLaw==2?"No bell. Just a calf pulling at a rope, and the sound of a man far out on the river calling for a light.":g.bellLaw==3?"Mara hands the rope to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.bell==2?"A small bell rings under the hill. Its twin lies safe in Mara's hands.":"A cowbell sounds beneath the stone. Somewhere inside, a hoof strikes rock.","Enter the cave.","Return to the village.");
+ case CAVE:S(14,g.moth?"The little moth goes first. My father's voice calls from the dark. This time I wait. Two knocks, a pause, then one. I knock back. 'I know the way, Father.'":fullBook()?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the rug in my room.":g.bellLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.bellLaw==2?"No bell. Just a calf pulling at a rope, and the sound of a man far out on the river calling for a light.":g.bellLaw==3?"Mara hands the rope to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.bell==2?"A small bell rings under the hill. Its twin lies safe in Mara's hands.":"A cowbell sounds beneath the stone. Somewhere inside, a hoof strikes rock.","Chapter II   /   Descend.","Return to the village.");
  }
  S(0,"The path lies east.");
 }
@@ -538,7 +549,7 @@ static void next(){
  case 604:case 605:case 606:case 607:case 608:dialog=610;return;
  case 609:g.news=1;break;
  case 611:g.mission=3;say("East from Mondu, then north to the cave");break;
- case CAVE:if(j==0){mode=ENDING;dialog=0;age=0;sound(10,.46);save(1);return;}break;
+ case CAVE:if(j==0){enterDeep(0,0);return;}break;
  }
  closeTalk();
 }
@@ -554,7 +565,7 @@ static int solid(float x,float y){
  for(int i=(int)x-8;i<=(int)x+8;i+=2)if((m.p[j*m.w+i]&255)==255)return 1;
  for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&sq((x-obj[i].x)/20)+sq((y-obj[i].y)/14)<1&&(!duel||i!=TOLL))return 1;
  if(duel&&(dist(x,y,botx,boty)<21||x<760||x>1182))return 1;
- if(animalBlocks(x,y))return 1;
+ if(g.zone<34&&animalBlocks(x,y))return 1;
  return 0;
 }
 static void moveby(float x,float y){
@@ -573,7 +584,8 @@ static void hit(float x,float y){
 #include "tending.h"
 #include "secrets.h"
 #include "soundscape.h"
-static void titlepage(){mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
+#include "descent.h"
+static void titlepage(){confirmDeep=0;mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
 static void update(){
  if(mode!=GAME){
   voices[4].target=0;
@@ -584,7 +596,22 @@ static void update(){
  for(int k=0;k<3;k++)if(key[TRACKS+k])volume[k]=(volume[k]+4)%5;
  if(mode==TALE){
  room=woodEcho=0;movieSound();
- if(!page){stopped=0;if(hasSave)cursor(2);if(key[ACT]){if(hasSave&&choice==0)play(0);else cutTo(1);}if(key[ESC])quit=1;return;}
+ if(!page){
+  stopped=0;
+  if(confirmDeep){
+   if(key[ESC])confirmDeep=0;
+   else if(key[ACT])startDeep();
+   return;
+  }
+  cursor(2+hasSave);
+  if(key[ACT]){
+   if(hasSave&&!choice)play(0);
+   else if(choice==1+hasSave){if(hasSave)confirmDeep=1;else startDeep();}
+   else cutTo(1);
+  }
+  if(key[ESC])quit=1;
+  return;
+ }
  if(key[TAB]){play(1);return;}
  if(key[ESC]){titlepage();return;}
  if(key[LEFT]){cutTo(page-1);choice=hasSave;return;}
@@ -600,6 +627,7 @@ static void update(){
  bearing=remainderf(bearing+delta*(1-expf(-13*dt)),PI*2);
  int z=g.zone;
  woodEcho=z==1||z==3;room=z==0||(z>=4&&z<=9)||z>=12;
+ if(z>=34){deepStep(z-34);return;}
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
  float volumeMusic=menu==3?0:dialog==818||dialog==819||dialog==LUTE_KEYS?.045:menu?.16:dialog?.22:.35;
  loop(0,duel?38:z>=28?(int[]){37,1,4,2,37,4}[z-28]:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
@@ -850,13 +878,14 @@ static void sky(int z){
  if(z==3)fog(266,382,0x9fb3d7,34,0);
  dust(z?138:139,!z,z?.6:1.16,-camx*2,-camy*2);
 }
+#include "deep_art.h"
 static int framed(){
  int z=g.zone;
- return z==0|| (z>=4 && z!=10);
+ return z==0|| (z>=4 && z<34 && z!=10);
 }
 // Fit a full row of shop signs and the road below it. The town camera
 // resolves 768 x 384 world pixels beneath the HUD. Keep markers in that space.
-static int townView(){return g.zone==10||g.zone==2;}
+static int townView(){return g.zone>=34||g.zone==10||g.zone==2;}
 static int hudX(int x){return framed()?W/2+(x-maps[g.zone].w/2)*576/maps[g.zone].h:townView()?X(x)*3/4:X(x);}
 static int hudY(int y){return framed()?70+y*576/maps[g.zone].h:townView()?70+Y(y)*3/4:Y(y);}
 static void world(){
@@ -864,6 +893,7 @@ static void world(){
  if(framed()){rw=2*a.w;rh=2*a.h;targetPixels=roomPixels;}
  if(townView()){rw=1536;rh=768;targetPixels=roomPixels;}
  camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-(townView()?40:19)-(townView()?clamp((g.y-493)*.21,0,42):0)+(dialog?31:0),0,a.h-rh/2);
+ if(z>=34)camy=clamp(g.y-220-(z==39?116*smooth((615-g.y)/188):0),0,a.h-384);
  sprite(a,0,0,rw,rh,camx,camy,rw/2,rh/2,0,0);
  occlusion=depth[z];depthX=camx;depthY=camy;
  if(shooting&&duel&&blade>.2){
@@ -895,8 +925,9 @@ static void world(){
   sprite(im,x-w,y-2*h,w*2,h*2,frame*(im.w/n),0,im.w/n,im.h,petFlip(i),0);foot=0;
  }
  for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&(((i==TOLL&&(duel||won||dialog==706||(dialog>=708&&dialog<=711))?boty:obj[i].y)>g.y)==k))person(i);
+ if(z>=34)deepActor(z-34,k);
  if(!k)person(0);}
- sky(z);
+ if(z>=34)deepGlow(z-34);else sky(z);
  if(g.moth){
   int mx=X(g.x)+55*cosf(now*1.83f),my=Y(g.y)-99+12*sinf(now*3.8f),mw=12+13*fabsf(sinf(now*9));
   glow(mx,my,48,0x76ff99,83);sprite(tokens,mx-mw/2,my-10,mw,21,0,0,64,64,cosf(now*1.83f)<0,0);
@@ -924,6 +955,7 @@ static void world(){
  if(inv>1.04)box(0,0,rw,rh,0xe4433d,54*(inv-1.04)/.18);
 }
 static const char*goal(){
+ if(g.zone>=34)return deepGoal(g.zone-34);
  if(g.zone==7)return "P   Play and arrange bells     E   Speak or read";
  if(fullBook()&&!g.moth&&g.zone<28)return "The last knock    /    Return to the white rug in your room";
  if(g.zone>=28)return "Seek four marks    /    E at the south steps to return";
@@ -1056,7 +1088,7 @@ static void draw(){
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
  if(menu==1){drawPause();return;}
- world();if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else if(menu>=5&&menu<=7)traceDraw();else hud();
+ world();if(g.zone>=34&&menu!=2)deepHud(g.zone-34);else if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else if(menu>=5&&menu<=7)traceDraw();else hud();
  if(!dialog&&!menu)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }
 #include "controls.h"

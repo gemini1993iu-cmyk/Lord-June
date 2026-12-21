@@ -12,11 +12,21 @@ out.mkdir(exist_ok=True)
 manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
+    ('Descent.mp4','Six depths of Lorkarada','drake','1:03','A guided tour of Chapter II. Examine the herd, read the walls and face the blind drake. Includes the final door.'),
     ('Inscriptions.mp4','The names in stone','iven','1:08','Read the names by the fountain and hear the foundry, the sluice and the Hollow Choir. Recorded in Build 4.1.1.'),
-    ('Nightwatch.mp4','The false muster','sunplate','0:54','Try on armour, greet the animals and follow a forged death roll to court. Gear is unlocked for this tour.'),
     ('Build3-Prologue.mp4','The war of Melior','battle','1:08','Listen for the bell beneath the hill in the remixed prologue.'),
 ]
 scenes = [
+    ('horngate', 'The Horn Gate'),
+    ('widow', 'Spindle widow'),
+    ('chalk', 'The first inscription'),
+    ('brindle', 'Mara’s missing cow'),
+    ('river', 'Blind River'),
+    ('maw', 'Thorn maw'),
+    ('cage', 'The Violet Pit'),
+    ('chart', 'Cave chart'),
+    ('drake', 'Blind drake'),
+
     ('spring','The spring at Aster'),('iven','Iven of the Ford'),('esme','Dame Esme'),
     ('gauge','The west flood mark'),('eater','The Tongue Eater'),('friends','June and Linnet'),
     ('choir','The Hollow Choir'),('lostbook','The Book of Lost Things'),('hushwood','The Hushwood'),
@@ -60,9 +70,9 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     .copy p{font-size:17px;margin-bottom:15px}.sub{font-size:13px}.chapter{height:auto;min-height:485px}
     .copy{margin-bottom:0}.copy .get{padding:14px 16px}.zip{font-size:15px}}
     </style>''')
-    html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/cover.webp')
+    html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/horncover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 4.1.1</button>','Download Build 4.1.1</a>')
+    html = html.replace('Download Build 5.0.0</button>','Download Build 5.0.0</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

@@ -152,7 +152,7 @@ static void check411(){
   long long power=0;
   for(int k=0;k<a.n;k++)power+=a.p[k]*a.p[k];
   assert(sqrt(power/(double)a.n)>900);
-  if(i<139)assert(abs(a.p[0]-a.p[a.n-1])<4200);
+  if(i<139||(i>=146&&i<152))assert(abs(a.p[0]-a.p[a.n-1])<4200);
  }
  for(int z=0;z<34;z++){
   zone(z,320,300,0);menu=dialog=0;frame(-1);draw();

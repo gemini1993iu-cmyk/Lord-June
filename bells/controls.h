@@ -18,13 +18,14 @@ static void binding(int vk,int action,int press,int repeated){
 static void pointControl(int x,int y,int click){
  if(x<0||x>=W||y<0||y>=H)return;
  if(mode==TALE&&click){
-  if(!page&&hasSave){
-   if(x<420||x>732||y<454||y>545)return;
-   choice=y>=500;
+  if(!page&&!confirmDeep){
+   if(x<350||x>802||y<450||y>=450+42*(2+hasSave))return;
+   choice=(y-450)/42;
   }
   key[ACT]=1;return;
  }
  if(mode!=GAME)return;
+ if(menu>=8&&click){deepClick(x,y);return;}
  if(menu==1){if(!key[ACT])pausePoint(x,y,click);return;}
  if(!click)return;
  if(menu==2||trading()){packClick(x,y);return;}

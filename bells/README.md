@@ -1,12 +1,20 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 4.1.1 · Chapter I
+## The Descent · Build 5.0.0 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Inscriptions.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD411.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Descent.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD5.md)
 
-Save the HTML, open it in a browser and choose **Download Build 4.1.1**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.0.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-**New in 4.1.1** · Press **E** beside the gold diamonds at Aster’s spring, the Drowned Sluice and the Hollow Choir. Nine inscriptions identify who the carvings honour. **F7** adjusts the new location sounds. Click dialogue replies, book pages and musical keys or use the keyboard.
+**Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
+
+Continue a Chapter I save and choose **Descend** at the cave above Mondu. To start directly, select **Chapter II** at the title. The shortcut gives June a sword, shield, bow and two cordials. It replaces Continue after confirmation. Protect your current run in one of the three manual slots first.
+
+**J** opens the cave chart. Look for the amber glow of evidence and the coloured wall script. Use **E** to inspect both. Space strikes, F parries and Shift with a direction evades. Each descent asks you to infer one word from the two clues. Find all six hidden caches for a different final exchange.
+
+![June faces the drake in Lorkarada](tools/art/drake.webp)
+
+### Chapter I · The Bells of Melior
 
 A guard knows every street in Aster. He has the key to his house, yet he cannot find his door. When a bell rings beneath the hill, he starts walking towards it.
 
@@ -38,7 +46,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | P | Chapel bells. Use 1 through 0 to play, E for a rest and Space for playback |
 | Backspace, Left, Right | Remove the last beat or change the tempo in the chapel |
 | E or Enter | Talk, examine, use stairs, enter or leave |
-| J | Book of Lost Things. Left and Right change the page. Up and Down select a clue. |
+| J | Cave chart below Mondu. In Chapter I, Book of Lost Things. Left and Right change the page. Up and Down select a clue. |
 | Space | Strike in combat, pause or resume the prologue |
 | Q | Drink a cordial |
 | Tab | Skip the prologue, pause during play, or resume from the menu |
@@ -49,7 +57,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 4.1.1 reads saves from 2.6 through Build 4.1.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 5.0.0 reads saves from 2.6 through Build 4.1.1 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Old versions cannot open saves written by Build 5.
 
 ### Using a repository checkout
 

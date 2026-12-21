@@ -165,13 +165,13 @@ static void details(){
  if(slot>=0){
   if(pm.status[slot]!=1){sideText(x,y,pm.status[slot]?"The record cannot be read.":"This page is still blank.",MILK);return;}
   Save s=pm.record[slot];
-  sprintf(b,"Chapter I    /    %s",areaName(s.zone));sideText(x,y,b,MILK);
+  sprintf(b,"Chapter %s    /    %s",s.zone>=34?"II":"I",areaName(s.zone));sideText(x,y,b,MILK);
   sprintf(b,"June    %d / %d health        Gold    %d",s.hp,s.maxhp,s.gold);sideText(x,y+42,b,GOLD);
-  wrap(17,x,y+92,s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":"Answer the King's summons.",410,27,MILK,1);
+  wrap(17,x,y+92,s.zone>=34?s.finished?"The Horn Gate remains shut.":"Follow the herd into the depths.":s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":"Answer the King's summons.",410,27,MILK,1);
  }else if(p==P_SETTINGS){
   controlsArt();
  }else if(!r){
-  const char *objective=g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":"Answer the King's summons.";
+  const char *objective=g.zone>=34?"The Descent    /    J for cave chart":g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":"Answer the King's summons.";
   sideText(x,y,objective,GOLD);
   wrap(17,x,y+42,goal(),432,27,MILK,1);
   sprintf(b,"June   %d/%d HP   /   %d cordials   /   %d gold",g.hp,g.maxhp,g.potion,g.gold);sideText(x,y+122,b,MILK);
@@ -217,7 +217,7 @@ static void drawPause(){
  for(int i=0;i<pauseCount();i++)pauseRow(i);
  pauseSpine();details();
  const char *place=areaName(g.zone);
- litText(16,W-33-len(16,"Chapter I"),489,"Chapter I");
+ const char *ch=g.zone>=34?"Chapter II":"Chapter I";litText(16,W-33-len(16,ch),489,ch);
  litText(14,W-32-len(14,place),528,place);
  for(int y=559;y<H;y++){
   int start=685-(y-559);

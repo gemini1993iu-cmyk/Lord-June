@@ -30,3 +30,6 @@
 /secrets_test
 /hollow.log
 /watch.log
+
+/deep_test
+/deep.log

@@ -118,9 +118,9 @@ static void story(){
  speak(CHIEF,586,342);finish(0,0);assert(g.mission==3);
  cross(3,1188,344);walk(401,300);ss(214);speak(CAVE,401,265);finish(CAVE,1);assert(mode==GAME);
  cross(2,400,686);cross(3,1188,345);speak(CAVE,401,265);press(ACT,.95);
- assert(mode==ENDING);draw();each(i,pix)assert(pix[i]==0);waitfor(.7);
- assert(mode==TALE&&page==0&&hasSave);press(ACT,.6);assert(mode==GAME&&g.zone==3);
- fprintf(stderr,"PASS summons to cave, blackout, automatic menu and Continue\n");
+ assert(mode==GAME&&g.zone==34&&hasSave);draw();
+ titlepage();assert(save(0));press(ACT,.6);assert(mode==GAME&&g.zone==34);
+ fprintf(stderr,"PASS summons to cave, Chapter II and Continue\n");
 }
 static void errands(){
  play(1);waitfor(1.4);finish(0,0);cross(5,320,392);
