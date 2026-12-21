@@ -32,7 +32,7 @@ int main(){
  down[PARRY]=0;challenge(1);frame(DASH);for(int i=0;i<22;i++)frame(-1);assert(g.hp==4&&g.x<920);
  for(int i=0;i<3;i++){talk(706);next();choice=i;next();shot(743+i);next();assert(g.judgment==i+1&&g.toll==3);}
  zone(4,270,244,2);g.gear=0;
- rect(0,0,W,H,0x786759);camx=camy=0;cover=(Img){0};
+ rect(0,0,W,H,0x786759);camx=camy=0;occlusion=(Img){0};
  for(int j=0;j<4;j++)for(int i=0;i<10;i++)figure(0,64+i*113,139+j*152,j,i,0);
  grab(716);
  fprintf(stderr,"PASS inventory, shield mitigation, dodge, heavy attack, all three judgments, bell score, four guest beds.\n");

@@ -60,7 +60,7 @@ int main(){
   tendOpen(pens[i].id);assert(i==tending);frame(ACT);assert(!menu&&!g.feed[k]);
  }
  listen(316,0);listen(813,1);
- rect(0,0,W,H,0x6b5c4a);cover=(Img){0};camx=camy=0;
+ rect(0,0,W,H,0x6b5c4a);occlusion=(Img){0};camx=camy=0;
  int arms[]={0,SCIMITAR,AXE,GREAT};
  each(k,arms){g.fit[HAND]=arms[k];for(int j=0;j<10;j++)body(0,66+110*j,140+k*155,3,j,0);}
  grab(850);

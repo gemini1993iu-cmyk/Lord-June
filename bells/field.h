@@ -1,6 +1,7 @@
 static void instruments(){
  char money[32];sprintf(money,"%d",g.gold);
- bubbleRound(820,13,310,54,14,0x0d1522,227);
+ bubbleRound(728,13,402,54,14,0x0d1522,227);
+ center(0,782,40,"Lord June",MILK);
  for(int i=0;i<3;i++){
   int x=840+i*41;
   Img h=icons[5];sprite(h,x,26,34,29,0,0,h.w,h.h,0,0x51414a);
@@ -36,6 +37,7 @@ static void replies(Speech s){
  if(!s.a){title(1,576,585,"E    Close",CREAM);return;}
  const char *opts[]={s.a,s.b,s.c};
  for(int j=0;j<3&&opts[j];j++){
+  answerArea(307,492+43*j,538,41);
   if(j==choice)ribbon(307,492+43*j,538,41,240);
   title(1,576,512+43*j,opts[j],choice==j?GOLD:MILK);
  }
@@ -51,6 +53,7 @@ static int reading(){
   title(1,576,334,offer[k],CREAM);
   char b[50];sprintf(b,"Buy for %d gold",cost[k]);
   for(int i=0;i<2;i++)title(1,576,395+i*36,i?"Leave":b,i==choice?GOLD:SILVER);
+  answerArea(345,378,462,35);answerArea(345,414,462,35);
   diamond(460,395+choice*36,6,GOLD);return 1;
  }
  if(n==62||n==63){

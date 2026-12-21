@@ -82,10 +82,10 @@ static int travel(int z){
 }
 static void sing(){
  const int notes[]={0,2,3,1};
+ if(key[ESC]){closeTalk();return;}
  if(dialog==818){
  if(since>.32+melody*.58&&melody<4){sound(42+melody,.49);melody++;}
  if(since>3.36){melody=0;dialog=819;since=0;}return;}
- if(key[ESC]){closeTalk();return;}
  each(i,notes)if(key[i]){
  int note=0;while(notes[note]!=i)note++;
  sound(42+note,.48);

@@ -1,4 +1,5 @@
 #include "whispers.h"
+#include "monuments.h"
 _Static_assert(countof(traces)==48&&countof(thresholds)==6,"Book layout");
 static int hudX(int),hudY(int);
 static void mark(int,int,const char*);
@@ -10,7 +11,7 @@ static const char *gifts[]={
  "Smith's rest    /    Longer parry",
  "River breath    /    Survive one fatal hit",
  "Hound's pace    /    Sprint faster on the road",
- "Night watch    /    Cordials heal one more heart",
+ "Night watch    /    Cordials heal 1 extra HP",
  "The decision at the ford"
 };
 static const char *results[]={
@@ -65,18 +66,45 @@ static void bookSelect(int i){
  leaf=groupId(i);row=i%4+(i>=24?4:0);
 }
 static void openBook(){
- if(g.zone>=28)leaf=g.zone-28;
- else{
-  each(i,traces)if(traces[i].z==g.zone&&!foundTrace(i)){bookSelect(i);break;}
-  each(i,thresholds)if(thresholds[i].z==g.zone)leaf=i;
+ if(bookmarkZone!=g.zone){
+  if(g.zone>=28){
+   leaf=g.zone-28;row=4;
+   for(int j=4;j<8;j++)if(!foundTrace(indexInBook(leaf,j))){row=j;break;}
+  }else{
+   each(i,thresholds)if(thresholds[i].z==g.zone){leaf=i;row=0;}
+   each(i,traces)if(traces[i].z==g.zone&&!foundTrace(i)){bookSelect(i);break;}
+  }
  }
- row=0;menu=6;walking=0;sound(15,.2);
+ bookmarkZone=g.zone;menu=6;walking=0;sound(15,.2);
+}
+static void traceClick(int x,int y){
+ if(menu==7){key[ACT]=1;return;}
+ if(menu==6){
+  if(y>=192&&y<504&&x>=83&&x<=476){row=(y-192)/39;sound(16,.10);}
+  if(y>=142&&y<=186&&x>=80&&x<=478)key[x<280?LEFT:RIGHT]=1;
+  if(y>=553&&y<=598){
+   if(x<391)key[LEFT]=1;else if(x>750)key[ESC]=1;else key[RIGHT]=1;
+  }
+  return;
+ }
+ if(phase==MEMORY){key[ACT]=1;return;}
+ if(phase==KNOCK){if(y>=452&&y<=508)key[ACT]=1;return;}
+ if(phase==CONFIRM_LAW){
+  if(y>=505&&y<=555&&x>=310&&x<=840)key[x<576?ACT:ESC]=1;
+  return;
+ }
+ if(groupId(readingId)==4){
+  if(x>=384&&x<768&&y>=393&&y<=471)key[NOTE+(x-384)/96]=1;
+ }else if(x>=343&&x<809&&y>=381&&y<510&&(y-381)%43<40){
+  choice=(y-381)/43;key[ACT]=1;
+ }
 }
 static void traceInput(){
  if(key[ESC]||key[JOURNAL]){
   if(menu==5&&phase==CONFIRM_LAW){phase=TRIAL;return;}
   menu=choice=0;return;
  }
+ if(menu==7){if(key[ACT])menu=0;return;}
  if(menu==6){
   if(key[LEFT]||key[RIGHT]){leaf=(leaf+6+key[RIGHT]-key[LEFT])%6;row=0;sound(15,.18);}
   if(key[UP]||key[DOWN]){row=(row+8+key[DOWN]-key[UP])%8;sound(16,.11);}
@@ -129,6 +157,10 @@ static int nearestTrace(){
   float d=dist(g.x,g.y,traces[i].x,traces[i].y);
   if(d<reach){best=i;reach=d;}
  }
+ each(i,stonesOfMelior)if(stonesOfMelior[i].z==g.zone){
+  float d=dist(g.x,g.y,stonesOfMelior[i].x,stonesOfMelior[i].y);
+  if(d<reach){best=FIRST_STONE+i;reach=d;}
+ }
  if(best<0)return -1;
  int n=nearest();
  if(n&&(dist(g.x,g.y,obj[n].x,obj[n].y)<reach+10||n==CAVE))return -1;
@@ -142,11 +174,15 @@ static int useTrace(){
  }
  int i=nearestTrace();
  if(i<0)return 0;
+ if(i>=FIRST_STONE){
+  menu=7;carving=i-FIRST_STONE;walking=choice=0;
+  soundAt(144,.12f,stonesOfMelior[carving].x<g.x?-.24f:.24f);return 1;
+ }
  if(i>=48){
   g.hollows|=1u<<(i-48);zone(i-20,320,331,0);sound(56,.37);soundAt(42,.21,-.33);
   return 1;
  }
- readingId=i;bookSelect(i);choice=played=walking=0;menu=5;phase=MEMORY;whisper[0]=0;
+ bookmarkZone=g.zone;readingId=i;bookSelect(i);choice=played=walking=0;menu=5;phase=MEMORY;whisper[0]=0;
  if(!i&&fullBook()&&!g.moth)phase=KNOCK;
  else if(i>=24&&i%4==3&&!foundTrace(i))phase=TRIAL;
  else remember(i);
@@ -177,11 +213,17 @@ static int traceMarks(int portal){
    sparkle(x,y,6+2*sinf(now*3+i),MINT);
   }
  }
+ each(i,stonesOfMelior)if(stonesOfMelior[i].z==z){
+  const Trace *a=&stonesOfMelior[i];int x=hudX(a->x),y=hudY(a->y)-7;
+  if(x>16&&x<W-16&&y>96&&y<H-18&&dist(g.x,g.y,a->x,a->y)<165){
+   diamond(x,y,6,INK);diamond(x,y,4,GOLD);diamond(x,y,2,INK);
+  }
+ }
  if(portal>=0)return 0;
  if(atSteps()){mark(576,512,"E    Return to the surface");return 1;}
  int i=nearestTrace();
  if(i<0)return 0;
- char b[100];snprintf(b,sizeof b,"E    %s",i>=48?((g.hollows>>(i-48))&1)?thresholds[i-48].title:"Press the six petals":traces[i].title);
+ char b[100];snprintf(b,sizeof b,"E    %s",i>=FIRST_STONE?stonesOfMelior[i-FIRST_STONE].title:i>=48?((g.hollows>>(i-48))&1)?thresholds[i-48].title:"Press the six petals":traces[i].title);
  mark(576,hudY(g.y)>546?412:585,b);
  return 1;
 }
@@ -200,6 +242,7 @@ static const char *memoryText(int i){
 }
 static void traceDraw(){
  defocus();box(0,0,W,H,0x080b18,164);
+ if(menu==7){stonePanel();return;}
  char b[130];
  if(menu==6){
   ribbon(46,36,1060,576,244);
@@ -207,7 +250,7 @@ static void traceDraw(){
   snprintf(b,sizeof b,"%d   /   48",traceCount());text(2,937,86,b,GOLD);
   rule(576,127,486);
   sprintf(b,"%s    /    %d of 6",thresholds[leaf].title,leaf+1);
-  text(2,89,165,b,GOLD);
+  title(1,280,165,b,GOLD);text(1,89,165,"<",MINT);text(1,455,165,">",MINT);
   for(int r=0;r<8;r++){
    int i=indexInBook(leaf,r),y=211+r*39;
    if(r==row)ribbon(83,y-19,393,38,255);
@@ -223,9 +266,15 @@ static void traceDraw(){
    text(0,545,398,"Look for six petals at the hidden door",MINT);
    wrap(1,545,438,thresholds[leaf].hint,498,30,MILK,1);
   }
-  title(0,790,514,sealed(leaf)?gifts[leaf]:"Four outer finds earn eight gold",GOLD);
+  const char *laws[]={"Awaiting a choice","Keep the bell","Cut the rope","Share the watch"};
+  if(leaf==5&&sealed(leaf))sprintf(b,"The ford    /    %s",laws[g.bellLaw]);
+  else if(sealed(leaf))sprintf(b,"June    /    %s",gifts[leaf]);
+  else strcpy(b,unlocked(leaf)?"June earned 8 gold for this door":"Four outer finds earn June 8 gold");
+  title(0,790,514,b,GOLD);
   rule(576,543,435);
-  title(0,576,576,"Left / Right    Change door          Up / Down    Read a clue          J    Close",CREAM);
+  title(0,240,576,"Left    Previous door",CREAM);
+  title(0,576,576,"Right    Next door",CREAM);
+  title(0,902,576,"J    Close",CREAM);
   return;
  }
  int i=readingId,k=groupId(i);
@@ -242,7 +291,7 @@ static void traceDraw(){
   title(0,576,534,*whisper?whisper:"Esc    Leave",CREAM);
  }else if(phase==TRIAL){
   if(k==4){
-   for(int j=0;j<4;j++){sprintf(b,"%d",j+1);title(2,432+j*96,432,b,j<played?MINT:CREAM);}
+   for(int j=0;j<4;j++){ribbon(393+j*96,404,78,56,246);sprintf(b,"%d",j+1);title(2,432+j*96,432,b,j<played?MINT:CREAM);}
    title(0,576,538,*whisper?whisper:"Use number keys 1 to 4     /     Esc to leave",GOLD);
   }else{
    for(int j=0;j<3;j++){

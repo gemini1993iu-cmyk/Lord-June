@@ -1,10 +1,12 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 4.1.0 · Chapter I
+## The Bells of Melior · Build 4.1.1 · Chapter I
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Hidden-Doors.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD410.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Inscriptions.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD411.md)
 
-Save the HTML, open it in a browser and choose **Download Build 4.1.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 4.1.1**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+
+**New in 4.1.1** · Press **E** beside the gold diamonds at Aster’s spring, the Drowned Sluice and the Hollow Choir. Nine inscriptions identify who the carvings honour. **F7** adjusts the new location sounds. Click dialogue replies, book pages and musical keys or use the keyboard.
 
 A guard knows every street in Aster. He has the key to his house, yet he cannot find his door. When a bell rings beneath the hill, he starts walking towards it.
 
@@ -47,7 +49,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 4.1.0 reads saves from 2.6 through Build 3 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 4.1.1 reads saves from 2.6 through Build 4.1.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 

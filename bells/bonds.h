@@ -16,7 +16,7 @@ static const Favour errand[4]={
   "Let me try the strings.",
   "There it is. Her little tune for bringing the boats home. I had forgotten the sound of it.",
   "When I hear your step I set a second cup by the fire. Take my blessing with you.",
-  "8 gold   /   Cordials restore 3 health",8},
+  "8 gold   /   Cordials heal 1 extra HP",8},
  {"The False Muster","Take the sealed warning to Captain Brann at the east gate.",
   "Brann sent word. Look for the death roll on the west table in the King's Hall. I kept a scrap from the fire. Compare the seals.",
   "I shall check the seal.",

@@ -1,7 +1,8 @@
+static int cordialStrength(){return 2+(g.favour[1]>=2)+sealed(4);}
 static void drink(){
  if(!g.potion)say("No cordial left");
  else if(g.hp==g.maxhp)say("Already at full health");
- else{g.potion--;g.hp=lo(g.hp+2+(g.favour[1]>=2)+sealed(4),g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
+ else{g.potion--;g.hp=lo(g.hp+cordialStrength(),g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
 }
 static void body(int,int,int,int,int,int);
 static int tabFilter,sel,topRow,replaceAsk,recipe[3],packHelp;
@@ -88,12 +89,12 @@ static void packInput(){
 }
 static void packClick(int x,int y){
  if(packHelp){packHelp=0;return;}
- if(x>1078&&y<78){key[ESC]=1;return;}
- if(x>1018&&y<78){packHelp=1;return;}
- if(x>785&&y>532&&y<593){key[ACT]=1;return;}
- if(x>785&&y>457&&y<=532&&!trading()){key[HIT]=1;return;}
+ if(x>=1083&&x<1130&&y>=18&&y<65){key[ESC]=1;return;}
+ if(x>=1026&&x<1073&&y>=18&&y<65){packHelp=1;return;}
+ if(x>=788&&x<1113&&y>=541&&y<583){key[ACT]=1;return;}
+ if(x>=788&&x<1113&&y>=456&&y<=488&&!trading()){key[HIT]=1;return;}
  if(forge()){
-  if(x>=402&&x<738&&y>=132&&y<550){
+  if(x>=402&&x<738&&y>=132&&y<550&&abs((x-402)%112-56)<=47&&abs((y-132)%140-51)<=47){
    sel=(y-132)/140;recipe[sel]=(x-402)/112;response=NULL;replaceAsk=0;
   }
   return;
@@ -101,7 +102,7 @@ static void packClick(int x,int y){
  if(x>=404&&x<747&&y>=68&&y<117){
   int f=(x-404)/49;if(!trading()||f<5)cycle(f);return;
  }
- if(x>=405&&x<741&&y>=121&&y<569){
+ if(x>=405&&x<741&&y>=121&&y<569&&abs((x-405)%112-54)<=49&&abs((y-121)%112-54)<=49){
   int a[32],n=getList(a),idx=3*(topRow+(y-121)/112)+(x-405)/112;
   if(idx<n){if(sel==idx)key[ACT]=1;sel=idx;response=NULL;}
  }
@@ -217,15 +218,16 @@ static void inventory(){
   else if(a.slot==STORY)sprintf(t,"Quest item");
   else if(id>=APPLE)sprintf(t,"%d of 9",g.feed[id-APPLE]);
   else if(a.slot==PROVISION)sprintf(t,"%d of 3",id==CORDIAL?g.potion:g.snacks[id-PEAR]);
-  else sprintf(t,"%s",readyItem(id)?"Equipped":owns(id)?"In pack":"In stock");
+  else sprintf(t,"%s",readyItem(id)?"On June":owns(id)?"In pack":"In stock");
   diamond(799,216,8,grade);text(12,820,216,t,MILK);
   if(store)sprintf(u,"%d gold",a.cost);
-  else if(atk)sprintf(u,id==CUSTOM?"%s rune":readyItem(id)?"Equipped":"In pack",marks[g.pattern/9]);
+  else if(atk)sprintf(u,id==CUSTOM?"%s rune":readyItem(id)?"On June":"In pack",marks[g.pattern/9]);
   else if(id>=APPLE)sprintf(u,"Animal feed");
   else if(id>=PEAR)sprintf(u,"+%d health",a.power);
-  else sprintf(u,"%s",id==CORDIAL?(g.favour[1]>=2?"+3 health":"+2 health"):id==LOGBOOK?"E to read":"Lord June");
+  else if(id==CORDIAL)sprintf(u,"June   +%d HP",cordialStrength());
+  else sprintf(u,"%s",id==LOGBOOK?"E to read":"Lord June");
   text(11,820,254,u,GOLD);
-  wrap(11,790,322,id==CORDIAL&&g.favour[1]>=2?"Dog rose and honey, blessed by Sister Linnet. Restores three health.":a.story,324,22,CREAM,1);
+  wrap(11,790,322,id==CORDIAL&&cordialStrength()>2?(sealed(4)?g.favour[1]>=2?"Linnet and the Night Watch each restore one extra point.":"The Night Watch gives June one extra point of healing.":"Linnet blessed this cordial. June recovers one extra point."):a.story,324,22,CREAM,1);
   if(atk){
    meter(790,409,"Power",power,7);meter(902,409,"Speed",a.speed,6);meter(1014,409,"Reach",a.reach,6);
    int old=fitted(a.slot);

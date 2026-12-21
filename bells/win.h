@@ -18,21 +18,19 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case WM_CLOSE:quit=1;return 0;
  case WM_PAINT:{PAINTSTRUCT p;HDC dc=BeginPaint(w,&p);redraw(dc);EndPaint(w,&p);return 0;}
  case WM_ERASEBKGND:return 1;
- case WM_RBUTTONDOWN:if(mode==GAME&&menu)key[ESC]=1;return 0;
+ case WM_RBUTTONDOWN:if(mode==GAME&&(menu||dialog))key[ESC]=1;return 0;
  case WM_MOUSEMOVE:case WM_LBUTTONDOWN:{
-  if(mode!=GAME||(!menu&&!trading()))return 0;
+  if(!active)return 0;
   int sw=lo(cw,ch*W/H),sh=sw*H/W,click=m==WM_LBUTTONDOWN;
   if(sw&&sh){
    int x=((short)LOWORD(l)-(cw-sw)/2)*W/sw,y=((short)HIWORD(l)-(ch-sh)/2)*H/sh;
    if(x<0||x>=W||y<0||y>=H)return 0;
-   if(menu==4&&click)tendClick(x,y);
-   else if(menu==1)pausePoint(x,y,click);
-   else if(click&&(menu==2||trading()))packClick(x,y);
+   pointControl(x,y,click);
   }
   return 0;
  }
  case WM_SIZE:cw=LOWORD(l);ch=HIWORD(l);return 0;
- case WM_ACTIVATEAPP:active=!!k;memset(down,0,sizeof down);memset(key,0,sizeof key);return 0;
+ case WM_ACTIVATEAPP:active=!!k;clearControls();return 0;
  case WM_KEYUP:case WM_KEYDOWN:{
  if(m==WM_KEYDOWN&&menu==4&&naming&&k!=VK_RETURN&&k!=VK_ESCAPE&&k!=VK_BACK)return 0;
  int j=-1;
@@ -47,7 +45,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case '0':case '1':case '2':case '3':case '4':case '5':case '6':case '7':case '8':case '9':
  j=NOTE+(k-'0'+9)%10;break;
  case VK_F6:j=TRACKS;break;case VK_F7:j=NATURE;break;case VK_F8:j=EFFECTS;break;case 'Q':j=SKIP;break;case 'M':j=MUTE;break;case VK_F11:j=FULL;break;}
- if(j>=0){if(m==WM_KEYDOWN&&!down[j]&&!(l&(1L<<30)))key[j]=1;down[j]=m==WM_KEYDOWN;}
+ if(active)binding((int)k,j,m==WM_KEYDOWN,!!(l&(1L<<30)));
  return 0;}}
  return DefWindowProcW(w,m,k,l);}
 static void fullscreen(){

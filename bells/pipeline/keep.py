@@ -548,7 +548,11 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
  else:
   # Continue the canopy with foliage, never the lower half of a haystack.
   canopy=old.crop((10,444,201,513))
-  fill(canopy,0,480,W,400)
+  # Keep the gardens intact. Crossfade from the hedge into a second
+  # leafy row behind the roofs without painting through fence posts.
+  fill(canopy,0,509,W,371)
+  for y in range(509,528):
+   img.paste(old.crop((0,y,W,y+1)),(0,y),Image.new('L',(W,1),round(255*(527-y)/18)))
   hit(0,528,W,352)
   hit(4,670,W-8,23,GRASS)
  fill(floor,0,693,W,132);hit(4,693,W-8,131,material)
@@ -569,7 +573,8 @@ for z,lanes,shops in [(10,[335,1034,1225,1505],[(170,230),(529,279),(874,211),(1
  if city:
   # Open square between the through lanes. The coping at the north
   # meets the wall, and the public fountain occupies only its own base.
-  fill(floor,1067,568,125,157);hit(1067,568,125,157,STONE)
+  fill(floor,1067,516,125,209);hit(1067,516,125,209,STONE)
+  for edge in (1063,1192):fill(floor,edge,516,4,177);hit(edge,516,4,177,STONE)
   prop(1130,655,8,0,16,2,2,(84,82))
   fill(tex(21,4,0,3,2),0,827,W,53)
   for x in (52,1750):topiary(x,716,78)
@@ -676,8 +681,8 @@ prop(505,351,12,6,25,2,2,(137,107))
 finish((.96,1,1.11))
 # Hedge remedies, kiln and a winter garden
 lodging(19,(15,32,28),(22,1,0,2,4),STONE,(486,207,175,(71,62,18)))
-prop(119,157,9,7,3,3,2,(145,130),42)
-wall(115,152,9,3,6)
+prop(119,151,9,7.5,2,2,3,(88,125),36)
+wall(119,148,9,3,6)
 wall(290,113,3,4,15,1,2,(52,94))
 wall(290,122,33,8,9,3,2,(161,103))
 for x in (410,566):prop(x,172,5,10,3,1,2,(49,85),24)
@@ -687,7 +692,10 @@ prop(489,269,9,4,13,2,2,(107,99))
 for x in (89,157,449,525):
  prop(x,364,26,1,0,1,3,(65,98),29)
 
-prop(125,262,9,9,8,2,3,(88,107),39)
+# The retort neck abuts loose sparks and its bowl projects outside the grid.
+still=sheets[9].crop((272,256,344,352))
+still.info['asset']='retort'
+object(still,118,282,36)
 glow(117,131,113,(75,26,11));finish((.93,1.04,.85))
 # Village forge, brick hearth, hand tools, quench tub and bellows
 lodging(20,(7,14,9,3,2),(15,19,27,3,3),IRON,(493,154,186,(105,34,7)))
@@ -709,7 +717,14 @@ counter(21,(10,1,12,3,2),169,66)
 wall(332,200,23,4,18,1,1,(66,39))
 prop(506,242,23,14,4.5,2,1.5,(125,78))
 for i in range(3):prop(82+i*49,344,23,i,16.5,1,1.5,(46,54))
-for x in (115,494):prop(x,251 if x==115 else 369,23,0,0,2,2,(102,99),38)
+# Frame, drive band and wheel are three separate animation layers.
+for j,(x,y) in enumerate([(115,251),(494,369)]):
+ wheel=Image.new('RGBA',(52,52))
+ wheel.alpha_composite(sheets[23].crop((276,18,305,56)),(2,14))
+ wheel.alpha_composite(sheets[23].crop((21+64*j,34,62+64*j,64)),(4,15))
+ wheel.alpha_composite(sheets[23].crop((25+64*j,3,59+64*j,29)),(8,16))
+ wheel.info['asset']=f'spinning-wheel-{j}'
+ object(wheel.resize((108,108),0),x,y,27)
 finish((1.07,.99,.92))
 # Bell Inn, common room musicians' bench
 lodging(22,(15,32,28),(15,24,27,3,3),WOOD,(151,231,202,(37,42,67)))

@@ -113,6 +113,7 @@ static void speech(){
  int v=y2+12;
  for(int i=0;i<n;i++){
   int hh=10+31*wrap(7,0,0,ans[i],w2-62,0,0,0);
+  answerArea(x2+10,v,w2-20,hh);
   if(choice==i){bubbleRound(x2+10,v,w2-20,hh,9,0x86633c,255);diamond(x2+26,v+hh/2,6,0xffdc83);}
   outlined(7,x2+41,v+20,ans[i],w2-62,31,choice==i?0xffefae:0xf5f1e7);
   v+=hh;}
@@ -121,7 +122,7 @@ static void speech(){
  bubbleRound(nx-7,ny-16,nw,31,10,0x211b1b,225);
  text(7,nx+7,ny,names[speaker],0xffda8e);}
  else if(s.who>0&&s.who<16)title(7,574,y-21,names[s.who],GOLD);
- const char*prompt=n?"Arrows to choose    Enter to answer":"E   Continue";
+ const char*prompt=n?"Click a reply or use arrows and Enter":"E   Continue";
  title(7,576,632,prompt,0xffedbf);
  if(!n)diamond(576+len(7,prompt)/2+14,631+2*sin(now*5),4,GOLD);
 }

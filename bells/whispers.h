@@ -62,8 +62,8 @@ static const Trace traces[]={
  {31,320,178,"The call in the oak","Tree hollow","My voice comes out of the tree. A lost hound whines between us. If he goes into the hollow I shall never get him back. He watches my hands."},
  // Shelter
  {32,155,303,"A pilgrim's supper","Small table","'A woman took me in. I told her the bell had called me away from my bed. She said it was safe to sleep. She would sit at the door till the second watch.'"},
- {32,490,296,"Bread for the watch","Sacks","'I woke to see her nodding. So I took her place. At dawn a boy came with bread. The three of us had done what none of us could do alone.'"},
- {32,106,164,"The four keys","Wooden beds","Four keys are cut into the bed. A child has written a counting song. 'One for my bed. Three for the bread. Two at the door. Then one as before.'"},
+ {32,490,296,"The third watch","Sacks","'I woke to see her nodding. So I took her place. At dawn her son came to relieve me. He had been missing since the first toll. She slept through his return.'"},
+ {32,106,164,"The four keys","Wooden beds","Four keys are cut into the bed. A child has written a counting song. 'One for the flame. Three for my name. Two at the door. Then one as before.'"},
  {32,320,143,"The waking song","Organ","One set of keys bears the numbers 1 to 4. The little song by the beds tells the next watcher when to rise. Play it here."},
  // Choir
  {33,143,168,"What we paid","West crystal","'The King kept the bell. No boat was lost that winter.' A list of houses follows. Against each, a question in a different hand. 'Is this where I live?'"},

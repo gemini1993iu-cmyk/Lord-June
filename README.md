@@ -1,10 +1,12 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 4.1.0 · Chapter I
+## The Bells of Melior · Build 4.1.1 · Chapter I
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Hidden-Doors.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD410.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Inscriptions.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD411.md)
 
-Save the HTML, open it in a browser and choose **Download Build 4.1.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 4.1.1**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+
+**New in 4.1.1** · Press **E** beside the gold diamonds at Aster’s spring, the Drowned Sluice and the Hollow Choir. Nine inscriptions identify who the carvings honour. **F7** adjusts the new location sounds. Click dialogue replies, book pages and musical keys or use the keyboard.
 
 A guard knows every street in Aster. He has the key to his house, yet he cannot find his door. When a bell rings beneath the hill, he starts walking towards it.
 
@@ -20,9 +22,9 @@ Read the four portraits in the High Gallery. Speak to Bess about the death roll.
 
 ![Queen Yseld of Ash](bells/tools/art/yseld.webp)
 
-[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD410.md)
+[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD411.md)
 
-Run `python3 bells/tools/restore.py` to recover the Windows game and 509 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with all three previews.
+Run `python3 bells/tools/restore.py` to recover the Windows game and 530 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with all three previews.
 
 ### Bells 2.0 archive
 

@@ -138,12 +138,12 @@ static void keyCard(int x,int y,const char *keyName,const char *action,int art){
  text(11,x+110,y,action,MILK);
 }
 static void controlsArt(){
- const char *keys[]={"WASD","E","Shift","Space","F","B","Q","I","Tab","Esc"};
- const char *verbs[]={"Walk","Interact","Run / roll","Strike","Parry","Shoot","Heal","Inventory","Menu","Back"};
- int art[]={-1,54,-4,heldArt(),shieldArt()<0?2:shieldArt(),fitted(BOW)?stock[fitted(BOW)].art:33,0,71,-2,-3};
- for(int j=0;j<10;j++)keyCard(643+(j%2)*247,226+j/2*43,keys[j],verbs[j],art[j]);
- beam(648,426,456);
- center(11,881,452,"F6 - F8   Volume       M   Mute       F11   Screen",GOLD);
+ const char *keys[]={"WASD","E","Shift","Space","F","B","Q","I","Tab","Esc","J","P"};
+ const char *verbs[]={"Walk","Interact","Run / roll","Strike","Parry","Shoot","Heal","Inventory","Menu","Back","Secrets","Bells"};
+ int art[]={-1,54,-4,heldArt(),shieldArt()<0?2:shieldArt(),fitted(BOW)?stock[fitted(BOW)].art:33,0,71,-2,-3,71,54};
+ for(int j=0;j<12;j++)keyCard(643+(j%2)*247,222+j/2*39,keys[j],verbs[j],art[j]);
+ beam(648,442,456);
+ center(11,881,467,"F6 - F8   Volume       M   Mute       F11   Screen",GOLD);
 }
 static void details(){
  int p=pm.panel,r=pm.row;
@@ -166,7 +166,7 @@ static void details(){
   if(pm.status[slot]!=1){sideText(x,y,pm.status[slot]?"The record cannot be read.":"This page is still blank.",MILK);return;}
   Save s=pm.record[slot];
   sprintf(b,"Chapter I    /    %s",areaName(s.zone));sideText(x,y,b,MILK);
-  sprintf(b,"Health    %d / %d        Gold    %d",s.hp,s.maxhp,s.gold);sideText(x,y+42,b,GOLD);
+  sprintf(b,"June    %d / %d health        Gold    %d",s.hp,s.maxhp,s.gold);sideText(x,y+42,b,GOLD);
   wrap(17,x,y+92,s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":"Answer the King's summons.",410,27,MILK,1);
  }else if(p==P_SETTINGS){
   controlsArt();
@@ -174,16 +174,21 @@ static void details(){
   const char *objective=g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":"Answer the King's summons.";
   sideText(x,y,objective,GOLD);
   wrap(17,x,y+42,goal(),432,27,MILK,1);
-  sprintf(b,"Health    %d / %d     Cordials    %d     Gold    %d",g.hp,g.maxhp,g.potion,g.gold);sideText(x,y+122,b,MILK);
+  sprintf(b,"June   %d/%d HP   /   %d cordials   /   %d gold",g.hp,g.maxhp,g.potion,g.gold);sideText(x,y+122,b,MILK);
  }else if(r==1){
   const char *errands[]={g.page==3?"Charter restored":g.page==2?"Return the leaf to the archivist":g.page?"Seek the leaf in the kitchen":"Visit the archivist",g.warningSent==2?"Captain warned":g.warningSent?"Warn Brann at the gate":"Speak to the cook",g.pin==2?"Wheel repaired":g.pin?"Bring the pin to Edrin in the market":"Seek the castle smith",g.song==2?"The silver reed":g.song?"Play the chapel prayer":"Visit the chapel",g.vigil==2?"Vigil kept at the well":g.vigil?"Bring the token to Mondu well":""};
-  each(i,errands)sideText(x,y+31*i,errands[i],MILK);
+  const char *giver[]={"Orin","Bess","Hobb","Linnet","Iven"};
+  each(i,errands)if(*errands[i]){
+   sprintf(b,"%s    /    %s",giver[i],errands[i]);sideText(x,y+31*i,b,MILK);
+  }
   int count=0;for(int i=0;i<7;i++)count+=(g.secret>>i)&1;
   sprintf(b,"Portraits  %d / 4      Secrets  %d / 9",portraitCount(),count+extraCount());sideText(x,y+163,b,GOLD);
  }else if(r>=3){
   int k=r-3,step=g.favour[k];
   sideText(x,y,errand[k].name,GOLD);
-  sideText(x,y+34,step==3?"Sworn friend":step==2?"Trusted friend":befriended(k)?"Friend":"Acquaintance",MILK);
+  sprintf(b,"June & %s    /    %s",((const char*[]){"Orin","Linnet","Bess","Hobb"})[k],
+      step==3?"Sworn friends":step==2?"Trusted friends":befriended(k)?"Friends":"Acquaintances");
+  sideText(x,y+34,b,MILK);
   wrap(17,x,y+76,favourHint(k),410,26,MILK,1);
   if(step>=2){
    sprintf(b,"%d%s",step==3?(errand[k].pay+1)/2:errand[k].pay,strchr(errand[k].reward,' '));

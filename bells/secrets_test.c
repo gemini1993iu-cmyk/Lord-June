@@ -2,7 +2,7 @@
 #include <assert.h>
 static int step[4]={-512,512,-1,1};
 static unsigned char seen[512*240];
-static int q[512*240],pick[54],best[54],exitCell[6];
+static int q[512*240],pick[MARK_COUNT],best[MARK_COUNT],exitCell[6];
 static FILE *music;
 static void frame(int k){
  if(k>=0)key[k]=1;
@@ -16,7 +16,7 @@ static void moveTo(int z,int t){
  zone(z,t%512*4,t/512*4,0);headtime=notice=fade=0;dialog=menu=walking=0;
  assert(!solid(g.x,g.y));
 }
-static Trace site(int i){return i<48?traces[i]:thresholds[i-48];}
+static Trace site(int i){return i<48?traces[i]:i<FIRST_STONE?thresholds[i-48]:stonesOfMelior[i-FIRST_STONE];}
 static int paths(int verbose){
  int bad=0;
  for(int z=0;z<34;z++){
@@ -41,10 +41,10 @@ static int paths(int verbose){
    }
   }
   if(z>=28)assert(exitCell[z-28]);
-  for(int i=0;i<54;i++)if(site(i).z==z){
+  for(int i=0;i<MARK_COUNT;i++)if(site(i).z==z){
    Trace a=site(i);int t=pick[i],p=-1,d=10000;
    for(int j=0;j<last;j++){int u=q[j],r=dist(a.x,a.y,u%512*4,u/512*4);if(r<d){p=u;d=r;}}
-   g.x=a.x;g.y=a.y;int problem=!t||(i>=48&&(solid(a.x,a.y)||gateNear()>=0||d>5));
+   g.x=a.x;g.y=a.y;int problem=!t||(i>=48&&i<FIRST_STONE&&(solid(a.x,a.y)||gateNear()>=0||d>5));
    if(problem||verbose)fprintf(stderr,"%d %s (%d) %d,%d  nearest ground %d,%d  use %d,%d %s\n",i,a.title,z,a.x,a.y,p%512*4,p/512*4,t%512*4,t/512*4,problem?"CHECK":"");
    bad+=problem;
    if(i<48){
@@ -63,6 +63,13 @@ static void arrive(int i){
 }
 static void verify(){
  Save initial=g;
+ for(int i=FIRST_STONE;i<MARK_COUNT;i++){
+  arrive(i);assert(menu==7&&carving==i-FIRST_STONE);
+  assert(wrap(1,0,0,site(i).story,562,31,CREAM,0)<=6);
+  assert(len(0,site(i).hint)<562&&len(3,site(i).title)<562);
+  frame(ESC);assert(!menu);
+ }
+ assert(initial.gold==g.gold&&!traceCount());
  int gold=g.gold;
  for(int k=0;k<6;k++){
   arrive(48+k);assert(g.zone==28+k&&!menu&&!solid(g.x,g.y));
@@ -129,11 +136,85 @@ static void tour(){
  moveTo(3,pick[53]);hold(26);frame(ACT);hold(37);walk(20,UP);hold(32);shot(914);
  arrive(47);hold(119);shot(915);frame(ESC);
 }
+// UI and mix regression pass. Reuse the exact entrance cells reached by BFS.
+static void clickAt(int x,int y){
+ pointControl(x,y,1);frame(-1);
+}
+static void check411(){
+ Save original=g;U *art=cover.p;
+ clearControls();
+ binding('W',UP,1,0);binding(38,UP,1,0);assert(down[UP]==1&&key[UP]);key[UP]=0;
+ binding('W',UP,0,0);assert(down[UP]);binding(38,UP,0,0);assert(!down[UP]);
+ binding('E',ACT,1,1);assert(!key[ACT]&&!down[ACT]);
+ binding('E',ACT,1,0);assert(key[ACT]);clearControls();assert(!key[ACT]&&!down[ACT]);
+ for(int i=126;i<SOUNDS;i++){
+  Clip a=clips[i];assert(a.p&&a.ch==1&&a.n>24000);
+  long long power=0;
+  for(int k=0;k<a.n;k++)power+=a.p[k]*a.p[k];
+  assert(sqrt(power/(double)a.n)>900);
+  if(i<139)assert(abs(a.p[0]-a.p[a.n-1])<4200);
+ }
+ for(int z=0;z<34;z++){
+  zone(z,320,300,0);menu=dialog=0;frame(-1);draw();
+  assert(cover.p==art&&rw==W&&rh==H);
+  assert((voices[1].id==scenes[z].bed&&voices[1].target>0)||
+         (voices[3].id==scenes[z].bed&&voices[3].target>0));
+ }
+ titlepage();draw();assert(cover.p==art);shot(949);
+ play(1);g=original;moveTo(10,pick[54]);frame(ACT);assert(menu==7);clickAt(561,528);assert(!menu);
+ arrive(7);frame(ESC);frame(JOURNAL);assert(indexInBook(leaf,row)==7);
+ clickAt(251,290);assert(row==2);int book=leaf;clickAt(560,572);assert(leaf==(book+1)%6);
+ clickAt(244,576);assert(leaf==book);clickAt(875,579);assert(!menu);
+ arrive(43);
+ int notes[]={0,2,1,0};each(i,notes)clickAt(432+notes[i]*96,432);
+ assert(sealed(4)&&cordialStrength()==3);frame(ACT);
+ g.favour[1]=2;assert(cordialStrength()==4);
+ arrive(47);clickAt(511,442);assert(phase==CONFIRM_LAW);
+ clickAt(511,442);assert(!g.bellLaw);clickAt(669,525);assert(phase==TRIAL&&!g.bellLaw);
+ frame(ESC);
+ zone(7,305,249,0);frame(PLAY);assert(menu==3);
+ clickAt(198,382);clickAt(954,415);assert(g.notes==2&&g.score[1]==9);
+ clickAt(812,538);assert(menu==0);
+ talk(819);melody=0;draw();for(int j=0;j<4;j++)clickAt(408+j*112,539);
+ assert(dialog==820);closeTalk();
+ talk(37);draw();assert(answerCount==2);clickAt(468,431);assert(!dialog);
+ talk(KING);dialog=102;since=.2;draw();assert(answerCount==3);
+ AnswerRect a=answers[1];pointControl(a.x+9,a.y+11,1);assert(choice==1&&key[ACT]);clearControls();closeTalk();
+ frame(PACK);assert(menu==2);clickAt(514,156);assert(!key[ACT]&&sel==0&&menu==2);
+ clickAt(1106,40);assert(!menu);
+ frame(TAB);showPanel(P_SETTINGS,0);
+ clickAt(pauseEnd(1)-85,pauseY(1));assert(volume[1]==1);volume[1]=4;
+ showPanel(P_SETTINGS,5);hold(18);shot(946);
+ showPanel(P_BOOK,4);hold(18);shot(947);frame(TAB);
+ g=original;
+ fprintf(stderr,"PASS 9 inscriptions, 34 ambience profiles, 20 new recordings, key aliases, slider, replies, book, note clicks and oath protection.\n");
+}
+static void chapter411(){
+ moveTo(10,pick[54]);g.face=0;hold(45);shot(930);frame(ACT);hold(141);shot(931);frame(ACT);
+ walk(40,RIGHT);hold(12);moveTo(10,pick[55]);g.face=0;hold(23);frame(ACT);hold(124);shot(932);frame(ACT);
+ moveTo(9,pick[49]);hold(24);frame(ACT);hold(15);walk(23,UP);hold(45);shot(933);
+ moveTo(10,pick[50]);hold(17);frame(ACT);hold(14);walk(24,UP);hold(33);shot(934);
+ moveTo(30,pick[56]);g.face=0;hold(19);frame(ACT);hold(122);shot(935);frame(ESC);
+ moveTo(1,pick[51]);hold(23);frame(ACT);hold(23);walk(18,UP);hold(64);shot(936);
+ moveTo(27,pick[52]);hold(20);frame(ACT);hold(19);walk(26,UP);hold(35);shot(937);
+ arrive(43);hold(35);shot(938);
+ int notes[]={0,2,1,0};each(i,notes){clickAt(432+notes[i]*96,432);hold(13);}
+ hold(54);frame(ESC);frame(JOURNAL);hold(78);shot(939);frame(JOURNAL);
+ moveTo(3,pick[53]);hold(33);frame(ACT);hold(15);walk(17,UP);hold(57);shot(940);
+ moveTo(33,pick[61]);g.face=0;hold(25);frame(ACT);hold(148);shot(941);frame(ESC);
+ moveTo(33,pick[62]);g.face=0;hold(18);shot(942);frame(ACT);hold(121);shot(943);
+}
 int main(int argc,char**argv){
  init();dt=1.f/24;play(1);g.watch=1;g.guard=2;g.pass=3;g.mission=3;g.toll=1;
  assert(tokens.w==384&&tokens.h==512);
  int bad=paths(argc>1&&!strcmp(argv[1],"paths"));if(bad)return 1;
  verify();
+ check411();
+ if(argc>1&&!strcmp(argv[1],"watch")){
+  music=fopen("watch.pcm","wb");assert(music);
+  chapter411();fclose(music);return 0;
+ }
+ if(!getenv("NO_STILLS")&&argc==1){Save base=g;chapter411();g=base;}
  if(argc>1&&!strcmp(argv[1],"demo")){music=fopen("hollow.pcm","wb");assert(music);}
  if(!getenv("NO_STILLS")||music)tour();
  if(music)fclose(music);

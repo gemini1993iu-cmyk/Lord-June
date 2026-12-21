@@ -103,6 +103,9 @@ static void pausePoint(int x,int y,int click){
  int r=(y-pauseY(0)+28)/57;
  if(r<0||r>=pauseCount()||abs(y-pauseY(r))>24||x>pauseEnd(r))return;
  if(r!=pm.row){pm.row=r;pm.feedback=0;sound(18,.045);}
+ if(click&&pm.panel==P_SETTINGS&&r<3&&x>=pauseEnd(r)-116&&x<pauseEnd(r)-26){
+  volume[r]=(x-pauseEnd(r)+116)/18;sound(18,.09);return;
+ }
  if(click)key[ACT]=1;
 }
 static void pauseInput(){

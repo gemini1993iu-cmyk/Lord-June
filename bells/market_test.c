@@ -30,26 +30,26 @@ int main(){
  zone(2,640,763,0);fade=0;draw();grab(613);
  zone(0,80,320,0);fade=0;draw();grab(614);
  zone(1,800,296,0);fade=0;draw();grab(615);
- rect(0,0,W,H,0x817679);camx=camy=0;cover=(Img){0};
+ rect(0,0,W,H,0x817679);camx=camy=0;occlusion=(Img){0};
  int ids2[]={0,1,2,3,5,7,8,17,18,22,23};
  each(i,ids2)for(int j=0;j<4;j++)figure(ids2[i],54+104*i,142+153*j,j,0,0);
  grab(616);
  // Only June gets a translucent silhouette behind a foreground column.
  zone(0,73,320,0);g.gear=4;
- camx=depthX=0;camy=depthY=160;cover=depth[0];
+ camx=depthX=0;camy=depthY=160;occlusion=depth[0];
  for(int face=0;face<4;face++){
   sprite(maps[0],0,0,W,H,camx,camy,W/2,H/2,0,0);
   figure(6,X(g.x),Y(g.y),face,4,0);int checked=0;
   for(int y=Y(269);y<Y(312);y++)for(int x=X(48);x<X(98);x++){
-   int p=(y/2+camy)*cover.w+x/2;
-   if((cover.p[p]&65535)>320){assert(pix[y*W+x]==maps[0].p[p]);checked++;}
+   int p=(y/2+camy)*occlusion.w+x/2;
+   if((occlusion.p[p]&65535)>320){assert(pix[y*W+x]==maps[0].p[p]);checked++;}
   }
   assert(checked>2000);
   figure(0,X(g.x),Y(g.y),face,4,0);
   int revealed=0;
   for(int y=Y(269);y<Y(312);y++)for(int x=X(48);x<X(98);x++){
-   int p=(y/2+camy)*cover.w+x/2;
-   if((cover.p[p]&65535)>320&&pix[y*W+x]!=maps[0].p[p])revealed++;
+   int p=(y/2+camy)*occlusion.w+x/2;
+   if((occlusion.p[p]&65535)>320&&pix[y*W+x]!=maps[0].p[p])revealed++;
   }
   assert(revealed>100&&revealed<checked);
  }

@@ -52,10 +52,10 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,tokens,depth[34];
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[34];
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
-static Img cover;
+static Img occlusion;
 static float bearing,received;
 static Img fonts[19],garb,people,steel,maps[34],masks[34];
 static byte *widths[19];
@@ -93,14 +93,19 @@ static void glow(int x,int y,int r,U c,int a){
  *p=rgb((*p>>16&255)+((c>>16&255)*l>>8),(*p>>8&255)+((c>>8&255)*l>>8),(*p&255)+((c&255)*l>>8));
  }}
 static void sprite(Img im,int x,int y,int w,int h,int u,int v,int sw,int sh,int flip,U color){
+ #ifdef CHECK_ATLAS
+ if(!im.p||u<0||v<0||u+sw>im.w||v+sh>im.h||sw<=0||sh<=0){
+  fprintf(stderr,"Sprite source %d,%d %dx%d outside %dx%d\n",u,v,sw,sh,im.w,im.h);abort();
+ }
+#endif
  for(int j=hi(0,-y);j<lo(h,rh-y);j++){
  U *q=im.p+(v+(j*sh)/h)*im.w+u,*p=targetPixels+(j+y)*rw;
  for(int i=hi(0,-x);i<lo(w,rw-x);i++){
  U b=q[((flip?w-1-i:i)*sw)/w],a=b>>24;if(!a)continue;if(color)b=color;
- if(foot&&cover.p){
+ if(foot&&occlusion.p){
   int sx=depthX+(i+x)/2,sy=depthY+(j+y)/2;
-  if((unsigned)sx>=cover.w||(unsigned)sy>=cover.h)continue;
-  if((cover.p[sy*cover.w+sx]&65535)>foot){
+  if((unsigned)sx>=occlusion.w||(unsigned)sy>=occlusion.h)continue;
+  if((occlusion.p[sy*occlusion.w+sx]&65535)>foot){
    if(!behind)continue;
    // Keep the player legible through a nearer column without losing depth.
    a=a*116/255;
@@ -108,7 +113,7 @@ static void sprite(Img im,int x,int y,int w,int h,int u,int v,int sw,int sh,int 
  }
  p[i+x]=a==255?b:mix(p[i+x],b,a);
  }}}
-static int len(int f,const char*s){int w=0;for(;*s&&*s!='\n';s++)w+=widths[f][*s-32];return w;}
+static int len(int f,const char*s){int w=0;for(;*s&&*s!='\n';s++)if((unsigned)(*s-32)<96)w+=widths[f][*s-32];return w;}
 static void text(int f,int x,int y,const char*s,U c){
  int h=fonts[f].h/6;
  for(;*s&&*s!='\n';s++){
@@ -120,7 +125,7 @@ static void title(int f,int x,int y,const char*s,U c){center(f,x+2,y+3,s,0x180e2
 static void fog(int y,int h,U c,int a,int reverse){
  for(int j=0;j<h;j++)box(0,y+j,W,1,c,a*smooth((reverse?h-j:j)/(float)h));
 }
-#define SOUNDS 126
+#define SOUNDS 146
 static int room,woodEcho;
 typedef struct{short*p;int n,ch;} Clip;
 typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;} Voice;
@@ -150,15 +155,16 @@ static void audio(short*out,int n){
  Clip c=clips[s->id];if(!c.n)continue;
  if(s->pos>=c.n){if(!s->loop){s->v=s->target=0;continue;}s->pos=0;}
  if(s->loop)s->v+=clamp(s->target-s->v,j%2?-.000020:-.000025,j%2?.000016:.000024);
- float vol=s->v*.25f*volume[j==4?1:j<4?j%2:2];int u=s->pos*c.ch;
+ if(s->id>=139&&!s->target)s->v=hi(0,s->v-.000022f);
+ float vol=s->v*.25f*volume[j==4||s->id>=139?1:j<4?j%2:2];int u=s->pos*c.ch;
  float v=c.p[u],w=c.p[u+c.ch-1];
  if(s->speed){
   if(s->pos+1<c.n){v+=s->sub*(c.p[u+c.ch]-v);w+=s->sub*(c.p[u+2*c.ch-1]-w);}
   s->sub+=s->speed;int advance=(int)s->sub;s->pos+=advance;s->sub-=advance;
  }else s->pos++;
  // De-click the ends of short samples. Leave enough attack for steel.
- if(s->loop)vol*=smooth(lo(s->pos,c.n-s->pos)/480.f);
- else vol*=clamp(lo(s->pos/30.f,(c.n-s->pos)/96.f),0,1);
+ if(s->loop&&s->id<126)vol*=smooth(lo(s->pos,c.n-s->pos)/480.f);
+ else if(!s->loop)vol*=clamp(lo(s->pos/30.f,(c.n-s->pos)/96.f),0,1);
  // The older steel, paper and chime recordings carry spikes near
  // Nyquist. Roll those off before their attack reaches the room sends.
  int bright=s->id==10||s->id==11||s->id==12||s->id==13||s->id==15||
@@ -190,7 +196,7 @@ static void init(){
  for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
- tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
+ stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
  each(i,animals){sprintf(b,"life%d.png",i);animals[i]=load(b);}
@@ -238,7 +244,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 4.1.0",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 4.1.1",GOLD);
  rule(576,394,239);
  for(int j=0;j<1+hasSave;j++){
  const char *label=!hasSave?"Begin the tale":j?"Begin anew":"Continue";
@@ -345,8 +351,10 @@ static const char *encounter[]={
 static int human(int i){return (i>0&&i<=8)||(i>=16&&i<=26);}
 #include "market.h"
 #include "pasture.h"
+static int bookmarkZone=-1;
 static int solid(float,float);
 static void play(int fresh){
+ bookmarkZone=-1;
  settleAnimals();
  received=0;gift=-1;
  speaker=0;
@@ -564,9 +572,13 @@ static void hit(float x,float y){
 #include "pause.h"
 #include "tending.h"
 #include "secrets.h"
+#include "soundscape.h"
 static void titlepage(){mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
 static void update(){
- if(mode!=GAME)voices[4].target=0;
+ if(mode!=GAME){
+  voices[4].target=0;
+  for(int i=5;i<countof(voices);i++)if(voices[i].id>=139)voices[i].target=0;
+ }
  now+=dt;if(mode!=GAME||!menu)age+=dt;
  if(key[MUTE])muted=!muted;
  for(int k=0;k<3;k++)if(key[TRACKS+k])volume[k]=(volume[k]+4)%5;
@@ -591,11 +603,7 @@ static void update(){
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
  float volumeMusic=menu==3?0:dialog==818||dialog==819||dialog==LUTE_KEYS?.045:menu?.16:dialog?.22:.35;
  loop(0,duel?38:z>=28?(int[]){37,1,4,2,37,4}[z-28]:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
- int air=z==31?5:z==33?67:z>=24?6:z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
- float bed=z==9?.26:z==1?.21:z==11?.052:z==3?.16:.118;
- // The old indoor room tone and hearth were sparse full-scale pops.
- // Interior silence between diegetic cues leaves the score and steps clear.
- loop(1,air,(air==6||air==65)?0:bed*(dialog?.62:1));
+ atmosphere(z);
  float water=z==30?.40f:z==10?hi(.52f*smooth((g.y-602)/197),
     .19f*smooth(1-lo(dist(g.x,g.y,1130,655),lo(dist(g.x,g.y,126,248),dist(g.x,g.y,827,488)))/170)):
     z==1?.24f*smooth(1-dist(g.x,g.y,467,227)/185):0;
@@ -607,11 +615,11 @@ static void update(){
    nextPlaceSound=now+4.8+3*rng((int)now);
    if(z==15||z==20||z==9||(z==13&&g.x>580))soundAt(12,z==9?.31:.13,z==9?-.12:.65);
    if(z==29)soundAt(12,.23,-.24);
-   if((z==33||z==2)&&g.bellLaw!=2)soundAt(g.bellLaw==3?45:42,.13,.32);
+   if(z==2&&g.bellLaw!=2)soundAt(g.bellLaw==3?45:42,.13,.32);
    if(z==7)soundAt(66,.085,.36);
    if(z==1&&fabsf(g.x-467)<185)soundAt(63,.092,clamp((467-g.x)/300,-.62,.62));
  }
- if(menu==5||menu==6){traceInput();return;}
+ if(menu>=5&&menu<=7){traceInput();return;}
  if(!menu&&!dialog&&!duel&&!won&&g.guard!=1&&key[JOURNAL]){openBook();return;}
  if(menu==4){tendInput();return;}
  if(menu==1){pauseInput();return;}
@@ -857,7 +865,7 @@ static void world(){
  if(townView()){rw=1536;rh=768;targetPixels=roomPixels;}
  camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-(townView()?40:19)-(townView()?clamp((g.y-493)*.21,0,42):0)+(dialog?31:0),0,a.h-rh/2);
  sprite(a,0,0,rw,rh,camx,camy,rw/2,rh/2,0,0);
- cover=depth[z];depthX=camx;depthY=camy;
+ occlusion=depth[z];depthX=camx;depthY=camy;
  if(shooting&&duel&&blade>.2){
   float t=clamp((.39-blade)/.19,0,1);
   icon(55,X(g.x+t*(botx-g.x)),Y(g.y+t*(boty-g.y))-45-15*sin(t*PI),39);
@@ -947,7 +955,7 @@ static void hud(){
  const char *s=goal();
  fog(0,128,0x08151e,208,1);
  text(2,35,34,places[g.zone],GOLD);
- text(0,35,66,s,CREAM);text(0,443,34,"J   Secrets     I   Inventory     Tab   Menu",CREAM);
+ text(0,35,66,s,CREAM);text(0,395,34,"J   Secrets    I   Gear    Tab   Menu",CREAM);
  if(g.zone==2||g.zone==10){
  each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
   int x=hudX(doors[i].x),y=hudY(573);
@@ -993,10 +1001,9 @@ static void hud(){
  else if(duel){
   int left=340;
   ribbon(286,78,580,68,232);
-  center(2,576,99,duel>12?"I     The toll":duel>6?"II     The cleaver":"III     Last breath",GOLD);
+  center(2,576,99,duel>12?"Highwayman   /   The toll":duel>6?"Highwayman   /   The cleaver":"Highwayman   /   Last breath",GOLD);
   for(int i=0;i<18;i++)box(left+i*26,120,23,8,i<duel?0xd76c52:0x563334,255);
-  for(int i=0;i<g.maxhp;i++)diamond(897+i*29,36,10,i<g.hp?0xff8069:0x663345);
-  if(g.potion)icon(0,1092,37,34);
+
   const char *hint=stagger>0?toast:warning>0?
     (attack==2?"Feint    Wait":warning<.16?"F    Parry now":attack==1?"Heavy blow    Dodge or parry":"Cut    Ready your guard"):
     botblade>.23?"F    Parry now":breakTime>0?(duel>6?"He grips the hilt with both hands":"Watch for a feint"):
@@ -1031,6 +1038,12 @@ static void hud(){
  else if((g.zone<4&&g.y<500&&!id&&headtime>0)||(!g.guard&&g.zone==0&&g.y<341)){mark(576,590,g.zone==0?(g.mission?"Walk south along the carpet to Sir Alden":"Go north to the throne"):g.zone==1?"Explore the spring and the cart on the east road":g.zone==2?"Look for the well east of the thatched cottage":"Follow the path north");}
  }
 }
+typedef struct {int x,y,w,h;} AnswerRect;
+static AnswerRect answers[3];
+static int paintedDialog,answerCount;
+static void answerArea(int x,int y,int w,int h){
+ if(answerCount<3)answers[answerCount++]=(AnswerRect){x,y,w,h};
+}
 #include "speech.h"
 #include "pause_art.h"
 static void ending(){
@@ -1039,11 +1052,13 @@ static void ending(){
 #include "field.h"
 #include "gallery.h"
 static void draw(){
+ paintedDialog=dialog;answerCount=0;
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
  if(menu==1){drawPause();return;}
- world();if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else if(menu==5||menu==6)traceDraw();else hud();
- if(!dialog&&!menu&&!duel)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
+ world();if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else if(menu>=5&&menu<=7)traceDraw();else hud();
+ if(!dialog&&!menu)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }
+#include "controls.h"
 #include "win.h"
 
