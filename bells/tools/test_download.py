@@ -7,7 +7,7 @@ import io, shutil, sys, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
 from download_page import out, release, exe, manifest
-base=out/'unpack-test'
+base=out/'unpack-test'/Path(exe).stem
 hosted=len(sys.argv)>1
 if not hosted:
     with ZipFile(out/'Lord-June-Offline.zip') as z:

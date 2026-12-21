@@ -1,4 +1,4 @@
-Current release · [Build 5.1.2 combat, research and QA](BUILD512.md) · [Prior Build 5.0.0](BUILD5.md)
+Current release · [Build 5.2.0 encounters, art, research and QA](BUILD520.md) · [Previous release](BUILD512.md)
 
 # Build 2.5 art and sound sources
 

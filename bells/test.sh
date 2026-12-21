@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-if [ ! -f assets/ring5.png ]; then python3 tools/restore.py; fi
+if [ ! -f assets/hunt0.png ]; then python3 tools/restore.py; fi
 python3 pack.py
 mkdir -p out
 gcc -O3 -ffast-math -c codec.c -o out/codec.o

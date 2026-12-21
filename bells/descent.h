@@ -1,7 +1,7 @@
 // Chapter II. A copy of an inscription is not a translation. Each floor has
 // one piece of physical evidence that can disambiguate its repeated word.
 #include "deep_plan.h"
-enum {EXAMINE=8,CHART,DECIPHER,LAST_DOOR,CAVE_HELP};
+enum {EXAMINE=8,CHART,DECIPHER,LAST_DOOR,CAVE_HELP,RECORD};
 typedef struct {
  const char *roman,*enemy,*find,*secret,*word,*etching,*body,*hidden;
  const char *question,*reply[3],*reading;
@@ -57,6 +57,8 @@ static int caveRank(){return 1+caveXP()/100;}
 static float landmark(int i,int j){return dist(g.x,g.y,deepSites[i][j][0],deepSites[i][j][1]);}
 #include "brood.h"
 #include "trial.h"
+static int clearShot(float,float,float,float);
+#include "patrol.h"
 static void resetDeep(){
  memset(&fight,0,sizeof fight);
  int i=g.zone-34;
@@ -64,10 +66,21 @@ static void resetDeep(){
  pit.x=deepSites[i][4][0];pit.y=deepSites[i][4][1];pit.rumble=4;
  if(!g.beastHP&&!(g.slain>>i&1))g.beastHP=below[i].hp;
  else g.beastHP=lo(g.beastHP,below[i].hp);
+ if(solid(g.x,g.y)){
+  // Old saves can predate the new bends in the rock.
+  int ok=0;
+  for(int r=2;r<=130&&!ok;r+=2)for(int k=0;k<24;k++){
+   float x=g.x+r*cosf(k*PI/12),y=g.y+r*sinf(k*PI/12);
+   if(!solid(x,y)){g.x=x;g.y=y;ok=1;break;}
+  }
+  if(!ok){g.x=deepSites[i][0][0];g.y=deepSites[i][0][1]-32;}
+ }
+ scatterScouts(i);
  if(!g.briefed&&g.zone==34)menu=CAVE_HELP;
 }
 static void enterDeep(int i,int back){
  if(g.spoils)takeSpoils(g.spoils-1);
+ if(g.zone!=34+i)g.hunted=0;
  dialog=menu=choice=0;g.beastHP=below[i].hp;
  const int *s=deepSites[i][back?5:0];
  zone(34+i,s[0],s[1]+(back?26:-32),back?2:0);
@@ -109,7 +122,7 @@ static void deepInspect(int i,int j){
  if(j==0){
   if(g.spoils)takeSpoils(i);
   if(i)enterDeep(i-1,1);
-  else{g.beastHP=0;zone(3,401,265,2);sound(158,.4);}
+  else{g.hunted=g.beastHP=0;zone(3,401,265,2);sound(158,.4);}
   return;
  }
  if(j==5){
@@ -138,7 +151,7 @@ static void deepRead(int i){
   if(ok||cancel){menu=0;g.briefed=1;save(1);}
  }else if(menu==CHART){
   if(ok||cancel||key[JOURNAL])menu=0;
- }else if(menu==EXAMINE||menu==LAST_DOOR){
+ }else if(menu==EXAMINE||menu==LAST_DOOR||menu==RECORD){
   if(ok||cancel){menu=0;sound(18,.12);}
  }else if(menu==DECIPHER){
   if(pit.reply==2){
@@ -180,6 +193,8 @@ static void deepStep(int i){
  }
  if(fade>.39)return;
  if(key[SKIP])drink();
+ patrolStep(i);if(fade>.39)return;
+ if(key[ACT]&&cacheNear(i)>=0&&blade<=0){searchStore(i,cacheNear(i));return;}
  float x=down[RIGHT]-down[LEFT],y=down[DOWN]-down[UP];
  float s=x&&y?.7071:1;
  walking=0;

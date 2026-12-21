@@ -1,3 +1,4 @@
+#include "hunt_art.h"
 // World draws at 2x then resolves into the same 768 x 384 camera as Aster.
 static void deepActor(int i,int pass){
  if(!pass){
@@ -18,6 +19,7 @@ static void deepActor(int i,int pass){
    if(j==3&&!done)sparkle(x,yy,5+4*sinf(now*2),MILK);
   }
  }
+ patrolArt(i,pass);
  if(pass!=(pit.y>g.y))return;
  if(g.spoils){
   int x=X(pit.x),y=Y(pit.y);
@@ -27,14 +29,12 @@ static void deepActor(int i,int pass){
  }
  if(!g.beastHP)return;
  int x=X(pit.x),y=Y(pit.y),fly=i==0||i==5;
- int f=(int)(clockgame*(i==0?11:6))%6;
- if(i==5)f=(int[]){0,1,2,3,4,3,2,1}[(int)(clockgame*8)%8];
- if(i==0)f=(int[]){0,1,2,1}[(int)(clockgame*10)%4];
  int lift=fly?38+12*sinf(clockgame*6):0;
- int u=x,v=y;
+
  oval(x,y,69,19,0x080512,120);glow(x,y-55,125,0xef5032,27);
  foot=pit.y;
- sprite(fiends,u-128,v-lift-246,256,256,f*128,i*128,128,128,0,pit.shock>.08?0xffe2b1:0);
+ if(i>=4)hunter(i==4?7:6,x,y,i==4?310:376,clipFrame(0,0,0,1,0,0,clockgame),2.35,0);
+ else beastArt(i,x,y-lift,212,clockgame,PI/2,0,0,0,0,0);
  foot=0;
 }
 static void deepGlow(int i){
@@ -43,8 +43,8 @@ static void deepGlow(int i){
  glow(x,y,270,0xffb757,33+4*sinf(now*4));
  if(parry>0||(down[PARRY]&&fitted(GUARDIAN)))glow(x,y,84,MINT,87);
  for(int j=0;j<112;j++){
-  int u=fmodf(rng(j+924)*2400+19*sin(clockgame*.6+j),2400)-camx*2;
-  int v=fmodf(rng(j+85)*2304+2304-fmodf(clockgame*(10+13*rng(j)),2304),2304)-camy*2;
+  int u=fmodf(rng(j+924)*3840+19*sin(clockgame*.6+j),3840)-camx*2;
+  int v=fmodf(rng(j+85)*3840+3840-fmodf(clockgame*(10+13*rng(j)),3840),3840)-camy*2;
   if(u<1||v<1||u>=rw||v>=rh)continue;
   sparkle(u,v,2+2*sinf(clockgame*1.8+j),hue[i]);
  }
@@ -71,7 +71,7 @@ static void deepChart(int i){
  deepFrame(49,42,1054,566);
  text(3,89,93,"Lorkarada",CREAM);text(2,425,93,places[34+i],hue[i]);
  Img a=masks[i+34];
- int ox=83,oy=145,w=476,h=w*a.h/a.w;
+ int ox=112,oy=145,w=412,h=w*a.h/a.w;
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
   int u=x*a.w/w,v=y*a.h/h;U c=a.p[u+a.w*v]&255;
   dot(ox+x,oy+y,c==255?0x09111a:mix(0x172735,hue[i],56));
@@ -86,6 +86,8 @@ static void deepChart(int i){
   if(j==4){sprintf(buf,"Lv %d   %s",levelAt(i),g.spoils?"Loot":g.beastHP?(found?"Returned":""):"Slain");text(0,902,y,buf,GOLD);}
   else if(found)text(0,925,y,"Recorded",SILVER);
  }
+ for(int j=0;j<2;j++)if(g.coffers>>(i*2+j)&1)
+  diamond(ox+w*stores[i][j][0]/a.w,oy+h*stores[i][j][1]/a.h,5,GOLD);
  int x=ox+w*g.x/a.w,y=oy+h*g.y/a.h;
  oval(x,y,10,10,INK,219);sparkle(x,y,9,MILK);
  sprintf(buf,"June    /    Level %d     %d XP",caveRank(),caveXP());
@@ -98,13 +100,18 @@ static void deepChart(int i){
 static void deepHud(int i){
  char buf[180];const Below *b=below+i;
  if(menu==CHART){deepChart(i);return;}
+ if(menu==RECORD){
+  deepFrame(175,172,802,289);title(2,576,230,"A scrap of oilcloth",GOLD);
+  wrap(2,237,282,records[pit.view],684,38,CREAM,1);
+  center(0,576,407,"E    Fold the scrap",SILVER);return;
+ }
  if(menu==CAVE_HELP){
   deepFrame(120,70,912,505);title(3,576,140,"The Descent",GOLD);
   center(0,576,190,"CHAPTER II      /      LORKARADA",MINT);
   wrap(1,191,245,"Brindle knows Mara's whistle. I heard it in the cave just now. Mara is a mile behind me, tending a calf with a broken leg.",770,31,CREAM,1);
   text(1,191,343,"J    Chart and clues       E    Inspect       I    Gear",GOLD);
   text(1,191,389,"Space    Strike     F    Parry     Shift    Dodge     Q    Drink",MILK);
-  wrap(1,191,440,"Parry as the bar fills. Evade heavy blows. Ring the bell with E at three charges. Hold R to retreat.",766,28,CREAM,1);
+  wrap(1,191,440,"B   Bow       C   Target       V   Focus       E   Bell       R   Withdraw",766,28,CREAM,1);
   center(0,576,538,"ENTER     Take the first step",MINT);return;
  }
  if(menu==EXAMINE){
@@ -173,8 +180,10 @@ static void deepHud(int i){
   box(184,515,727,52,0x080718,k);
   center(1,547,541,echo[i],mix(0x120f19,0xf5e4ca,k));
  }
- if(notice>0||j>=0||repeat){
+ int store=cacheNear(i);
+ if(notice>0||j>=0||repeat||store>=0){
   if(notice>0)snprintf(buf,sizeof buf,"%s",toast);
+  else if(store>=0)sprintf(buf,"E    %s",(g.coffers>>(2*i+store)&1)?"Read scrap":"Search coffer");
   else if(repeat&&j<0)sprintf(buf,"E    Challenge %s    /    Lv %d",b->enemy,levelAt(i));
   else sprintf(buf,"E     %s",action);
   int w=len(1,buf)+64;

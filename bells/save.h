@@ -5,6 +5,7 @@ static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
+ if(s->hunted>>18||s->coffers>>12)return 0;
  if((s->finds[1]&0xffff0000u)||s->bellLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&(s->finds[0]!=0xffffffffu||s->finds[1]!=65535u)))return 0;
  if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||s->finished>1||s->briefed>1||(unsigned)s->beastHP>120)return 0;
  if(s->spoils>6||s->bounty>12||(s->spoils&&(s->zone!=33+s->spoils||s->beastHP||!(s->slain&(1u<<(s->spoils-1))))))return 0;
@@ -46,7 +47,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5120;
+ Save disk=*state;disk.version=5200;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -64,7 +65,9 @@ static int decodeRecord(Save *s,size_t bytes){
   memset(s->finds,0,sizeof *s-bytes);
  }else if(s->version==4100&&bytes==offsetof(Save,glyphs)){
   memset(&s->glyphs,0,sizeof *s-bytes);
- }else if(s->version==5000&&bytes==sizeof *s){
+ }else if((s->version==5000||s->version==5120)&&bytes==offsetof(Save,hunted)){
+  s->hunted=s->coffers=0;
+  if(s->version==5120){s->version=280;return 1;}
   s->spoils=s->bounty=0;
   // Wounded guardians keep their health fraction when moving up from 5.0.
   if(s->zone>=34&&s->zone<40&&s->beastHP>0){
@@ -72,7 +75,7 @@ static int decodeRecord(Save *s,size_t bytes){
    if(s->beastHP>old)return 0;
    s->beastHP=(s->beastHP*hp+old-1)/old;
   }
- }else if(s->version!=5120||bytes!=sizeof *s)return 0;
+ }else if(s->version!=5200||bytes!=sizeof *s)return 0;
  s->version=280;return 1;
 }
 // 1 = readable, 0 = empty, -1 = unreadable.

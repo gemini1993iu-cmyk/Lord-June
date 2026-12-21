@@ -76,13 +76,13 @@ static void mechanics(){
   if(botblade<=.20&&!botstruck){
    botstruck=1;
    int caught=d<(attack==1?74:61)&&direction(dx,dy)==botdir&&inv<=0;
-   if(!caught){opening(attack==1?1.25:.79,"Missed    Strike now");return;}
+   if(!caught){opening(attack==1?1.25:.79,"Missed");return;}
    hit(g.x,g.y);
    if(parry>0){
-    sound(12,.6);opening(1.36,"Parried    Strike twice");return;
+    sound(12,.6);opening(1.36,"Parried");return;
    }
    if(attack!=1&&down[PARRY]&&fitted(GUARDIAN)&&blade<=0){
-    sound(13,.47);opening(fitted(GUARDIAN)==KITE?1.18:.68,"Blocked    Strike now");return;
+    sound(13,.47);opening(fitted(GUARDIAN)==KITE?1.18:.68,"Blocked");return;
    }
    inv=.93;stun=fitted(COAT)==HIDE||fitted(COAT)==PLATE?.07:.17;g.hp=hi(0,g.hp-(attack==1&&fitted(COAT)!=MAIL&&fitted(COAT)!=PLATE?2:1));
    stain(g.x,g.y);moveby(dx/d*20,dy/d*20);

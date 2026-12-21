@@ -52,8 +52,7 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],shout;
-static byte advances[96];
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],hunters[8],pillars;
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img occlusion;
@@ -217,9 +216,10 @@ static void init(){
  for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
- shout=load("shout.png");memcpy(advances,get("shout.dat")->data,96);
+ pillars=load("pillars.png");
+ each(j,hunters){char file[25];sprintf(file,"hunt%d.png",j);hunters[j]=load(file);}
  for(int j=0;j<6;j++){char name[30];sprintf(name,"ring%d.png",j);rings[j]=load(name);}
- fiends=load("fiends.png");deeps=load("deeps.png");stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
+ fiends=load("bestiary.png");deeps=load("deeps.png");stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
  each(i,animals){sprintf(b,"life%d.png",i);animals[i]=load(b);}
@@ -232,7 +232,7 @@ static void init(){
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
  if(sr!=24000||(ch!=1&&ch!=2)||clips[i].n<=0){fprintf(stderr,"error %s\n",b);exit(1);}}
 }
-enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,SHOOT,ERASE,NOTE,REST=NOTE+10,JOURNAL,RECALL,KEYS};
+enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,SHOOT,ERASE,NOTE,REST=NOTE+10,JOURNAL,RECALL,FOCUS,AIM,KEYS};
 static byte down[KEYS],key[KEYS];
 enum {TALE,GAME,ENDING};
 static int mode,page,choice,hasSave;
@@ -268,7 +268,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.1.2",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.2.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -295,6 +295,7 @@ typedef struct{
  unsigned glyphs,bones,hoard,slain,solved;
  int beastHP;
  byte finished,briefed,spoils,bounty;
+ unsigned hunted,coffers;
 } Save;
 static Save g;
 static int foundTrace(int i){return (g.finds[i/32]>>(i%32))&1u;}
@@ -652,7 +653,7 @@ static void update(){
  bearing=remainderf(bearing+delta*(1-expf(-13*dt)),PI*2);
  int z=g.zone;
  woodEcho=z==1||z==3;room=z==0||(z>=4&&z<=9)||z>=12;
- if(z>=34){deepStep(z-34);return;}
+ if(z>=34){float tick=dt;if(pit.fighting&&down[FOCUS]&&!menu)dt*=.20;deepStep(z-34);dt=tick;return;}
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
  float volumeMusic=menu==3?0:dialog==818||dialog==819||dialog==LUTE_KEYS?.045:menu?.16:dialog?.22:.35;
  loop(0,duel?38:z>=28?(int[]){37,1,4,2,37,4}[z-28]:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);

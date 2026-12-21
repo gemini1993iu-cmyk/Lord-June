@@ -4,7 +4,7 @@ from shutil import copyfile
 from zipfile import ZipFile, ZIP_DEFLATED
 from download_page import exe, release, out, tools, manifest, sha256, movies
 
-p = out/'portable'
+p = out/'portable'/Path(exe).stem
 (p/'media').mkdir(exist_ok=True,parents=True)
 (p/'art').mkdir(exist_ok=True)
 for f in (tools/'art').iterdir():

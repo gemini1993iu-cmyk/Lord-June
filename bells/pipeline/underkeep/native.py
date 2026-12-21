@@ -1,0 +1,18 @@
+"""Preserve the atlas pivots and separate travel from attack for the four LPC creatures."""
+from PIL import Image as I, ImageOps
+from zipfile import ZipFile
+z=ZipFile('pipeline/deep/lorkarada.zip')
+a=I.new('RGBA',(128*10,128*16))
+for j,(fn,w,h,r,pivot,scale) in enumerate([('a9',48,64,[0,3,2,1],43,2.78),('spider',64,64,[2,1,0,3],52,2.08),('a207',64,64,[0,3,2,1],56,1.76),('a209',128,128,[0,3,2,1],101,1.33)]):
+ src=I.open(z.open(fn+'.png')).convert('RGBA')
+ for side,row in enumerate(r):
+  for k in range(10):
+   f=min(k,src.width//w-1)
+   cell=src.crop((w*f,h*row,w*(f+1),h*(row+1)))
+   box=cell.getbbox()
+   if not box:continue
+   u=64+round((box[0]-w/2)*scale);v=116+round((box[1]-pivot)*scale)
+   obj=cell.crop(box).resize((round((box[2]-box[0])*scale),round((box[3]-box[1])*scale)),I.Resampling.NEAREST)
+   assert u>=0 and v>=0 and u+obj.width<=128 and v+obj.height<=128,(j,k,row,u,v,obj.size)
+   a.alpha_composite(obj,(128*k+u,128*(4*j+side)+v))
+a.save('assets/bestiary.png')

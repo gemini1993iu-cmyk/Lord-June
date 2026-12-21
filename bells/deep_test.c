@@ -17,23 +17,32 @@ static void at(int i,int j,int dx,int dy){
 }
 static void flood(int i){
  // Test the actor's actual footprint every three world pixels.
- static byte seen[400*384];static int queue[400*384];int n=0,end=1;
- int start=(int)g.x/3+(int)g.y/3*400;memset(seen,0,sizeof seen);
+ static byte seen[640*640];static int queue[640*640];int n=0,end=1;
+ int start=(int)g.x/3+(int)g.y/3*640;memset(seen,0,sizeof seen);
  queue[0]=start;seen[start]=1;
  while(n<end){
   int c=queue[n++];
   for(int j=0;j<4;j++){
-   int a=c+(int[]){-400,400,-1,1}[j];
+   int a=c+(int[]){-640,640,-1,1}[j];
    if((unsigned)a>=sizeof seen||seen[a])continue;
-   int x=a%400*3,y=a/400*3;
+   int x=a%640*3,y=a/640*3;
    if(!solid(x,y)){queue[end++]=a;seen[a]=1;}
   }
  }
  for(int j=0;j<6;j++){
   int x=deepSites[i][j][0]/3,y=deepSites[i][j][1]/3;
-  assert(seen[y*400+x]);
+  assert(seen[y*640+x]);
  }
- fprintf(stderr,"Depth %d   %d reachable cells, all six sites connected.\n",i+1,end);
+ for(int j=0;j<patrolCount(i);j++){
+  int x=patrolSites[i][j][0]/3,y=patrolSites[i][j][1]/3;
+  assert(seen[y*640+x]&&scouts[j].hp>0);
+ }
+ for(int j=0;j<2;j++){
+  int x=stores[i][j][0]/3,y=stores[i][j][1]/3;
+  assert(seen[y*640+x]);
+ }
+ assert(end>100000);
+ fprintf(stderr,"Depth %d   %d reachable cells, all sites, patrols and stores connected.\n",i+1,end);
 }
 static void walkkey(int dir,int n){down[dir]=1;hold(n);down[dir]=0;}
 static void tactics(int i,int limit){
@@ -86,14 +95,32 @@ static void showcase(){
   g.slain=g.solved=(1<<i)-1;g.bones=g.glyphs=g.hoard=(2<<i)-1;
   g.maxhp=g.hp=i==5?4:3;
   enterDeep(i,0);g.face=0;
-  if(i==0||i==2||i==5){
+  if(i==0||i==4){
+   hold(23);int j=0;
+   g.x=scouts[j].hx;g.y=scouts[j].hy+104;
+   while(solid(g.x,g.y))g.y-=3;
+   g.face=0;hold(6);stillFrame(1400+i);
+   for(int f=0;f<99;f++){
+    if(f==18)stillFrame(1410+i);
+    if(f==57)stillFrame(1420+i);
+    int ranged=dist(g.x,g.y,scouts[j].x,scouts[j].y)>49;
+    frame(post<=0?(ranged?SHOOT:HIT):-1);
+   }
+   if(i==0){frame(JOURNAL);stillFrame(1430);hold(29);frame(JOURNAL);}
+   g.hp=g.maxhp;
+  }
+  if(i==2||i==5){
    at(i,2,-62,36);hold(24);walkkey(RIGHT,7);hold(24);stillFrame(1160+i);hold(17);
   }
-  at(i,4,0,61);fade=0;g.face=0;frame(-1);assert(pit.fighting);
+  at(i,4,0,61);fade=0;blade=0;post=0;g.face=0;frame(-1);assert(pit.fighting);
   hold(32);stillFrame(1170+i);
   while(fight.wind<=0)frame(-1);
   hold(6);stillFrame(1180+i);
-  if(i!=5)cutaway=65;
+  if(i==4){
+   down[FOCUS]=1;frame(AIM);hold(12);frame(AIM);hold(12);
+   stillFrame(1434);down[FOCUS]=0;fight.target=-2;
+  }
+  if(i!=5)cutaway=54;
   tactics(i,2400);
   if(i==5){
    at(i,4,2,50);hold(47);stillFrame(1190);
@@ -179,18 +206,55 @@ static void edgeCases(){
  assert(decodeRecord(&prior,offsetof(Save,glyphs))&&validRecord(&prior)&&!prior.hoard);
  confirmDeep=1;mode=TALE;pointControl(5,539,1);assert(!key[ACT]);pointControl(700,539,1);assert(key[ESC]);clearControls();confirmDeep=0;mode=GAME;
  at(0,5,0,24);frame(ACT);assert(g.zone==34&&!menu);
- at(0,4,0,89);hold(24);frame(SHOOT);hold(6);assert(g.beastHP<below[0].hp);
+ at(0,4,0,89);hold(24);frame(AIM);assert(fight.target==-1);frame(SHOOT);hold(6);assert(g.beastHP<below[0].hp);
  int hp=g.beastHP;assert(save(1));titlepage();assert(save(0));frame(ACT);assert(g.beastHP==hp);
  hold(20);at(0,4,0,36);g.hp=1;frame(SKIP);assert(g.hp==3);g.hp=1;hold(147);
  fprintf(stderr,"Defeat check %d hp enemy %d zone %d d %.2f wind %.2f menu %d\n",g.hp,g.beastHP,g.zone,landmark(0,0),fight.wind,menu);
  assert(g.hp==g.maxhp&&g.beastHP==below[0].hp&&landmark(0,0)<50);
  fprintf(stderr,"PASS shortcut confirmation, 4.1 save migration, locks, bow, wounded save, potion, defeat and restart.\n");
 }
+static void scoutChecks(){
+ startDeep();menu=0;g.briefed=1;
+ Save old=g;old.version=5120;old.hunted=old.coffers=~0u;
+ assert(decodeRecord(&old,544)&&validRecord(&old)&&!old.hunted&&!old.coffers);
+ assert(screened(-176,-64,0,-64)&&!screened(-176,0,0,0));
+ for(int i=0;i<6;i++){
+  enterDeep(i,0);hold(26);int mask=0;
+  for(int j=0;j<patrolCount(i);j++)mask|=1<<scouts[j].art;
+  assert(bitCount6(mask)>=3);
+  Scout q=scouts[0];hold(24);
+  assert(dist(q.x,q.y,scouts[0].x,scouts[0].y)>1);
+  for(int n=0;n<100;n++){
+   frame(-1);
+   for(int k=0;k<patrolCount(i);k++)assert(!solid(scouts[k].x,scouts[k].y));
+  }
+  for(int j=0;j<2;j++){
+   g.x=stores[i][j][0];g.y=stores[i][j][1]+20;int gold=g.gold;
+   frame(ACT);assert(menu==RECORD&&g.gold>gold);frame(ESC);
+   gold=g.gold;frame(ACT);assert(menu==RECORD&&g.gold==gold);frame(ESC);
+  }
+  enterDeep(i,0);hold(24);
+  g.x=scouts[0].x;g.y=scouts[0].y+43;assert(!solid(g.x,g.y));
+  for(int n=0;n<175&&scouts[0].hp;n++){if(post<=0)key[dist(g.x,g.y,scouts[0].x,scouts[0].y)>51?SHOOT:HIT]=1;frame(-1);}
+  fprintf(stderr,"Patrol %d. hp %d hunted %u menu %d d %.1f hp %d\n",i,scouts[0].hp,g.hunted,menu,dist(g.x,g.y,scouts[0].x,scouts[0].y),g.hp);
+  assert(!scouts[0].hp&&(g.hunted&1)&&!pit.fighting);
+  assert(save(1));assert(save(0));play(0);assert(!scouts[0].hp);
+  enterDeep((i+1)%6,0);enterDeep(i,0);assert(scouts[0].hp);
+ }
+ assert(g.coffers==4095);
+ enterDeep(5,0);hold(24);at(5,4,0,61);frame(-1);assert(pit.fighting);
+ hold(25);draw();
+ pointControl(bx(pack[1].x),by(pack[1].y)-43,1);assert(fight.target==1);
+ float clock=fight.clock;down[FOCUS]=1;hold(12);down[FOCUS]=0;
+ assert(fabsf(fight.clock-clock-.1f)<.01);
+ pack[2].chant=1;hurtPack(2,1);assert(!pack[2].chant);
+ fprintf(stderr,"PASS all patrols, wall masks, repeat visits, coffer persistence, targeting, focus, cover and cantor interruption.\n");
+}
 int main(int argc,char **argv){
  init();dt=1.f/24;
  if(argc>1&&!strcmp(argv[1],"preview")){
-  music=fopen("vigil.pcm","wb");assert(music);showcase();fclose(music);return 0;
+  music=fopen("underkeep.pcm","wb");assert(music);showcase();fclose(music);return 0;
  }
  if(argc>1){cutaway=-1;music=fopen("deep.pcm","wb");}
- tour();if(music)fclose(music);else {encounterCheck();edgeCases();}
+ tour();if(music)fclose(music);else {encounterCheck();edgeCases();scoutChecks();}
 }
