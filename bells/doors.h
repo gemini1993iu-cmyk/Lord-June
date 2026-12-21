@@ -69,7 +69,7 @@ static int travel(int z){
  int i=gateNear();if(i<0||!key[ACT]||blade>0)return 0;
  Passage a=doors[i];
  if(z==0&&g.guard==1){say("Finish the lesson with Sir Alden");return 1;}
- if(z==11&&a.to==1&&g.pass!=3){say(g.pass==1?"Speak with Hugh by the gate":"Show thy writ to Captain Brann");return 1;}
+ if(z==11&&a.to==1&&g.pass!=3){say(g.pass==1?"Speak with Hugh by the gate":"Show your writ to Captain Brann");return 1;}
  if(z==2&&a.to==3&&g.mission<3){say("Hear Chief Kirodu by the village well first");return 1;}
  if(z==1&&a.to==2&&g.mission<2)g.mission=2;
  zone(a.to,a.u,a.v,a.dir);

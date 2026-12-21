@@ -73,17 +73,17 @@ static int reading(){
  }else switch(n){
  case SIGN:head="By order of Kirodu";body="Cave of Lorkarada, north beyond the fields.\nNo herd shall graze upon the hill.";break;
  case ROAD:head="East to Mondu";body="Lost, a brown calf called Clover.\nBring word to Mara at the cattle shed.";break;
- case 27:head="A knight's rule";body="A knight may sleep at noon if he calls it a vigil.\n\n          Lord June";break;
- case 33:head="Royal decree";body="By mine own hand, let no man put turnips in a pie.\n\n          The King";break;
+ case 27:head="A warning";body="If I come to the door after midnight, ask which hand bears the scar.\n\n          Lord June";break;
+ case 33:head="Royal decree";body="Seal the ford at dusk. Record the missing. Bury no body without a name.\n\n          The King";break;
  case 49:head="The smith's order";body="One axle pin for Edrin. No charge.\nKeep a sample of the red clay on the wheel.";break;
  case 30:head="At the Ford";body="D     F sharp     A     E";margin="Press P in the chapel to play the bells. Try 1, 3, 5, 2.";break;
- case 31:head="Kitchen roll";body="Seven loaves for the hall. One for the nameless traveller.\n\nThus ends the tally.";margin="Each eighth loaf is his. Keep the old custom, even in the leanest winter.";break;
+ case 31:head="Burial roll";body="Seven crossed alive. The eighth held the ford until the water took him.";margin="His silver token lies between two lamps in Aster market. Lower it into the well at Mondu.";break;
  case 48:head="Spring tally";body="Mondu paid no cattle tithe this week. The collector found the pens locked from within.";margin="Send no man alone. The dogs refuse the road after dusk.";break;
  case 47:head="The royal clock";ex=0;body="At the sixth bell the east gate opens. At dusk the watch changes hands.";break;
- case 28:head="The kitchen pie";ex=1;break;
+ case 28:head="The charter leaf";ex=1;break;
  case 29:case 829:head="The ferryman's coin";item=6;break;
- case 32:head="A tiny sword";item=22;break;
- case 34:head="The eighth loaf";ex=3;break;
+ case 32:head="A broken blade";item=22;break;
+ case 34:head="The silver token";ex=3;break;
  case 35:head="The dealer's scales";ex=2;break;
  case 36:head="The eighth stroke";ex=10;break;
  case 50:head="Water of Aster";ex=5;body="Travellers may draw freely from this spring.";break;

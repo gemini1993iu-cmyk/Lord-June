@@ -4,10 +4,10 @@ case 90:dialog=j?91:92;return;
  case 18:case 821:if(!j&&g.song!=2){dialog=818;g.song=1;melody=0;return;}break;
  case 818:case 819:return;
  case 820:g.song=2;g.hp=++g.maxhp;sound(46,.51);say("Silver reed    +1 health");break;
- case 19:if(!j&&!g.loaf){g.loaf=1;sound(40,.44);say("A warm loaf    Find Captain Brann");}break;
+ case 19:if(!j&&!g.warningSent){g.warningSent=1;sound(40,.44);say("Sealed warning    Find Captain Brann");}break;
  case 20:if(!g.pin){if(j){dialog=822;return;}g.pin=1;sound(40,.44);say("A wheel pin    Find Edrin in the market");}break;
  case 21:if(g.pin==1){g.pin=2;g.gold+=6;g.potion=lo(3,g.potion+1);sound(39,.44);say("Wheel mended    +6 gold and a cordial");}break;
- case 22:if(g.loaf==1){g.loaf=2;g.potion=lo(3,g.potion+1);sound(39,.44);say("Bread delivered    A cordial from Brann");dialog=22;return;}
+ case 22:if(g.warningSent==1){g.warningSent=2;g.potion=lo(3,g.potion+1);sound(39,.44);say("Warning delivered    A cordial from Brann");dialog=22;return;}
  if(!(g.pass&1)&&g.guard==2&&g.mission){dialog=j?823:824;return;}break;
  case 823:dialog=824;return;
  case 824:g.pass|=1;sound(15,.22);break;
@@ -20,6 +20,6 @@ case 90:dialog=j?91:92;return;
  case 829:g.secret|=4;if(allFriends()){if(!known(ROLL)){g.lore|=1u<<ROLL;g.gold=lo(9999,g.gold+20);sound(46,.42);}dialog=FOUND_ROLL;return;}sound(47,.42);break;
  case 28:if(g.page<2){g.page=2;sound(40,.49);say("Charter leaf found    Return to the archivist");}break;
  case 30:if(!g.song)g.song=1;sound(42,.4);break;
- case 34:if(!j&&!g.vigil&&((g.secret&16)||g.ballad==2)){g.vigil=1;sound(40,.41);say("An eighth loaf    Carry it to the well in Mondu");}break;
+ case 34:if(!j&&!g.vigil&&((g.secret&16)||g.ballad==2)){g.vigil=1;sound(40,.41);say("Silver token    Carry it to the well in Mondu");}break;
  case 35:sound(72,.24);break;
  case 36:sound(66,.16);break;

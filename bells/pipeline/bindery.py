@@ -59,7 +59,7 @@ for r,col in [(24,'#573625'),(18,'#f7cf71'),(11,'#56c8b5')]:d.ellipse((240-r,240
 save(a.resize((160,160),1),'mariner')
 props=[(3,32,448,32,96),(11,320,800,32,32),(11,224,32,32,32),(11,192,800,32,32),(8,194,1408,125,95),(8,0,512,64,64),(8,0,416,64,64),(8,137,738,79,58),(8,192,160,63,35),(6,352,32,32,32),(8,265,198,26,93),(11,288,704,62,32)]
 for i,coords in enumerate(props):
- if i!=4:save(atlas(*coords),'ex%d'%i) # keep.py exports the overturned wain
+ if i not in (1,3,4):save(atlas(*coords),'ex%d'%i) # keep.py exports the overturned wain
 save(trim(Image.open(src/'bell.png').convert('RGBA')).resize((38,38),1),'ex12')
 for i,c in enumerate([(9,0,352,64,64),(12,425,1024,54,32),(8,0,1216,156,96),(3,96,224,64,96),(12,64,800,64,64),(8,192,192,31,97),(8,192,160,33,32)],13):save(atlas(*c),'ex%d'%i)
 # Align the grip of each diagonal inventory sprite with the hand.

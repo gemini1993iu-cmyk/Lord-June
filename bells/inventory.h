@@ -47,7 +47,7 @@ static void packInput(){
   int cost=customItem(design()).cost-(g.favour[3]>=2?3:0);
   if(owns(CUSTOM)&&design()==g.pattern){response="Already forged";return;}
   if(g.gold<cost){response="Too little gold";return;}
-  if(owns(CUSTOM)&&!replaceAsk){replaceAsk=1;response="E again to reforge thy weapon";return;}
+  if(owns(CUSTOM)&&!replaceAsk){replaceAsk=1;response="E again to reforge your weapon";return;}
   g.gold-=cost;g.pattern=design();g.owned|=1u<<CUSTOM;
   if(!readyItem(CUSTOM))equipItem(CUSTOM);
   sound(12,.56);sound(39,.32);closeTalk();say("Weapon forged and equipped");return;
@@ -65,7 +65,7 @@ static void packInput(){
  if(!key[ACT]&&!key[HIT])return;
  if(trading()){
   if(!key[ACT])return;
-  if(owns(id)){response="Already in thy keeping";return;}
+  if(owns(id)){response="Already in your keeping";return;}
   if(g.gold<a.cost){response="Too little gold";return;}
   g.gold-=a.cost;
   if(id==OAK)g.stowed|=4;else g.owned|=1u<<id;
@@ -181,7 +181,7 @@ static void inventory(){
    text(11,405,y-68,((char*[]){"I    Choose a pattern","II    Select a metal","III    Bind a rune"})[j],j==sel?GOLD:SILVER);
    for(int i=0;i<3;i++)tile(458+i*112,y,95,art[j*3+i],sel==j&&recipe[j]==i,recipe[j]==i,0,options[j][i]);
   }
-  center(11,570,561,owns(CUSTOM)?"Reforge thy commission":"One weapon, made to order",GOLD);
+  center(11,570,561,owns(CUSTOM)?"Reforge your commission":"One weapon, made to order",GOLD);
  }else{
   int tabs[]={70,59,34,65,48,0,71};
   for(int j=0;j<(store?5:7);j++){
@@ -252,7 +252,7 @@ static void inventory(){
  if(packHelp){
   box(0,0,W,H,0x0c0b12,198);rect(240,184,672,280,0x94806b);rect(244,188,664,272,0x221c24);
   center(13,576,236,smith?"The smith's craft":"Outfit Lord June",GOLD);
-  wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to thy name. Reforging replaces it and keeps its edge rune.":"Use the arrows or click an item. Press E or click again to confirm. A green diamond means equipped. Green ticks compare thy gear. Use B after a parry or dodge.",585,30,CREAM,1);
+  wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to your name. Reforging replaces it and keeps its edge rune.":"Use the arrows or click an item. Press E or click again to confirm. A green diamond means equipped. Green ticks compare your gear. Use B after a parry or dodge.",585,30,CREAM,1);
   center(11,576,426,"E    Return",GOLD);
  }
 }

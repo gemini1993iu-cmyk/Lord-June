@@ -1,4 +1,4 @@
-Current release · [Build 2.11.0 guide, tests and handoff](BUILD2110.md)
+Current release · [Build 3 guide, tests and handoff](BUILD3.md)
 
 The older notes below document Build 2.5.
 

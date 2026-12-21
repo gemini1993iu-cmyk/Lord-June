@@ -1,36 +1,26 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 2.11.0 · Chapter I
+## The Bells of Melior · Build 3 · Chapter I
 
-[Build 2.11.0 changes and handoff](bells/notes/BUILD2110.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Nightwatch.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD3.md)
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Player guide**](bells/README.md) · [**Prologue**](bells/release/Melior.mp4) · [**Gameplay**](bells/release/Road-to-Mondu.mp4)
+Save the HTML, open it in a browser and choose **Download Build 3**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-Save the launcher and open it in a browser. Select **Download Build 2.11.0** for the offline Windows x64 game. The launcher verifies the EXE against its release hash. The EXE is unsigned.
+A messenger arrives barefoot at the castle. Two guards stand watch at the east gate, though the royal ledger records both men dead. In the village of Mondu a cow answers its bell from beneath the hill.
 
-[Watch the 46-second High Gallery tour](bells/release/High-Gallery.mp4)
+![Lord June in sun plate beside the royal coach](bells/tools/art/sunplate.webp)
 
-Press **E** by the four portraits upstairs. After their first errands, return to Orin, Linnet, Bess and Hobb. **Tab → Journal** shows what each friend needs next. The King’s Hall has new candlelit tables, and five cargo wagons now stand along the route from the castle to Mondu.
+**I** opens the inventory. Armour, mantle, bow, shield and the weapon in June’s hand now appear on him. The smith accepts commissions. Armouries carry ready-made equipment. **Tab → Options → Controls** shows the illustrated key guide.
 
-![The Queen of the Loaves in the High Gallery](bells/tools/art/yseld.webp)
+**E** lets June approach an animal. Greet the market cat or feed Thistle in the lower court. Buy portions at the feed crates. The animals respond to footsteps, feeding and greetings through the effects channel.
 
-[Watch the 30-second animal and river preview](bells/release/Along-the-Leat.mp4)
+Read the four portraits in the High Gallery. Speak to Bess about the death roll. Come back to Orin, Linnet, Bess and Hobb after their first errands to build trust. **Tab → Journal** tracks the investigation.
 
-Press **E** at the feed crates in the lower court, north Aster or south Mondu. Buy apple slices, cooked fish or grain for one gold each. Approach an animal and press **E** to feed it or give it a name. The two horses already have names. **I** opens the pack.
+![Queen Yseld of Ash](bells/tools/art/yseld.webp)
 
-[Watch the pause menu](bells/release/Pause.mp4)
+[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD3.md)
 
-Press **Tab** or **Esc** during exploration or combat. Use the arrows and Enter or click a row. **Save** has three slots separate from the autosave. **Load** can restore any of the four. During a fight **Retry** returns to the safe checkpoint.
-
-![Pause menu on the King’s Way](bells/tools/art/pause.webp)
-
-This chapter follows teal-hooded June through three castle levels, Aster market, the east gate, the King’s Way and Mondu. Use E at doors and stairs in either direction.
-
-The current source lives in [bells/](bells/). A local checkout also works offline. Run `python3 bells/tools/restore.py` for the EXE or `python3 bells/tools/page.py` for a single HTML file containing all five previews and the game.
-
-[Developer handoff](bells/notes/HANDOFF.md) · [Test record](bells/notes/QA.md) · [Media notes](bells/notes/RESEARCH.md)
-
-![June in his quarters](bells/notes/Teal-Hood.png)
+Run `python3 bells/tools/restore.py` to recover the Windows game and 490 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with both previews.
 
 ### Bells 2.0 archive
 

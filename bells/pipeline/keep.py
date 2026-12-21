@@ -155,16 +155,41 @@ def door(x,royal=False):
 def lightwindow(x,y=119):
  wall(x,y,3,4,15,1,2,(49,96))
  glow(x,y-45,121,(29,47,64))
-def wagon(i,x,y,width,tilt=False):
- a=Image.open(f'pipeline/wains/wain{i}.png').convert('RGBA')
+# Five independent drawings from the LPC medieval atlas. Keep each with its
+# owner and use the same cutout for an inspection as for the physical prop.
+vehicles={
+ 'royal coach':(196,1280,318,1386),
+ 'dray':(224,704,288,764),
+ 'porter':(18,764,128,800),
+ 'wreck':(192,1408,319,1480),
+ 'hay':(135,739,217,796)
+}
+seen=set()
+def transport(key,x,y,width):
+ assert key not in seen
+ seen.add(key)
+ a=sheets[8].crop(vehicles[key]);a=a.crop(a.getbbox())
+ if key=='royal coach':
+  # The green hood above the canvas is the alternate covering in this kit.
+  a.alpha_composite(sheets[8].crop((199,1248,313,1280)),(0,0))
+  a=hue(a,.92,.97,1.05)
+  # Royal standard fixed to the passenger door.
+  a.alpha_composite(tex(11,13,41,1,2,(20,39)),(48,33))
+  a.save('assets/relic9.png')
+ if key=='porter':
+  # The porter's low bed carries cut wood to the fires of the guild street.
+  load=sheets[8].crop((454,645,508,701))
+  loaded=Image.new('RGBA',(a.width,a.height+40))
+  loaded.alpha_composite(load,(14,0));loaded.alpha_composite(a,(0,40))
+  a=loaded
+ if key=='wreck':
+  a=hue(a,.85,.86,.99).rotate(-13,expand=True)
+  a.save('assets/ex4.png')
  a=a.resize((width,round(width*a.height/a.width)),0)
- a=hue(a,1.1,.85,.73)
- if tilt:a=a.rotate(-9,expand=True)
- a.info['asset']=f'Wain {i}'
- object(a,x,y,32,.84)
- # Include the chassis. A player may approach the projecting shafts from either side.
- hit(x-width//4,y-min(55,a.height-5),width//2,min(55,a.height-5)-4)
- if tilt:a.save('assets/ex4.png')
+ a.info['asset']='LPC '+key
+ object(a,x,y,min(31,a.height),.65)
+ wheelbase=min(62 if key=="porter" else 56,a.height-4)
+ hit(x-width//4,y-wheelbase,width//2,wheelbase-3)
 def topiary(x,y,h):
  # LPC castle_2 ends half way through a pot. The complete specimen,
  # including the porcelain foot, lives in column 2 of the LPC object kit.
@@ -251,7 +276,7 @@ for x in [143,340]:glow(x,138,126,(99,42,6))
 for x in (462,504):prop(x,144,14,1,3,1,3,(42,117))
 place(fragment('Barrels',3,0,2,2),596,169,81,35)
 prop(162,263,20,3,3,3,2,(180,103))
-for x,y,u,v in [(109,231,4,25),(155,228,10,25),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(32,32))
+for x,y,u,v in [(109,231,4,25),(155,228,7,0),(207,232,6,25)]:wall(x,y,11,u,v,1,1,(32,32))
 prop(564,344,8,0,34,4,3,(155,113))
 wall(518,307,11,7,0);wall(591,308,19,3,2);wall(615,301,19,5,2)
 
@@ -292,7 +317,7 @@ for x in (75,273,620,821):wall(x,109,7,18,3,1,1,(42,64))
 prop(137,400,8,9,20.42,2.06,3.6)
 prop(221,409,8,3,21.4,3,1.6)
 place(fragment('Barrels',2,0,1,2),302,403,45,14)
-wagon(10,668,407,152)
+transport('royal coach',668,407,146)
 place(fragment('Chests',3,1),550,409,47,12)
 flag(301,118,10);flag(594,118,11)
 mat(400,299,3,4,(.86,.88,.92))
@@ -324,7 +349,7 @@ for x in (162,542):
  for y in (326,398):prop(x+(76 if x<352 else -76),y,20,2,1,1,2,(23,70),44)
  wall(x,319,11,10,13,1,2,(29,58))
  glow(x,271,88,(70,32,8))
-for x,y,u,v in [(141,333,5,25),(181,335,1,25),(150,367,6,25),(180,366,3,23),
+for x,y,u,v in [(141,333,5,25),(181,335,1,25),(150,367,6,0),(180,366,3,23),
  (525,332,6,0),(562,336,6,2),(521,371,7,2),(565,372,10,2)]:
  wall(x,y,11,u,v,1,1,(31,31))
 for x in (73,631):
@@ -378,17 +403,23 @@ for x in (230,365):topiary(x,236,76)
 prop(521,221,8,2,14);prop(877,222,8,3,14)
 prop(126,248,8,0,16,2,2,(86,84))
 for x in [412,435]:prop(x,249,8,2,14)
-prop(962,252,8,4.2,23.1,2.69,1.9)
-wagon(13,1192,254,161)
+prop(962,252,8,0,20.25,1.95,2.5,(65,84))
+transport('dray',1192,254,124)
 prop(1301,254,8,13,45)
 place(fragment('Barrels',0,0,1,2),1630,219,43,12)
-# One public bread board and the scrap scales retain their quest approaches.
+# One memorial table and the scrap scales retain their quest approaches.
 prop(209,484,8,0,34,4,3,(158,105))
-for k in range(7):place(fragment('bread-pastry',1+k,0),157+(k%4)*32,417+(k//4)*25,26)
-place(fragment('bread-pastry',5,1),254,442,27)
+# The ferryman's votive is laid out between the chapel lamps.
+place(fragment('Lighting',0,3),166,435,34)
+place(fragment('Lighting',0,3),249,435,34)
+votive=Image.open('assets/icon53.png').convert('RGBA')
+object(votive.resize((35,35),0),205,447,0,0)
+for q in (166,249):glow(q,403,47,(64,26,8))
+tex(11,7,0).save('assets/ex1.png')
+votive.save('assets/ex3.png')
 prop(433,492,11,3,0,2,2,(74,72),43)
 place(fragment('Barrels',1,0,1,2),386,493,41,17)
-wagon(6,570,500,154)
+transport('porter',570,500,141)
 for x in (730,922):prop(x,487,7,17,4,1,2,(47,93))
 prop(827,488,8,0,18,2,2,(111,113))
 for x in (664,1581):place(fragment('Planters',1,0,1,3),x,504,53,12)
@@ -435,6 +466,7 @@ while True:
  if name.startswith(('solid','zone')):base[name]=Image.open(io.BytesIO(raw[p:p+size]))
  p+=(size+3)&~3
 for z in (1,2,3):
+ Z=z
  if z!=3:base[f"zone{z}.png"]=Image.open("pipeline/wood.png" if z==1 else "pipeline/village.png")
  img=base[f'zone{z}.png'].convert('RGBA');W,H=img.size
  m=np.array(base[f'solid{z}.png'].convert('L'))[:H,:W] if z==3 else np.zeros((H,W),dtype=np.uint8)
@@ -446,7 +478,7 @@ for z in (1,2,3):
   hit(742,192,117,58);hit(715,230,22,23);hit(124,350,90,32)
   # A slipped load rests just beyond the thrown wheel.
   depth_start(W,H)
-  wagon(3,815,251,142,True)
+  transport('wreck',815,251,143)
   for x,y,t in [(725,253,tex(8,13,45)),(1241,254,tex(8,5,2,1,2)),(169,418,Image.open('assets/ex10.png'))]:
    t=t.crop(t.getbbox());u=x-t.width//2
    depth.paste((0,y>>8,y&255),(u,y-t.height,u+t.width,y),t.getchannel('A'))
@@ -470,7 +502,8 @@ for z in (1,2,3):
   hit(0,410,W,H-410)
   hit(0,398,312,19);hit(402,392,276,22);hit(837,393,379,22)
   hit(390,410,294,24)
-  wagon(14,356,247,128)
+  transport('hay',356,247,102)
+  assert seen==set(vehicles)
   depth_save(2)
 
  else:
@@ -752,7 +785,7 @@ print(len(ledger),'buildings,',len(audit),'pairs, maximum',max(audit)[0])
 assert max(audit)[0]<=1
 
 # Inspection art is drawn from the very same sprites as the world objects.
-for n,a in enumerate([fragment('Chests',2,0),tex(11,14,0),tex(11,6,25),
- tex(9,7.25,2,2,3),tex(8,13,45),Image.open('pipeline/wains/wain10.png'),tex(11,10,2),
+for n,a in enumerate([fragment('Chests',2,0),tex(11,14,0),tex(11,6,0),
+ tex(9,7.25,2,2,3),tex(8,13,45),Image.open('assets/relic9.png'),tex(11,10,2),
  fragment('Chests',1,0),tex(18,3,3,3,1)],4):
  a.crop(a.getbbox()).save(f'assets/relic{n}.png')

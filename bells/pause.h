@@ -149,7 +149,7 @@ static void pauseInput(){
  }else if(pm.panel==P_SETTINGS){
   if(r==3)muted=!muted;
   if(r==4)requestScreen=1;
-  if(r==5)pauseBack();
+  if(r==5)pauseFeedback("Use the arrow keys to choose an option.");
  }else if(pm.panel==P_BOOK)pauseBack();
 }
 static const char *pauseLabel(int row){
@@ -168,7 +168,7 @@ static const char *pauseLabel(int row){
  }
 }
 static const char *pauseHint(){
- static const char *notes[]={"Return to the adventure.","Inspect items and change equipment.","Review thy errands and discoveries.","Keep a record of thy journey.","Return to a saved moment.","Adjust the sound and display.","Return to the title screen.","Close the game."};
+ static const char *notes[]={"Return to the adventure.","Inspect items and change equipment.","Review your errands and discoveries.","Keep a record of your journey.","Return to a saved moment.","Adjust the sound and display.","Return to the title screen.","Close the game."};
  if(pm.feedback>0)return pm.message;
  if(pm.panel==P_CONFIRM){
   if(pm.confirm==OVERWRITE)return "Replace the existing save?";
@@ -179,7 +179,7 @@ static const char *pauseHint(){
  }
  if(pm.panel==P_HOME)return pm.row==WRITE&&danger()?"Return to the last safe checkpoint.":notes[pm.row];
  if(pm.row==pauseCount()-1)return "Return to the previous menu.";
- if(pm.panel==P_SETTINGS)return pm.row==5?"Select to return to the menu.":pm.row<3?"Left and right adjust the volume.":"Select to switch on or off.";
+ if(pm.panel==P_SETTINGS)return pm.row==5?"Arrow keys also move June. Enter also confirms.":pm.row<3?"Left and right adjust the volume.":"Select to switch on or off.";
  if(pm.panel==P_BOOK)return "Select to return to the previous menu.";
  if(pm.panel==P_WRITE)return pm.status[pm.row+1]?"Select to replace this save.":"Save progress in this slot.";
  return pm.status[pm.row]==1?"Select to load this save.":pm.status[pm.row]?"This save cannot be read.":"This slot is empty.";

@@ -4,8 +4,8 @@ static char draft[16],answer[96];
 static void tendOpen(int id){
  tending=petAt(id);menu=4;choice=naming=walking=0;answer[0]=0;
  if(tending<0)sound(15,.2);
- else if(tending==11)sound(64,.15);
- else if(id==67&&g.pin==2)strcpy(answer,"The pin holds fast. The bay is ready.");
+ else animalCall(tending,APPROACH);
+ if(id==67&&g.pin==2)strcpy(answer,"The pin holds fast. The bay is ready.");
 }
 static void petType(int c){
  size_t n=strlen(draft);
@@ -35,11 +35,11 @@ static void tendInput(){
  if(!key[ACT])return;
  if(i<0){
   Item a=item(APPLE+choice);
-  if(g.feed[choice]>=9)strcpy(answer,"Nine portions will fill thy pouch.");
-  else if(g.gold<a.cost)strcpy(answer,"Thou hast too little gold.");
+  if(g.feed[choice]>=9)strcpy(answer,"Nine portions will fill your pouch.");
+  else if(g.gold<a.cost)strcpy(answer,"You have too little gold.");
   else{
    g.gold-=a.cost;g.feed[choice]++;save(1);sound(39,.24);
-   sprintf(answer,"Packed %s    /    %d in thy pouch",a.name,g.feed[choice]);
+   sprintf(answer,"Packed %s    /    %d in your pouch",a.name,g.feed[choice]);
   }
  }else if(choice==0){
   int k=pens[i].food-APPLE;
@@ -48,13 +48,13 @@ static void tendInput(){
   else{
    g.feed[k]--;if(g.meals[i]<255)g.meals[i]++;
    herd[i].eating=3;herd[i].rest=0;herd[i].dir=g.x<herd[i].x?-1:1;
-   sound(17,.18);save(1);say((char*)pens[i].reaction);menu=choice=0;
+   animalCall(i,CHEW);save(1);say((char*)pens[i].reaction);menu=choice=0;
   }
  }else if(choice==1){naming=1;strcpy(draft,g.petName[i]);answer[0]=0;}
  else{
   int id=pens[i].id;
-  say((char*)(id>=67&&id<=71?encounter[id-67]:"The beast watches thee in peace."));
-  herd[i].rest=1.8;menu=choice=0;sound(18,.11);
+  say((char*)(id>=67&&id<=71?encounter[id-67]:"The beast watches you in peace."));
+  herd[i].rest=1.8;menu=choice=0;animalCall(i,GREET);
  }
 }
 static void tendDraw(){
@@ -65,7 +65,7 @@ static void tendDraw(){
  title(6,576,155,shop?"The feed merchant":petTitle(i),GOLD);
  center(12,882,139,"x",SILVER);
  if(naming){
-  center(2,576,243,"What wilt thou call this creature?",MILK);
+  center(2,576,243,"What will you call this creature?",MILK);
   ribbon(342,278,468,59,239);
   sprintf(b,"%s_",draft);center(6,576,307,b,MINT);
   center(2,576,390,"Enter    Keep this name",GOLD);

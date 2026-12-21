@@ -1,8 +1,6 @@
 """Generate the self-contained local Windows launcher and preview gallery."""
 import base64, json, os, sys
 from pathlib import Path
-from footage import restore
-restore()
 from hashlib import sha256
 os.chdir(Path(__file__).resolve().parents[1])
 def encode(b):
@@ -33,5 +31,5 @@ text=text.replace('@size@',str(round(m["bytes"]/1e6,1)))
 Path('out').mkdir(exist_ok=True)
 data=''.join('<script type="application/octet-stream" id="d%d">%s</script>'%(i,encode(b)) for i,b in enumerate(media))
 output=Path('out/Lord-June-Download.html')
-output.write_text(text.replace('@note@','Includes the game and all five previews. Works offline.').replace('@data@',data))
+output.write_text(text.replace('@note@','Includes the game and both previews. Works offline.').replace('@data@',data))
 print(output,output.stat().st_size)

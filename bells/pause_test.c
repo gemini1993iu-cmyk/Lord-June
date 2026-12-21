@@ -15,7 +15,7 @@ static void point(int r){
  pausePoint(pauseEnd(r)-30,pauseY(r),1);frame(-1);
 }
 static void setup(){
- play(1);g.watch=1;g.gear=4;g.guard=2;g.mission=1;g.loaf=2;g.pin=2;g.page=3;g.potion=2;
+ play(1);g.watch=1;g.gear=4;g.guard=2;g.mission=1;g.warningSent=2;g.pin=2;g.page=3;g.potion=2;
  zone(1,481,301,2);fade=0;headtime=0;
 }
 static void capture(int n){if(!filmMode){draw();grab(n);}}

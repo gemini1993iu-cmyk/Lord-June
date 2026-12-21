@@ -62,16 +62,17 @@ static void fullscreen(){
  SetWindowPos(win,HWND_TOP,prior.left,prior.top,prior.right-prior.left,prior.bottom-prior.top,SWP_FRAMECHANGED);}
 }
 static HWAVEOUT device;
-#define BS 480
-static short samples[5][BS*2];
-static WAVEHDR blocks[5];
+#define BS 576
+#define QUEUE_DEPTH 6
+static short samples[QUEUE_DEPTH][BS*2];
+static WAVEHDR blocks[QUEUE_DEPTH];
 static void pump(){
  static int pos=0;
  if(!device)return;
- for(int i=0;i<5;i++){
+ for(int i=0;i<QUEUE_DEPTH;i++){
  WAVEHDR *b=blocks+pos;if(b->dwFlags&WHDR_INQUEUE)break;
  if(active)audio(samples[pos],BS);else memset(samples[pos],0,sizeof samples[pos]);
- waveOutWrite(device,b,sizeof *b);pos=(pos+1)%5;
+ waveOutWrite(device,b,sizeof *b);pos=(pos+1)%QUEUE_DEPTH;
  }}
 int WINAPI WinMain(HINSTANCE inst,HINSTANCE prev,LPSTR cmd,int show){
  SetProcessDPIAware();

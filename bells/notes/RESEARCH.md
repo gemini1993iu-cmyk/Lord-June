@@ -1,3 +1,5 @@
+Current release · [Build 3 sources and handoff](BUILD3.md)
+
 # Build 2.5 art and sound sources
 
 ## The game

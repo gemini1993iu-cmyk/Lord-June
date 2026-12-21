@@ -1,27 +1,22 @@
 # The Legend of Lord June
-## The Bells of Melior · Chapter I · Build 2.11.0
 
-[The High Gallery, royal household and 2.11.0 handoff](notes/BUILD2110.md)
+## The Bells of Melior · Build 3 · Chapter I
 
-For twelve generations Mondu’s bell called the herd home. Last night the twelfth cow answered from under the hill.
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Nightwatch.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD3.md)
 
-[Download the HTML launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) and open the saved file in a browser. Choose **Download Build 2.11.0** and run the unsigned Windows x64 EXE. The launcher fetches the build from this repository and verifies the file. The game itself works offline.
+Save the HTML, open it in a browser and choose **Download Build 3**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-[Watch the 46-second High Gallery tour](release/High-Gallery.mp4)
+A messenger arrives barefoot at the castle. Two guards stand watch at the east gate, though the royal ledger records both men dead. In the village of Mondu a cow answers its bell from beneath the hill.
 
-Press **E** by the four portraits upstairs. After their first errands, return to Orin, Linnet, Bess and Hobb. **Tab → Journal** shows what each friend needs next. The King’s Hall has new candlelit tables, and five cargo wagons now stand along the route from the castle to Mondu.
+![Lord June in sun plate beside the royal coach](tools/art/sunplate.webp)
 
-![The Queen of the Loaves in the High Gallery](tools/art/yseld.webp)
+**I** opens the inventory. Armour, mantle, bow, shield and the weapon in June’s hand now appear on him. The smith accepts commissions. Armouries carry ready-made equipment. **Tab → Options → Controls** shows the illustrated key guide.
 
-[Watch the 30-second animal and river preview](release/Along-the-Leat.mp4)
+**E** lets June approach an animal. Greet the market cat or feed Thistle in the lower court. Buy portions at the feed crates. The animals respond to footsteps, feeding and greetings through the effects channel.
 
-Press **E** at the feed crates in the lower court, north Aster or south Mondu. Buy apple slices, cooked fish or grain for one gold each. Approach an animal and press **E** to feed it or give it a name. The two horses already have names. **I** opens the pack.
+Read the four portraits in the High Gallery. Speak to Bess about the death roll. Come back to Orin, Linnet, Bess and Hobb after their first errands to build trust. **Tab → Journal** tracks the investigation.
 
-[Watch the prologue](release/Melior.mp4) · [Watch the walk to Mondu](release/Road-to-Mondu.mp4) · [Developer handoff](notes/HANDOFF.md) · [Tests](notes/QA.md) · [Asset sources](notes/RESEARCH.md)
-
-[Watch the new pause menu](release/Pause.mp4) · [Inventory and forges](notes/BUILD280.md)
-
-![Pause menu in the hall](tools/art/hallmenu.webp)
+![Queen Yseld of Ash](tools/art/yseld.webp)
 
 ### First morning in Aster
 
@@ -49,10 +44,10 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 2.11.0 reads saves from 2.6 through 2.10 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 3 reads saves from 2.6 through 2.11.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 
-From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with all five previews. It joins the original gameplay capture from `release/footage/`. The older three-part game remains available through `python3 restore.py`.
+From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with both previews. The older three-part game remains available through `python3 restore.py`.
 
-![The throne dais](tools/art/audience.webp)
+![Illustrated controls](tools/art/controls.webp)

@@ -1,8 +1,6 @@
 """Build the small HTML front page. No embedded EXE, videos or JS download API."""
 import json
 from pathlib import Path
-from footage import restore
-restore()
 from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -14,16 +12,18 @@ out.mkdir(exist_ok=True)
 manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
-    ('High-Gallery.mp4','The fourth lock','court','0:46','Explore the hall and the wagon routes, then solve Orin’s portrait puzzle'),
-    ('Along-the-Leat.mp4','Along the leat · 2.10','thistle','0:30','Feed Thistle, name a stray and listen by the river'),
-    ('Pause.mp4','The pause menu · Archive','pause','0:17','Journal, manual save slots and audio controls'),
-    ('Melior.mp4','The war of Melior','battle','1:08','Eight illustrated leaves under moonlight'),
-    ('Chapter-One.mp4','The road to Mondu · Archive','audience','3:16','A commission, a bow purchase and a duel on the King’s Way'),
+    ('Nightwatch.mp4','The false muster','sunplate','0:54','Try on armour, greet the animals and follow a forged death roll to court. Gear is unlocked for this tour.'),
+    ('Build3-Prologue.mp4','The war of Melior','battle','1:08','Listen for the bell beneath the hill in the remixed prologue.'),
 ]
-scenes = [('court','The cloth of estate'),('yseld','Queen Yseld of Melior'),('carriages','Edrin’s spare wheel'),('friends','A trusted friend'),('courtwain','The court wain'),('lute','The returning air'),('newroad','A bell on the King’s Way'),('croftwain','Delivery to Mondu'),('orin','The fourth lock'),('planter','Aster’s north row'),('pause','The King’s Way at rest'),('errands','Castle errands'),('thistle','Thistle, the grey mare'),('grain','The feed merchant'),('mouser','A name for the mouser'),('pantry','The castle kitchen'),('ink','The scribe’s desk'),('blades','The weapon racks'),('bay','Bracken in Aster'),('ford','At the water’s edge'),('records','Saving a journey'),('options','Audio and display'),('hallmenu','The King’s Hall menu'),('demon','Hagaraga'),('omnia','The prayer to Omnia'),('fullpack','Loadout with all stock unlocked'),('forgework','Designing a steel hammer'),('shop','West Armoury'),('commission','June’s new hammer'),('mill','Water along the south bank'),('paddock','The west croft'),('inventory','Stowing the oak shield'),('bells','Chapel arrangement'),('duelfield','The highwayman'),('stag','Stag chamber'),('loft','Loft at the Bell'),('stalls','Guild street in Aster'),('trade','Moon Apothecary'),('royalforge','Royal Forge'),('inn','Brass Hart Inn'),('storefront','Mondu lane'),('loom','Wool & Linen'),('armoury','Oak & Iron'),('reading','Kitchen ledger'),('letter','A knight’s rule'),('clock','The royal clock'),('music','At the Ford'),('wagon','The abandoned cart'),('seal','The Force of Amina'),('return','Rebuilding Mondu'),('quarters','June’s quarters'),
-          ('summons','The summons'),('gallery','High gallery'),('stairs','Crown landing'),('audience','The King’s Hall'),('duel','The lesson'),
-          ('capital','Aster market'),('carter','Edrin’s wagon'),('forest','Omnia’s spring'),('road','The stranger'),('village','The well at Mondu')]
-
+scenes = [
+    ('equipped','June’s equipment'),('yseld','Queen Yseld of Melior'),('controls','Illustrated controls'),
+    ('staff','Ash staff'),('hide','Tanned hide and axe'),('ringmail','Mail and kite shield'),
+    ('sunplate','Sun plate and amber mantle'),('mare','Thistle in the lower court'),('purr','The market cat'),
+    ('warning','Bess’s warning'),('roll','The death roll'),('decree','Royal decree'),
+    ('dray','Edrin’s market dray'),('timber','The firewood barrow'),('hay','Mondu hay cart'),
+    ('wreck','The broken wagon'),('votive','The memorial table'),('token','The ferryman’s token'),
+    ('demon','Hagaraga'),('omnia','Omnia answers'),('seal','The Force of Amina'),
+]
 def build():
     data = b''.join((release / part['file']).read_bytes() for part in manifest['parts'])
     if sha256(data).hexdigest() != manifest['sha256']:
@@ -56,7 +56,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/cover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 2.11.0</button>','Download Build 2.11.0</a>')
+    html = html.replace('Download Build 3</button>','Download Build 3</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

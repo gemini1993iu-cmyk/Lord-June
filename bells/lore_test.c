@@ -57,7 +57,7 @@ static void tour(){
 int main(int argc,char **argv){
  init();play(1);dt=1.f/24;g.watch=1;g.mission=1;g.guard=2;
  for(int k=0;k<4;k++){visit(k);choose(1);while(dialog)choose(0);assert(!g.favour[k]);}
- g.page=3;g.song=g.pin=g.loaf=2;
+ g.page=3;g.song=g.pin=g.warningSent=2;
  for(int k=0;k<4;k++){visit(k);choose(1);assert(!g.favour[k]);}
  if(argc>1){music=fopen("lore.pcm","wb");assert(music);}
  int start=g.gold;tour();
@@ -70,7 +70,7 @@ int main(int argc,char **argv){
  go(7,497,239);enter(90);choose(0);assert(dialog==LUTE_KEYS);
  frame(UP);assert(dialog==WRONG_NOTE);choose(0);choose(0);frame(DOWN);frame(RIGHT);shot(875);frame(LEFT);frame(UP);
  assert(dialog==RIGHT_NOTE&&known(AIR));choose(0);
- inspect(92,8,318,183);assert(!known(OVEN));
+ inspect(92,8,318,183);assert(!known(HEARTH));
  inspect(91,0,161,424);inspect(92,8,318,183);
  inspect(93,10,1300,295);inspect(94,13,668,421);
  for(int k=1;k<4;k++){
@@ -82,7 +82,7 @@ int main(int argc,char **argv){
  go(8,538,208);int gold=g.gold;assert(nearest()==65);frame(ACT);assert(g.gold==gold-1&&g.snacks[1]==1);
  go(15,320,268);enter(38);gold=g.gold;int price=customItem(design()).cost;frame(ACT);assert(g.gold==gold-price+3);
  go(0,554,425);enter(95);choose(0);assert(dialog==BOARD_LOSS);choose(0);choose(1);assert(dialog==BOARD_WIN);choose(0);
- go(4,125,313);enter(96);choose(0);assert(dialog==FOUND_SHOE);choose(0);
+ go(4,125,313);enter(96);choose(0);assert(dialog==FOUND_SIGNET);choose(0);
  go(5,450,202);gold=g.gold;
  for(int i=0;i<2;i++){enter(29);choose(1);choose(0);assert(dialog==FOUND_ROLL);shot(876);choose(0);assert(g.gold==gold+20);}
  assert(extraCount()==4);

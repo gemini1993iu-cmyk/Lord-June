@@ -10,7 +10,7 @@ static void buy(int i){
  if(g.gold<price)say("Too little gold");
  else if(n==0&&g.potion>=3)say("All three vials are full");
  else if(n==4&&g.hp>=g.maxhp)say("Already rested");
- else if(n&&n!=4&&((g.gear|g.stowed)&(1<<n)))say("Already in thy keeping");
+ else if(n&&n!=4&&((g.gear|g.stowed)&(1<<n)))say("Already in your keeping");
  else{
   g.gold-=price;
   if(n==0)g.potion++;

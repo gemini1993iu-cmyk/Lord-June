@@ -129,7 +129,7 @@ static void errands(){
  cross(7,720,159);speak(18,367,268);press(ACT,3.6);assert(dialog==819);
  press(UP,.15);press(LEFT,.15);press(RIGHT,.15);press(DOWN,.15);finish(0,0);assert(g.song==2);
  cross(12,321,461);cross(13,448,439);cross(8,176,159);
- speak(19,370,290);finish(0,0);assert(g.loaf);
+ speak(19,370,290);finish(0,0);assert(g.warningSent);
  speak(28,151,288);finish(0,0);assert(g.page==2);
  cross(13,351,388);cross(9,720,162);speak(20,353,296);finish(0,0);assert(g.pin==1);
  cross(13,320,390);cross(12,448,171);cross(5,448,171);cross(6,736,156);
@@ -137,9 +137,9 @@ static void errands(){
  cross(12,448,385);cross(13,448,438);cross(10,448,438);
  speak(24,644,340);finish(24,1);speak(34,205,361);finish(0,0);assert(g.vigil==1);
  speak(21,1158,337);finish(0,0);assert(g.pin==2);
- cross(11,1752,330);speak(22,344,347);finish(0,0);assert(g.loaf==2&&g.pass==0);
+ cross(11,1752,330);speak(22,344,347);finish(0,0);assert(g.warningSent==2&&g.pass==0);
  cross(10,41,345);cross(13,42,331);
- fprintf(stderr,"PASS kitchen, archive, forge, music, wheel pin, loaf, ballad, return stair\n");
+ fprintf(stderr,"PASS kitchen, archive, forge, music, wheel pin, warning, ballad, return stair\n");
 }
 static void branches(){
  play(1);g.watch=1;talk(KING);finish(102,2);assert(g.potion==2);
