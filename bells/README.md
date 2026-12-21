@@ -1,14 +1,16 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 3 · Chapter I
+## The Bells of Melior · Build 4.1.0 · Chapter I
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Nightwatch.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD3.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Hidden-Doors.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD410.md)
 
-Save the HTML, open it in a browser and choose **Download Build 3**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 4.1.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-A messenger arrives barefoot at the castle. Two guards stand watch at the east gate, though the royal ledger records both men dead. In the village of Mondu a cow answers its bell from beneath the hill.
+A guard knows every street in Aster. He has the key to his house, yet he cannot find his door. When a bell rings beneath the hill, he starts walking towards it.
 
-![Lord June in sun plate beside the royal coach](tools/art/sunplate.webp)
+**J** opens the Book of Lost Things. Six hidden doors and 48 keepsakes tell the story of the price Melior paid for safe passage. Listen to the smith. Look for six petals in the archives. Speak to the people you helped after your decision at the ford.
+
+![June in the Hushwood](tools/art/hushwood.webp)
 
 **I** opens the inventory. Armour, mantle, bow, shield and the weapon in June’s hand now appear on him. The smith accepts commissions. Armouries carry ready-made equipment. **Tab → Options → Controls** shows the illustrated key guide.
 
@@ -34,6 +36,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | P | Chapel bells. Use 1 through 0 to play, E for a rest and Space for playback |
 | Backspace, Left, Right | Remove the last beat or change the tempo in the chapel |
 | E or Enter | Talk, examine, use stairs, enter or leave |
+| J | Book of Lost Things. Left and Right change the page. Up and Down select a clue. |
 | Space | Strike in combat, pause or resume the prologue |
 | Q | Drink a cordial |
 | Tab | Skip the prologue, pause during play, or resume from the menu |
@@ -44,10 +47,10 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 3 reads saves from 2.6 through 2.11.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
+Build 4.1.0 reads saves from 2.6 through Build 3 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada fades back to the title. Continue resumes outside the cave.
 
 ### Using a repository checkout
 
-From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with both previews. The older three-part game remains available through `python3 restore.py`.
+From this folder, run `python3 tools/restore.py` to verify the release parts and reconstruct the EXE and embedded runtime assets. Run `python3 tools/page.py` for a self-contained offline page with all three previews. The older three-part game remains available through `python3 restore.py`.
 
 ![Illustrated controls](tools/art/controls.webp)

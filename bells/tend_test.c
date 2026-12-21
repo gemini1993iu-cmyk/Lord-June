@@ -41,7 +41,8 @@ int main(){
  assert(storeRecord(3,&g));Save record={0};
  assert(readRecord(3,&record)==1&&!strcmp(record.petName[5],"Pip")&&record.meals[5]==1&&record.feed[2]==1);
  assert(decodeRecord(&record,offsetof(Save,feed))&&!record.petName[5][0]&&!record.feed[2]);
- record.version=2110;assert(!decodeRecord(&record,sizeof record-1));assert(decodeRecord(&record,sizeof record));
+ record.version=2110;assert(decodeRecord(&record,offsetof(Save,finds)));
+ record.version=4100;assert(!decodeRecord(&record,sizeof record-1));assert(decodeRecord(&record,sizeof record));
  go(10,1015,324);shot(847);go(2,592,331);shot(848);
  go(10,483,793);shot(849);
  each(i,herd){

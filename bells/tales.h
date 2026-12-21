@@ -1,7 +1,7 @@
 case 90:S(16,"A barefoot herder came by night, Lord June. The King bids you attend him.","Tell His Grace I am on my way.","Is the herder hurt?");
 case 91:S(16,"She wore through both shoes on the road. I lent her mine for the way home. Her soles were split to the bone.");
 case 92:S(16,"Take the south stair down one floor. The King holds court through the west door.");
-case 16:S(16,"Another courier came while you slept. He carried a collar cut from a dead man. The crest was ours.");
+case 16:S(16,"Six petals on the stones, my lord. Look by the east shelves in the archives. Press J to see what I have marked.");
 case 17:
  if(g.page==2)S(17,"Aye, that is the leaf! Look here. A cattle road ran under the village square. The entrance lay beneath a well.");
  if(g.page)S(17,"Search the long table in the kitchen. Look for the seal of Mondu among the orders for the fire.");

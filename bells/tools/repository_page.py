@@ -19,7 +19,7 @@ doc=doc[:start]+"""
  }
  report('Checking file…');
 """ + doc[end:]
-doc=doc.replace('Includes the game and both previews. Works offline.','Downloads from the Lord-June repository. The game plays offline.').replace('Open the self-contained HTML in a browser and retry.', 'Check your connection and download the latest launcher from GitHub.')
+doc=doc.replace('Includes the game and all three previews. Works offline.','Downloads from the Lord-June repository. The game plays offline.').replace('Open the self-contained HTML in a browser and retry.', 'Check your connection and download the latest launcher from GitHub.')
 # Embed this update and the video covers. Load the rest of the album
 # from the same repository as the movies, as each thumbnail comes into view.
 for name,_ in page.scenes[10:]:

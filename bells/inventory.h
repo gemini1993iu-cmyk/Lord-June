@@ -1,7 +1,7 @@
 static void drink(){
  if(!g.potion)say("No cordial left");
  else if(g.hp==g.maxhp)say("Already at full health");
- else{g.potion--;g.hp=lo(g.hp+2+(g.favour[1]>=2),g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
+ else{g.potion--;g.hp=lo(g.hp+2+(g.favour[1]>=2)+sealed(4),g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
 }
 static void body(int,int,int,int,int,int);
 static int tabFilter,sel,topRow,replaceAsk,recipe[3],packHelp;

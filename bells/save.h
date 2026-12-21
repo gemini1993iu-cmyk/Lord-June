@@ -1,9 +1,10 @@
-// The 2.8 binary layout remains the prefix of a 2.11 record. Slot zero is Continue. A failed
+// The 2.8 binary layout remains the prefix of a 4.1 record. Slot zero is Continue. A failed
 // read must never replace the live character, even in a confirmation menu.
 static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
+ if((s->finds[1]&0xffff0000u)||s->bellLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&(s->finds[0]!=0xffffffffu||s->finds[1]!=65535u)))return 0;
  if(s->lore&~0x1fffu)return 0;
  each(i,s->favour)if(s->favour[i]>3)return 0;
  each(i,s->feed)if((unsigned)s->feed[i]>9)return 0;
@@ -39,7 +40,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=2110;
+ Save disk=*state;disk.version=4100;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -53,7 +54,9 @@ static int decodeRecord(Save *s,size_t bytes){
  }
  if(s->version==2100&&bytes==offsetof(Save,lore)){
   memset(&s->lore,0,sizeof *s-bytes);
- }else if(s->version!=2110||bytes!=sizeof *s)return 0;
+ }else if(s->version==2110&&bytes==offsetof(Save,finds)){
+  memset(s->finds,0,sizeof *s-bytes);
+ }else if(s->version!=4100||bytes!=sizeof *s)return 0;
  s->version=280;return 1;
 }
 // 1 = readable, 0 = empty, -1 = unreadable.

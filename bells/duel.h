@@ -12,7 +12,7 @@ static void mechanics(){
  if(!drill&&!duel&&!won)return;
  parry-=dt;lockout-=dt;roll-=dt;breakTime-=dt;
  if(key[PARRY]&&lockout<=0&&stun<=0&&blade<=0){
-  parry=.34f+.09f*(fitted(GUARDIAN)==BUCKLER)+.08f*(fitted(CHARM)==STAR);lockout=.60f;g.face=direction((drill?389:botx)-g.x,(drill?435:boty)-g.y);
+  parry=.34f+.075f*sealed(1)+.09f*(fitted(GUARDIAN)==BUCKLER)+.08f*(fitted(CHARM)==STAR);lockout=.60f;g.face=direction((drill?389:botx)-g.x,(drill?435:boty)-g.y);
   sound(13,.18);
  }
  if(duel&&key[DASH]&&roll<=0&&blade<=0&&stun<=0){
@@ -86,6 +86,7 @@ static void mechanics(){
    }
    inv=.93;stun=fitted(COAT)==HIDE||fitted(COAT)==PLATE?.07:.17;g.hp=hi(0,g.hp-(attack==1&&fitted(COAT)!=MAIL&&fitted(COAT)!=PLATE?2:1));
    stain(g.x,g.y);moveby(dx/d*20,dy/d*20);
+   if(g.hp<=0&&sealed(2)&&!g.boon){g.boon=1;g.hp=1;inv=1.6f;say("The river gives you one last breath");sound(42,.45);}
    if(g.hp<=0){g.hp=g.maxhp;zone(1,467,306,3);talk(707);return;}
   }
   return;

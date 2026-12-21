@@ -57,7 +57,7 @@ static void checkPause(){
  assert(duel==18&&g.hp==hp&&warning==.42f&&blade==.18f&&danger());
  assert(!strcmp(pauseLabel(WRITE),"Retry"));point(WRITE);point(0);assert(duel==18);
  point(WRITE);point(1);assert(!menu&&!duel&&g.hp==hp);
- for(int i=0;i<28;i++){
+ for(int i=0;i<countof(maps);i++){
   zone(i,maps[i].w/2,maps[i].h/2,2);
   frame(TAB);draw();assert(menu==1&&pm.backdrop&&rw==W&&rh==H);
   assert(len(14,areaName(i))<440);
@@ -65,7 +65,7 @@ static void checkPause(){
  }
  zone(0,351,267,0);fade=0;world();grab(828);frame(TAB);frame(DOWN);waitframes(16);capture(826);
  point(EXIT_GAME);waitframes(16);capture(827);point(0);assert(!quit);point(EXIT_GAME);point(1);assert(quit);
- fprintf(stderr,"PASS menu navigation, 28 backdrops, inventory, journal, settings, 3 manual saves, overwrite, autosave, invalid save rejection, frozen duel, retry, title and quit.\n");
+ fprintf(stderr,"PASS menu navigation, 34 backdrops, inventory, journal, settings, 3 manual saves, overwrite, autosave, invalid save rejection, frozen duel, retry, title and quit.\n");
 }
 int main(int argc,char **argv){
  init();dt=1.f/24;filmMode=argc>1;

@@ -28,6 +28,6 @@ for k in ('people.png','steel.png','zone3.png','font0.png','font1.png','font6.pn
 assert len([k for k in new if k.startswith('face')])==20
 assert len([k for k in new if k.startswith('leaf')])==8
 assert all(not k.endswith(('.tex','.bin')) for k in new)
-assert len([k for k in new if k.startswith('zone')])==28
+assert len([k for k in new if k.startswith('zone')])==34
 assert len([k for k in new if k.endswith('.ogg')])==126
-print('Verified original June and swords, cave, type, title and cattle. Eight leaves, 28 maps and 126 audio clips. No model data.')
+print('Verified original June and swords, cave, type, title and cattle. Eight leaves, 34 maps and 126 audio clips. No model data.')

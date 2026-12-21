@@ -1,14 +1,16 @@
 # The Legend of Lord June
 
-## The Bells of Melior · Build 3 · Chapter I
+## The Bells of Melior · Build 4.1.0 · Chapter I
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Nightwatch.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD3.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Hidden-Doors.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD410.md)
 
-Save the HTML, open it in a browser and choose **Download Build 3**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 4.1.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-A messenger arrives barefoot at the castle. Two guards stand watch at the east gate, though the royal ledger records both men dead. In the village of Mondu a cow answers its bell from beneath the hill.
+A guard knows every street in Aster. He has the key to his house, yet he cannot find his door. When a bell rings beneath the hill, he starts walking towards it.
 
-![Lord June in sun plate beside the royal coach](bells/tools/art/sunplate.webp)
+**J** opens the Book of Lost Things. Six hidden doors and 48 keepsakes tell the story of the price Melior paid for safe passage. Listen to the smith. Look for six petals in the archives. Speak to the people you helped after your decision at the ford.
+
+![June in the Hushwood](bells/tools/art/hushwood.webp)
 
 **I** opens the inventory. Armour, mantle, bow, shield and the weapon in June’s hand now appear on him. The smith accepts commissions. Armouries carry ready-made equipment. **Tab → Options → Controls** shows the illustrated key guide.
 
@@ -18,9 +20,9 @@ Read the four portraits in the High Gallery. Speak to Bess about the death roll.
 
 ![Queen Yseld of Ash](bells/tools/art/yseld.webp)
 
-[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD3.md)
+[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD410.md)
 
-Run `python3 bells/tools/restore.py` to recover the Windows game and 490 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with both previews.
+Run `python3 bells/tools/restore.py` to recover the Windows game and 509 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with all three previews.
 
 ### Bells 2.0 archive
 

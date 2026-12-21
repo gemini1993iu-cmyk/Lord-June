@@ -52,12 +52,12 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,depth[28];
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,tokens,depth[34];
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img cover;
 static float bearing,received;
-static Img fonts[19],garb,people,steel,maps[28],masks[28];
+static Img fonts[19],garb,people,steel,maps[34],masks[34];
 static byte *widths[19];
 static inline U mix(U a,U b,int k){
  U s=256-k;
@@ -190,7 +190,7 @@ static void init(){
  for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
- codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
+ tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
  each(i,animals){sprintf(b,"life%d.png",i);animals[i]=load(b);}
@@ -203,7 +203,7 @@ static void init(){
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
  if(sr!=24000||(ch!=1&&ch!=2)||clips[i].n<=0){fprintf(stderr,"error %s\n",b);exit(1);}}
 }
-enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,SHOOT,ERASE,NOTE,REST=NOTE+10,KEYS};
+enum {UP,DOWN,LEFT,RIGHT,ACT,HIT,DASH,ESC,TAB,SKIP,MUTE,FULL,TRACKS,NATURE,EFFECTS,PACK,PLAY,PARRY,SHOOT,ERASE,NOTE,REST=NOTE+10,JOURNAL,KEYS};
 static byte down[KEYS],key[KEYS];
 enum {TALE,GAME,ENDING};
 static int mode,page,choice,hasSave;
@@ -238,7 +238,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 4.1.0",GOLD);
  rule(576,394,239);
  for(int j=0;j<1+hasSave;j++){
  const char *label=!hasSave?"Begin the tale":j?"Begin anew":"Continue";
@@ -255,8 +255,13 @@ typedef struct{
  int feed[3];char petName[countof(life)][16];unsigned char meals[countof(life)];
  unsigned lore;
  byte favour[4]; // 0 not taken, 1 active, 2 paid, 3 sworn
+ unsigned finds[2];
+ byte bellLaw,hollows,boon,moth;
 } Save;
 static Save g;
+static int foundTrace(int i){return (g.finds[i/32]>>(i%32))&1u;}
+static int sealed(int roomId){return foundTrace(27+4*roomId);}
+static int fullBook(){return g.finds[0]==0xffffffffu&&g.finds[1]==65535u;}
 #include "kit.h"
 #include "save.h"
 static int speaker,melody,dialog,menu,nearby,camx,camy,walking,duel,botdir,botwalk,struck,botstruck,practiced,stepid,paused,won;
@@ -273,7 +278,7 @@ static void zone(int z,int x,int y,int dir){
  parry=lockout=roll=breakTime=0;wounds=0;
  notice=shooting=blade=botblade=flash=inv=since=post=stun=warning=0;duel=won=0;fade=.58f;headtime=2.3f;
  save(1);}
-static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber"};
+static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir"};
 static const char*names[]={"Lord June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -381,9 +386,14 @@ static Speech lines(int n){
  switch(n){
 #include "tales.h"
  case WATCH:S(7,"She ran here all the way from Mondu. Would take a horse half a morning, that road.");
- case KING:if(g.mission)S(1,"Seek Chief Kirodu by the well in Mondu. Go south past Sir Alden and cross the capital.");
- S(1,"June, do you remember the bells of Mondu? We heard them from these steps.");
- case 101:S(1,"Three nights running, cattle have vanished from the pens. Last night the watch heard a dead man calling them. Go to Mondu, June.");
+ case KING:
+ if(g.bellLaw==1)S(1,"I can see the boats from here. Every light a family spared. Yet my boy asked me today which of the men at court was his father.");
+ if(g.bellLaw==2)S(1,"The bell is still. I have sent every lantern in the palace to the ford. Even the one my boy sleeps by.");
+ if(g.bellLaw==3)S(1,"I took my turn at the ford. An old woman took the rope from me at dawn. In all my years no one ever sent me to bed.");
+ if(g.mission&&sealed(0))S(1,"So you found Talven's order. I left it in force. Would you have let those boats run on the rocks? I ask because I no longer know.");
+ if(g.mission)S(1,"Seek Chief Kirodu by the well in Mondu. Go south past Sir Alden and cross the capital.");
+ S(1,"A guard came to me at dawn, June. He had the key to his house. He knew every street in Aster. Yet he could not find his door.");
+ case 101:S(1,"Then the bells rang in Mondu. The guard said, 'There. That is my door.' Three nights now, cattle have followed that sound and been lost. Go to Mondu.");
  case 102:S(0,"I shall go to Mondu, my liege.","I swear to guard the folk with my life.","Who brought you word?","Might I have provisions for the journey?");
  case 103:S(1,"Take my shield and my favour. May they give you heart.");
  case 104:S(1,"A herder named Mara. Her calf was taken last night. She heard a voice she knew, yet dared not name it here.");
@@ -418,6 +428,9 @@ static Speech lines(int n){
  case 711:S(0,"I walk on. For fifty paces I hear him call for his mother. Then I hear only my boots.");
  case 707:S(3,"Easy, June. The carter stitched your side with gut. He held you down while I drew the steel out. Take a breath.");
  case MARA:
+ if(g.witness&&g.bellLaw==1)S(4,"I heard myself call from the hill again. For a moment I knew just where Clover was. Then I looked down and could not tell which boots were mine.");
+ if(g.witness&&g.bellLaw==2)S(4,"I remember now. When I first found Clover she was asleep in a sack of flour. I had forgotten why we called her our little white cow.");
+ if(g.witness&&g.bellLaw==3)S(4,"I took the second watch. I called the boats in. Then I stopped, and the voice stopped with me. Oh, June. It stopped.");
  if(g.bell==2)S(4,"When Clover comes home, she shall hear her little bell before she sees me.");
  if(g.bell==1)S(4,"Clover's bell! I know the nick in the rim. May I hold it, my lord?","Keep it, Mara. Tell me what happened.","I need it as proof. What did you hear?");
  if(g.witness)S(4,"I keep trying to call her. Since that night I can scarce bear to hear my own voice.");
@@ -437,21 +450,24 @@ static Speech lines(int n){
  S(11,"Your cup scrapes stone. Far below, something scrapes in answer. The clear water restores your strength.");
  case SIGN:S(13,"North beyond the east fields lies the Cave of Lorkarada. By order of Chief Kirodu, no herds shall graze there.");
  case CHIEF:
+ if(g.bellLaw==1)S(2,"The boats are in. All safe. My wife has put my name on our gate. I asked her why. She began to cry.");
+ if(g.bellLaw==2)S(2,"We lit the river with rushes. One boat is still out. I am going to the bank with a rope. Go north to the cave, June.");
+ if(g.bellLaw==3)S(2,"My mother used to sing while she rowed. I sang her song out there tonight. This time it was my voice. Go find that calf.");
  if(g.mission==3)S(2,"East past the cattle shed, then north up the hill. Take care, my lord. The cave swallows sound.");
  if(g.news)S(2,"Have you found anything, my lord? My hands shake so that I can scarce hold the keys.");
  S(2,"L-Lord June? Kirodu, chief of Mondu. Forgive me. I have dropped my keys again.");
  case 601:S(2,"We blamed the wolves. We barred the shed and set a watch. Two more cows were gone by dawn.");
- case 602:S(2,"A wolf gnawed its own paw to escape our snare. Even the beasts fear this place.");
+ case 602:S(2,"My wife made me tie a string from our bed to the front door. I laughed. Come morning I was outside, holding the cut end.");
  case 603:S(0,"Steady now, Kirodu.",g.witness?"Mara heard a voice below the ground.":g.tracks?"The hoofprints end inside the shed.":g.page==3?"There is a road beneath the well.":g.clue?"A man on the road heard a hollow cart.":g.bell?"I found Clover's bell on the road.":"Tell me what you saw that night.","Gather your folk. I shall stand by you.","Let me speak with your people first.");
  case 604:S(2,"A voice? Then I heard it too. It called my name from the well. My own mother's voice, and she has been dead these twenty years.");
  case 605:S(2,"The old cattle road! It runs beneath the hillside. My father shut it when I was a boy.");
  case 606:S(2,"Aye, the earth sank beneath my feet there too. There are tunnels under the shed. Only one place leads down to them.");
  case 607:S(2,"I saw a light on the hillside. Then all the dogs crept under the tables. Even now, I see that light when I shut my eyes.");
- case 608:S(2,"Bless you, my lord. I shall set a watch at the well and bring the children into the hall. I was afraid to act alone.");
+ case 608:S(2,"I shall set a watch. I kept this to myself for fear they would think me mad. All this time my wife was afraid of the very same thing.");
  case 609:S(2,"Find Mara by the shed. Look at the straw while you are there. I shall wait by the well.");
- case 610:S(2,"Beyond the east field, go north up the hill. There lies the Cave of Lorkarada. If you would find our cattle, begin your search there.");
- case 611:S(0,"Then that is where I shall go. Keep your folk together, good Kirodu.");
- case CAVE:S(14,g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.bell==2?"A small bell rings under the hill. Its twin lies safe in Mara's hands.":"A cowbell sounds beneath the stone. Somewhere inside, a hoof strikes rock.","Enter the cave.","Return to the village.");
+ case 610:S(2,"Go east, then north to the cave. Look for six petals on the west side of the hill. Below them hangs the bell. It once led lost folk home.");
+ case 611:S(0,"When I was six, I followed my father's voice into the fog. My father was asleep beside the fire. Keep your folk together, Kirodu.");
+ case CAVE:S(14,g.moth?"The little moth goes first. My father's voice calls from the dark. This time I wait. Two knocks, a pause, then one. I knock back. 'I know the way, Father.'":fullBook()?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the rug in my room.":g.bellLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.bellLaw==2?"No bell. Just a calf pulling at a rope, and the sound of a man far out on the river calling for a light.":g.bellLaw==3?"Mara hands the rope to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.bell==2?"A small bell rings under the hill. Its twin lies safe in Mara's hands.":"A cowbell sounds beneath the stone. Somewhere inside, a hoof strikes rock.","Enter the cave.","Return to the village.");
  }
  S(0,"The path lies east.");
 }
@@ -497,7 +513,7 @@ static void next(){
  case 709:case 710:case 711:
   g.judgment=n-708;g.toll=3;if(n==709)g.clue=1;sound(n==709?14:10,.34);
   say(n==709?"A dead man's voice within the cart":n==710?"The watch has a prisoner":"Blood on the King's Way");break;
- case MARA:if(g.bell==2||(!g.bell&&g.witness))break;
+ case MARA:if((g.witness&&g.bellLaw)||g.bell==2||(!g.bell&&g.witness))break;
  if(g.bell==1){dialog=j?402:401;return;}dialog=j?404:402;return;
  case 401:g.bell=2;g.potion=lo(3,g.potion+1);sound(10,.23);dialog=402;return;
  case 402:g.witness=1;say("Testimony recorded    Mara's voice");break;
@@ -547,6 +563,7 @@ static void hit(float x,float y){
 #include "inventory.h"
 #include "pause.h"
 #include "tending.h"
+#include "secrets.h"
 static void titlepage(){mode=TALE;choice=page=dialog=menu=duel=stopped=0;age=0;}
 static void update(){
  if(mode!=GAME)voices[4].target=0;
@@ -573,13 +590,13 @@ static void update(){
  woodEcho=z==1||z==3;room=z==0||(z>=4&&z<=9)||z>=12;
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
  float volumeMusic=menu==3?0:dialog==818||dialog==819||dialog==LUTE_KEYS?.045:menu?.16:dialog?.22:.35;
- loop(0,duel?38:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
- int air=z>=24?6:z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
+ loop(0,duel?38:z>=28?(int[]){37,1,4,2,37,4}[z-28]:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
+ int air=z==31?5:z==33?67:z>=24?6:z>=14?((z-14)%5==1||(z-14)%5==3?65:6):z==10?55:z==9||z==8||z==4?65:z==2?70:z==3?67:z==11?67:room?6:5;
  float bed=z==9?.26:z==1?.21:z==11?.052:z==3?.16:.118;
  // The old indoor room tone and hearth were sparse full-scale pops.
  // Interior silence between diegetic cues leaves the score and steps clear.
  loop(1,air,(air==6||air==65)?0:bed*(dialog?.62:1));
- float water=z==10?hi(.52f*smooth((g.y-602)/197),
+ float water=z==30?.40f:z==10?hi(.52f*smooth((g.y-602)/197),
     .19f*smooth(1-lo(dist(g.x,g.y,1130,655),lo(dist(g.x,g.y,126,248),dist(g.x,g.y,827,488)))/170)):
     z==1?.24f*smooth(1-dist(g.x,g.y,467,227)/185):0;
  if(!voices[4].loop)voices[4]=(Voice){99,0,0,0,1};
@@ -589,9 +606,13 @@ static void update(){
  if(!menu&&!dialog&&now>=nextPlaceSound){
    nextPlaceSound=now+4.8+3*rng((int)now);
    if(z==15||z==20||z==9||(z==13&&g.x>580))soundAt(12,z==9?.31:.13,z==9?-.12:.65);
+   if(z==29)soundAt(12,.23,-.24);
+   if((z==33||z==2)&&g.bellLaw!=2)soundAt(g.bellLaw==3?45:42,.13,.32);
    if(z==7)soundAt(66,.085,.36);
    if(z==1&&fabsf(g.x-467)<185)soundAt(63,.092,clamp((467-g.x)/300,-.62,.62));
  }
+ if(menu==5||menu==6){traceInput();return;}
+ if(!menu&&!dialog&&!duel&&!won&&g.guard!=1&&key[JOURNAL]){openBook();return;}
  if(menu==4){tendInput();return;}
  if(menu==1){pauseInput();return;}
  if(menu==2){packInput();return;}
@@ -624,7 +645,7 @@ static void update(){
  float vx=down[RIGHT]-down[LEFT],vy=down[DOWN]-down[UP];
  walking=0;
  if((vx||vy)&&blade<=0&&stun<=0&&!won){
- float d=dt*(down[DASH]?(g.gear&8?192:167):104)*(vx&&vy?.7071:1);
+ float d=dt*(down[DASH]?(g.gear&8?192:167)+(sealed(3)&&!duel?24:0):104)*(vx&&vy?.7071:1);
  float ox=g.x,oy=g.y;
  g.face=direction(vx,vy);moveby(vx*d,vy*d);
  walking=(ox!=g.x||oy!=g.y);
@@ -643,6 +664,7 @@ static void update(){
  if(travel(z))return;
  if(z==1&&g.x>904&&!g.toll){
  g.x=911;g.face=3;talk(TOLL);return;}
+ if(key[ACT]&&blade<=0&&g.guard!=1&&useTrace())return;
  nearby=nearest();
  if(key[ACT]&&nearby&&blade<=0){
  if(nearby==GUARD&&g.guard==1){say("Move close and tap Space to strike");return;}
@@ -784,6 +806,25 @@ static void sky(int z){
  else if(z==3){
  glow(X(399),Y(202),186,0x114893,48);glow(X(400),Y(269),221,0x478693,49);
  }
+ if(z==29)for(int k=0;k<6;k++){
+  int x=X(k%2?544:96),y=Y(146+(k/2)*96);
+  glow(x,y,135,0xff5210,47+11*sinf(7*now+k));
+  for(int i=0;i<7;i++){
+   float t=fmodf(now*.55f+rng(i*3+k),1);
+   box(x+117*rng(i*7+k)-58+11*sinf(t*4),y+35-t*166,3,4,0xffd177,241*(1-t));
+  }
+ }
+ if(z==30)for(int i=0;i<73;i++){
+  int x=X((i%2?425:43)+156*rng(i)),y=Y(103+fmodf(153*rng(i*21)+now*14,151));
+  box(x,y,6+rng(i*32)*15,2,0xfff9cf,72+44*sinf(now*2+i));
+ }
+ if(z==31)for(int i=0;i<17;i++){
+  int x=X(53+525*rng(i)+14*sinf(now*.61+i)),y=Y(123+220*rng(2*i)+11*cosf(now*.92+i*3));
+  glow(x,y,15,0x95ed47,85+72*sinf(now*2+i));box(x,y,3,3,0xfffc90,174+60*sinf(now+i));
+ }
+ if(z==33){
+  glow(X(320),Y(193),136,g.bellLaw==3?0x4fffb5:0xcf4168,58+23*sinf(now*2));
+ }
  // warm shafts of sunlight and cold mist
 
  for(int x=0;x<rw;x+=2){
@@ -848,6 +889,10 @@ static void world(){
  for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&(((i==TOLL&&(duel||won||dialog==706||(dialog>=708&&dialog<=711))?boty:obj[i].y)>g.y)==k))person(i);
  if(!k)person(0);}
  sky(z);
+ if(g.moth){
+  int mx=X(g.x)+55*cosf(now*1.83f),my=Y(g.y)-99+12*sinf(now*3.8f),mw=12+13*fabsf(sinf(now*9));
+  glow(mx,my,48,0x76ff99,83);sprite(tokens,mx-mw/2,my-10,mw,21,0,0,64,64,cosf(now*1.83f)<0,0);
+ }
  if(flash>0){
  int x=X(fx),y=Y(fy);
  glow(x,y,74,0xffc764,109*flash/.22);
@@ -872,6 +917,8 @@ static void world(){
 }
 static const char*goal(){
  if(g.zone==7)return "P   Play and arrange bells     E   Speak or read";
+ if(fullBook()&&!g.moth&&g.zone<28)return "The last knock    /    Return to the white rug in your room";
+ if(g.zone>=28)return "Seek four marks    /    E at the south steps to return";
  if(g.zone>=24)return "E by the bed to rest    South to reception";
  if(g.zone==17||g.zone==22)return "Two guest rooms to the north    E at the door";
  if(g.zone>=14)return "E to trade or inspect    South steps to leave";
@@ -900,7 +947,7 @@ static void hud(){
  const char *s=goal();
  fog(0,128,0x08151e,208,1);
  text(2,35,34,places[g.zone],GOLD);
- text(0,35,66,s,CREAM);text(2,511,34,"I   Inventory      Tab   Menu",CREAM);
+ text(0,35,66,s,CREAM);text(0,443,34,"J   Secrets     I   Inventory     Tab   Menu",CREAM);
  if(g.zone==2||g.zone==10){
  each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
   int x=hudX(doors[i].x),y=hudY(573);
@@ -918,6 +965,7 @@ static void hud(){
    mark(x,y,"Feed");
  }
  int portal=gateNear();
+ if(!duel&&!won&&g.guard!=1&&traceMarks(portal))return;
  if(g.zone==5||g.zone==12||g.zone==13||g.zone==17||g.zone==22){
   each(j,doors)if(doors[j].from==g.zone){
    Passage a=doors[j];
@@ -994,7 +1042,7 @@ static void draw(){
  if(mode==TALE){film();return;}
  if(mode==ENDING){ending();return;}
  if(menu==1){drawPause();return;}
- world();if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else hud();
+ world();if(trading())inventory();else if(dialog){if(dialog>=READ_RELIC)showRelic();else if(!reading())speech();}else if(menu==2)inventory();else if(menu==3)hymn();else if(menu==4)tendDraw();else if(menu==5||menu==6)traceDraw();else hud();
  if(!dialog&&!menu&&!duel)instruments();if(!menu&&fade>0)box(0,0,W,H,0x051019,256*smooth(fade/.58));
 }
 #include "win.h"
