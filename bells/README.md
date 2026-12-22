@@ -71,7 +71,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Builds 5.4.0 and 5.4.1 read saves from 2.6 onwards and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
+Builds 5.4.0 and 5.4.1 read saves from 2.6 onwards and record friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
 
 ### Using a repository checkout
 
