@@ -55,7 +55,10 @@ if __name__=='__main__':
     k=key+str(rand.choice(nos))
     if i==2 and l+m==10:k='c224'
     if i==4 and l-m in [2,4]:k='r'+str(rand.randint(24,31))
-    iso(k,l,m,1.024)
+    # These ruin tiles have a raised pivot (235 rather than 56).
+    # Bring their surface down to the walking plane before grading.
+    if i==3:place(art,k,648+l*72,360+m*36+138,1.024)
+    else:iso(k,l,m,1.024)
   for j in [*range(11,-1,-1),*range(12,23)]:
    l=j-11;m=-10+abs(l-1)
    k=wall[j%len(wall)] if l<1 else ('c65' if key=='c' else 'd97' if key=='d' else 'r137')
@@ -93,4 +96,7 @@ if __name__=='__main__':
  for j,k in enumerate(['r186','d128','c145','r244','r185','d129']):
   obj,u,v=asset(k,.76)
   atlas.alpha_composite(obj,(156*j+78-u,182-v))
- I.fromarray(grade(atlas).clip(0,255).astype('uint8')).save('assets/pillars.png')
+ ar=grade(atlas)
+ for j,temperature in enumerate([[1.07,.85,.65],[1.12,.88,.75],[.75,.92,1.08],[.94,.92,.71],[1.01,.81,1.02],[1.19,.87,.75]]):
+  ar[:,156*j:156*j+156,:3]*=np.array(temperature)*.89
+ I.fromarray(ar.clip(0,255).astype('uint8')).save('assets/pillars.png')

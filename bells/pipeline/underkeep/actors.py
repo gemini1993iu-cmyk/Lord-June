@@ -6,7 +6,7 @@ src=Path('out/ref52')
 names=['goblin','antlion','zombie','skeleton','skeleton_archer','skeleton_mage','wyvern_air_boss','minotaur']
 # Each row is one compass direction. Clip columns hold stance, run, strike and death.
 stride=26
-w=144
+w=192
 for j,t in enumerate(names):
  defs={}
  for ln in (src/(t+'.txt')).read_text().splitlines():
@@ -30,21 +30,20 @@ for j,t in enumerate(names):
     a=pic.crop((x,y,x+s,y+h))
     if j==6:
      a=a.crop((28,59,740,767));u-=28;v-=59;s,h=a.size
-    a=a.resize((max(1,round(s*S)),max(1,round(h*S))),I.Resampling.LANCZOS)
+    scale=S*w/144
+    a=a.resize((max(1,round(s*scale)),max(1,round(h*scale))),I.Resampling.LANCZOS)
     px=np.array(a);px[:,:,:3]=np.minimum(255,((np.maximum(px[:,:,:3]/255.,.001)**.76)*255)*[1.13,1.02,.92])
     # Drop the source's semitransparent ground shadow so it doesn't rise on death.
-    alpha=(px[:,:,3]>180).astype('uint8')*255; px[:,:,3]=alpha
+    alpha=np.clip((px[:,:,3].astype(float)-138)*2.42,0,255).astype("uint8");px[:,:,3]=alpha
     if j==6:
      # No baked oval below the wingbeat. Use the same shadow as every actor.
-     alpha[(px[:,:,:3].max(axis=2)<33)&(np.arange(alpha.shape[0])[:,None]>78)]=0
+     alpha[(px[:,:,:3].max(axis=2)<33)&(np.arange(alpha.shape[0])[:,None]>104)]=0
      px[:,:,3]=alpha
     a=I.fromarray(px); m=I.fromarray(alpha).filter(ImageFilter.MaxFilter(3))
-    out=I.new('RGBA',a.size,(22,11,16));out.putalpha(m);out.alpha_composite(a)
-    xp=w*(start+z)+72-round(u*S);yp=b*w+103-round(v*S)
+    out=I.new('RGBA',a.size,(22,11,16));out.putalpha(m.point(lambda v: int(v*.58)));out.alpha_composite(a)
+    xp=w*(start+z)+96-round(u*scale);yp=b*w+137-round(v*scale)
     assert xp>=(start+z)*w and xp+a.width<=(start+z+1)*w and yp>=b*w and yp+a.height<=(b+1)*w
     atlas.alpha_composite(out,(xp,yp))
  print(j,t,S,flush=True)
- # indexed PNG with one exact transparency entry
- mask=atlas.getchannel('A')
- base=atlas.convert('RGB').quantize(249,dither=I.Dither.NONE);base.putpalette(base.getpalette()[:747]+[0,0,0]);base.paste(249,mask=ImageOps.invert(mask))
- base.save('assets/hunt%d.png'%j,transparency=249)
+ # Preserve partial coverage along silhouettes.
+ atlas.quantize(256,method=I.Quantize.FASTOCTREE,dither=I.Dither.NONE).save('assets/hunt%d.png'%j,optimize=True)

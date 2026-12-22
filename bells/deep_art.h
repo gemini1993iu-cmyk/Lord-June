@@ -66,36 +66,49 @@ static void deepFrame(int x,int y,int w,int h){
 static void deepPaper(int i,int j,int x,int y,int w){
  sprite(deeps,x-w/2,y-w/3,w,2*w/3,(j-1)*480,320*i,480,320,0,0);
 }
+#include "projection.h"
+static int chartX(int i,float x,float y){return roundf(projection[i][0]+(x-y)*projection[i][2]);}
+static int chartY(int i,float x,float y){
+ float z=0;for(int j=0;j<3;j++)z+=22*clamp((y-(int[]){528,960,1344}[j])/48,0,1);
+ return roundf(projection[i][1]+(x+y)*projection[i][2]*.5+z);
+}
+static void mapJewel(int x,int y,U c,int radius){
+ diamond(x,y,radius+2,0x2c1a17);diamond(x,y,radius+1,0xe7d3a3);diamond(x,y,radius,c);
+ diamond(x-1,y-2,1,MILK);
+}
 static void deepChart(int i){
  const Below *b=below+i;char buf[128];int mask=1<<i;
- deepFrame(49,42,1054,566);
- text(3,89,93,"Lorkarada",CREAM);text(2,425,93,places[34+i],hue[i]);
- Img a=masks[i+34];
- int ox=112,oy=145,w=412,h=w*a.h/a.w;
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){
-  int u=x*a.w/w,v=y*a.h/h;U c=a.p[u+a.w*v]&255;
-  dot(ox+x,oy+y,c==255?0x09111a:mix(0x172735,hue[i],56));
- }
- const U cols[]={0xb3c8ff,hue[i],GOLD,0xe9c6f5,0xff6c52,MILK};
+ sprite(charts[i],0,0,822,H,0,0,822,H,0,0);
+ fog(0,110,0x111217,196,1);fog(546,102,0x111217,209,0);
+ rect(820,0,332,H,0x151921);
+ for(int x=0;x<50;x++)box(770+x,0,1,H,0x151921,x*4);
+ rect(822,0,1,H,0xbca678);rect(827,0,1,H,0x706149);
+ text(21,32,29,"THE DEPTHS OF LORKARADA",GOLD);
+ sprintf(buf,"%s    /    %s",b->roman,places[34+i]);text(19,31,61,buf,MILK);
+ title(19,987,59,"Field journal",MILK);
+ rect(856,87,266,1,0xb49266);diamond(989,87,5,GOLD);
+ const U cols[]={0x509bc4,0x168c80,0xde801c,0x974aab,0xb02b24,0x534c3d};
  const char *rows[]={"Ascent","Wall script",b->find,b->secret,b->enemy,i==5?"Carved door":"Descent"};
  for(int j=0;j<6;j++){
   int found=((unsigned[]){0,g.glyphs,g.bones,g.hoard,g.slain,g.solved})[j]&mask;
-  if(j!=3||found)diamond(ox+w*deepSites[i][j][0]/a.w,oy+h*deepSites[i][j][1]/a.h,6,cols[j]);
-  int y=176+j*39;
-  diamond(618,y,5,cols[j]);text(1,638,y,j==3&&!found?"Hidden cache":rows[j],found?MINT:MILK);
-  if(j==4){sprintf(buf,"Lv %d   %s",levelAt(i),g.spoils?"Loot":g.beastHP?(found?"Returned":""):"Slain");text(0,902,y,buf,GOLD);}
-  else if(found)text(0,925,y,"Recorded",SILVER);
+  int x=deepSites[i][j][0],y=deepSites[i][j][1];
+  if(j!=3||found)mapJewel(chartX(i,x,y),chartY(i,x,y)+5,cols[j],6);
+  y=123+j*43;
+  mapJewel(862,y,cols[j],6);text(20,885,y,j==3&&!found?"Hidden cache":rows[j],found?MINT:MILK);
+  if(j==4){sprintf(buf,"Lv %d",levelAt(i));text(20,1071,y,buf,GOLD);}
+  else if(found)sparkle(1106,y,5,MINT);
  }
- for(int j=0;j<2;j++)if(g.coffers>>(i*2+j)&1)
-  diamond(ox+w*stores[i][j][0]/a.w,oy+h*stores[i][j][1]/a.h,5,GOLD);
- int x=ox+w*g.x/a.w,y=oy+h*g.y/a.h;
- oval(x,y,10,10,INK,219);sparkle(x,y,9,MILK);
- sprintf(buf,"June    /    Level %d     %d XP",caveRank(),caveXP());
- text(2,612,427,buf,GOLD);
- sprintf(buf,"Words %d / 6      Caches %d / 6",bitCount6(g.solved),bitCount6(g.hoard));
- text(1,612,469,buf,SILVER);
- wrap(1,612,517,deepGoal(i),425,26,MILK,1);
- text(0,612,578,"J   Close chart         White star   June",GOLD);
+ for(int j=0;j<2;j++)if(g.coffers>>(i*2+j)&1){
+  int x=stores[i][j][0],y=stores[i][j][1];mapJewel(chartX(i,x,y),chartY(i,x,y),0xe98821,4);
+ }
+ int x=chartX(i,g.x,g.y),y=chartY(i,g.x,g.y);
+ glow(x,y,29,0x50eedf,170);diamond(x,y,12,INK);diamond(x,y,10,0x00cabc);sparkle(x,y,8,0xffffff);
+ rect(855,374,266,1,0x8d784e);
+ sprintf(buf,"June    /    Lv %d     %d XP",caveRank(),caveXP());text(23,856,410,buf,GOLD);
+ sprintf(buf,"Words %d / 6      Caches %d / 6",bitCount6(g.solved),bitCount6(g.hoard));text(20,856,446,buf,SILVER);
+ text(21,856,502,"NEXT ENTRY",GOLD);wrap(20,856,536,deepGoal(i),262,25,MILK,1);
+ mapJewel(46,610,0x00cabc,8);text(20,67,610,"June",MILK);
+ text(20,856,611,"J     Close chart",GOLD);
 }
 static void deepHud(int i){
  char buf[180];const Below *b=below+i;
@@ -151,7 +164,7 @@ static void deepHud(int i){
  }
  if(menu==LAST_DOOR){
   fog(0,175,INK,213,1);fog(316,332,0x03070c,255,0);
-  title(3,576,74,"The Horn Gate",CREAM);
+  title(3,576,74,"Gate of Morada",CREAM);
   center(0,576,28,"CHAPTER II     /     END",GOLD);
   deepFrame(101,430,950,173);
   wrap(1,147,466,g.hoard==63?
@@ -166,7 +179,7 @@ static void deepHud(int i){
  sprintf(buf,"Lv %d    %d XP",caveRank(),caveXP());
  text(1,527,26,buf,GOLD);text(0,526,54,"J   Chart    I   Gear",SILVER);
  int j=deepNear(i);
- const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:j==4?"Take guardian loot":i==5?"The Horn Gate":"Descend";
+ const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:j==4?"Take guardian loot":i==5?"Gate of Morada":"Descend";
  int repeat=g.beastHP&&(g.slain>>i&1)&&landmark(i,4)<(i==3?124:146)&&clearShot(g.x,g.y,pit.x,pit.y);
  if(pit.cold>0&&notice<=0&&j<0&&!repeat){
   static const char *echo[]={

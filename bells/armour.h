@@ -4,7 +4,8 @@ static int suitRow(){
  return (coat==HIDE?1:coat==MAIL?2:coat==PLATE?3:0)+(fitted(CLOAK)?4:0);
 }
 static void dressed(int x,int y,int d,int index,int hurt){
- sprite(garb,x-64,y-122,128,128,index*64,(4*suitRow()+d)*64,64,64,0,hurt?0xffdfbc:0);
+ if(rw==256)sprite(mantle,x-64,y-122,128,128,index*128,(4*suitRow()+d)*128,128,128,0,hurt?0xffdfbc:0);
+ else sprite(garb,x-64,y-122,128,128,index*64,(4*suitRow()+d)*64,64,64,0,hurt?0xffdfbc:0);
 }
 static int gripHeight(int held){
  return held==7?88:held==43?88:held==45?80:held==42||held==46||held==61?51:65;
@@ -31,9 +32,31 @@ static void sweep(int held,int x,int y,int d,int frame,int front){
  float u0=r<0?a.w/2.f:(l+r+1)*.5f;
  enum {R=80};
  U pixels[4*R*R]={0};
+ // Expose the actual weapon texture over the preceding wrist motion.
+ // Use the shortest signed angle, including the south-facing wrap.
+ if(rw==256&&frame>0){
+  Wrist prev=cuts[d][frame-1];int turn=(prev.angle-p.angle+540)%360-180;
+  for(int k=1;k<=18;k++){
+   float t=k*.047f,angle=rad+turn*PI/180*t,c=cosf(angle),s=sinf(angle);
+   for(int v=0;v<h;v++){
+    int width=(int)ceilf(a.w/scale);
+    for(int u=0;u<width;u++){
+     U ink=a.p[(int)(v*scale)*a.w+(int)(u*scale)];
+     if(!(ink>>24))continue;
+     float dx=u-u0/scale,dy=v-pivot;
+     int xx=roundf(R+dx*c-dy*s+(prev.x-p.x)*t);
+     int yy=roundf(R+dx*s+dy*c+(prev.y-p.y)*t);
+     if((unsigned)xx>=2*R||(unsigned)yy>=2*R)continue;
+     U *px=pixels+yy*2*R+xx;
+     U wt=lo(112,(*px>>24)+(int)(17*(1-t)));
+     *px=(wt<<24)|(ink&0xffffff);
+    }
+   }
+  }
+ }
  for(int j=-R;j<R;j++)for(int i=-R;i<R;i++){
   int u=floorf(u0+(i*co+j*si)*scale),v=floorf((pivot+j*co-i*si)*scale);
-  if((unsigned)u<a.w&&(unsigned)v<a.h&&(abs(i)>2||abs(j)>2))
+  if((unsigned)u<a.w&&(unsigned)v<a.h&&(abs(i)>2||abs(j)>2)&&(a.p[v*a.w+u]>>24))
     pixels[(j+R)*2*R+i+R]=a.p[v*a.w+u];
  }
  Img m={0};m.p=pixels;m.w=m.h=2*R;

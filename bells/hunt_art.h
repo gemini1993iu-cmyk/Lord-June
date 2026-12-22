@@ -1,12 +1,11 @@
+#include "battle_light.h"
 static void beastArt(int i,int x,int y,int size,float t,float rad,int moving,float gait,float wind,float fx,int hurt){
  int face=direction(cosf(rad),sinf(rad));
  int f=i==0?(int[]){0,1,2,1}[(int)(t*11)%4]:moving?((int)gait%4):(int[]){0,1,2,3,2,1}[(int)(t*5)%6];
  if(i&&wind>0)f=4;
  if(i&&fx>0)f=i==1?7+((int)clamp((.34-fx)*9,0,2)):5;
  int u=x-size/2,v=y-size*116/128;
- for(int j=0;j<4;j++)
-  sprite(fiends,u+(j==0?-2:j==1?2:0),v+(j==2?-2:j==3?2:0),size,size,128*f,(4*i+face)*128,128,128,0,0x170e15);
- sprite(fiends,u,v,size,size,128*f,(4*i+face)*128,128,128,0,hurt?0xffdec1:0);
+ actorImage(fiends,u,v,size,128*f,(4*i+face)*128,128,hurt);
 }
 // Flare facings run W, NW, N, NE, E, SE, S, SW. Gameplay and atlas share a foot pivot.
 static int clipFrame(float gait,int moving,float wind,float span,float release,float dead,float idle){
@@ -18,7 +17,7 @@ static int clipFrame(float gait,int moving,float wind,float span,float release,f
 }
 static void hunter(int art,int x,int y,int size,int frame,float rad,int hurt){
  int row=((int)roundf(rad*4/PI)+4)&7;
- sprite(hunters[art],x-size/2,y-size*103/144,size,size,144*frame,144*row,144,144,0,hurt?0xffdbc0:0);
+ actorImage(hunters[art],x-size/2,y-size*137/192,size,192*frame,192*row,192,hurt);
 }
 static void patrolArt(int i,int pass){
  int n=patrolCount(i),idx[18];
@@ -44,7 +43,7 @@ static void patrolArt(int i,int pass){
   if(p->wind>0){
    float q=1-p->wind/p->span;
    int u=X(p->u),v=Y(p->v);
-   for(int k=0;k<48;k++)diamond(u+64*cosf(k*PI/24),v+37*sinf(k*PI/24),2,0xe08053);
+   glow(x,y-54,46,0xdba655,62*q);
    if(p->art>=4){float f=smooth((q-.55)/.45);glow(x+(u-x)*f,y-66+(v-y+66)*f,27,0xff8041,208);}
   }
   foot=p->y;

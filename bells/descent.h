@@ -9,37 +9,37 @@ typedef struct {
  float tell,speed;
 } Below;
 static const Below below[]={
- {"I","Pallid bat","Brindle cow","Ore tub","CALL",
+ {"I","Vesara","Brindle cow","Ore tub","CALL",
  "No mason in Melior writes this way. One mark occurs twice, once at a man's open mouth and once at the mouth of a well.",
  "Mara cut this notch in Brindle's ear. Her ribs are stripped, yet her legs are sound. No drag marks. She walked down here. From the well comes Mara's whistle, down to the little break in the last note.",
  "A tally under the false bottom lists twelve beasts, all paid for in advance. The buyer signed with a thumb dipped in blue wax. A flask lies under the coins.",
  "What passed from the man's mouth to the well?",{"His breath","His call","His blood"},
  "CALL. The hill heard the drovers and learnt their calls. Brindle came to a voice she trusted.",1,26,62,.86,73},
- {"II","Spindle widow","The piebald bull","Red glass","BIND",
+ {"II","Nimora","The piebald bull","Red glass","BIND",
  "Two hands cross above the same sign. The lower hand grips a loop. There is no picture of the thing inside it.",
  "The bull's hocks were tied before the spiders reached him. Under the silk is a miller's knot. Someone cut the rope to length and burnt both ends.",
  "A lens from a surveyor's chain. Hold it against the silk and a line of blue wax shows through. Two men came this far, one limping. Only the limping man went back.",
  "What were those hands doing?",{"Tying a bond","Breaking a seal","Offering a gift"},
  "BIND. The voice led the herd as far as the weir. Men bound their legs here. The spiders only took what was left.",0,38,76,.73,59},
- {"III","Sump worm","The cut skull","Tarred chest","DRAIN",
+ {"III","Goramad","The cut skull","Tarred chest","DRAIN",
  "A horned head hangs above three strokes. At the far end the strokes join to form a single channel.",
  "The skull is old and smooth. The blood beneath it is fresh. June lifts the jaw. A narrow gutter runs under the bone, sloping away from the river. The water is running clear.",
  "A drowned clerk's book, sealed in pitch. 'No meat for the city. No hides for the tanner. They pay by the pint.' Six pages have been torn out.",
  "What is the channel for?",{"Washing hides","Watering cattle","Draining blood"},
  "DRAIN. The blood went one way, the river another. June follows the gutter and hears a slow beat under the stone.",2,54,89,.84,50},
- {"IV","Thorn maw","A buried knife","Bowl of the dead","FEED",
+ {"IV","Olinara","A buried knife","Bowl of the dead","FEED",
  "A kneeling figure pours from a bowl. The lines below it split and split again. June traces them to the living roots at his feet.",
  "The blade is set across a split root. Blood still beads on the steel. Where the root was cut, the flowers are grey. The rest turn towards the blood on June's glove.",
  "Six teeth rattle in the cup. Five are worn flat. The last is a man's back tooth, filled with gold. Inside the rim a name is scratched in the common tongue. 'Edric, master of the drove.'",
  "Why pour blood into the roots?",{"To poison them","To feed them","To wash them"},
  "FEED. Something deep below has put out roots. The men of Mondu have been tending it like a crop.",1,70,110,.96,0},
- {"V","Slate sentinel","Suspended cage","Singing spar","WAKE",
+ {"V","Toragund","Suspended cage","Singing spar","WAKE",
  "One figure lies still. The same figure stands beneath a peal of six strokes. Between them lies a sign cut so deep that June's finger fits inside.",
  "A man's shape in the dust. A wire runs from the cage to a bronze tongue. June touches it. The cage sounds once, and every blind thing in the pit opens its eyes.",
  "The spar holds an echo. 'Edric, get out. It knows your voice now.' The next words come in the same voice, spoken by a mouth full of water. 'I am out.'",
  "What did the stroke of bronze do?",{"Wake the sleepers","Bury the dead","Still the pit"},
  "WAKE. They rang the cage to rouse what fed below. The answering note was louder. June can feel it in his teeth.",0,91,98,1.02,44},
- {"VI","Blind drake","Horned effigy","A watchman's votive","KEEP",
+ {"VI","Agaroth","Horned effigy","A watchman's votive","KEEP",
  "The last carving shows a man braced against a gate. The hinges are on his side. Behind him, women lead their children away.",
  "The horns are hollow. Through one comes the sound of the village well. Through the other, the murmur of sleepers. A bronze bolt runs across both mouths. It can only be drawn from this side.",
  "A watchman's oath is cut into the base. 'I shall never give it my name, even if it speaks with the voice of my own child.' The stone is warm.",
@@ -108,7 +108,7 @@ static const char *deepGoal(int i){
  if(g.solved&bit)return i==5?"The carved door remains shut.":"Take the northern descent.";
  if(!(g.bones&bit))return "Follow the amber light. Examine the evidence.";
  if(!(g.glyphs&bit))return "Copy the strange marks on the wall.";
- if(!(g.slain&bit))return "Hunt the guardian marked in red.";
+ if(!(g.slain&bit))return "Find the guardian of this depth.";
  return i==5?"Read the great door.":"Interpret the marks at the descent.";
 }
 static void deepClick(int x,int y){

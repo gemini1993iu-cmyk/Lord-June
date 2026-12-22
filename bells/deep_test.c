@@ -75,6 +75,8 @@ static void tactics(int i,int limit){
   frame(k);
   if(music&&i==5){
    if(ticks==5)stillFrame(1210);
+   if(a->slash>.06&&a->slash<.135&&a->combo>=3)stillFrame(1450);
+   if(a->phase&&a->phaseTime>.08&&a->phaseTime<.14)stillFrame(1451);
    if(a->kind==BREATH&&a->wind>.2&&a->wind<.28&&!keeps){stillFrame(1211);keeps=1;}
    if(a->burst>.36&&a->burst<.4)stillFrame(1212);
    if(a->slash>0&&a->shock>.09&&a->shock<.13&&a->phase==2)stillFrame(1213);
@@ -112,6 +114,11 @@ static void showcase(){
   if(i==2||i==5){
    at(i,2,-62,36);hold(24);walkkey(RIGHT,7);hold(24);stillFrame(1160+i);hold(17);
   }
+  if(i==1||i==3||i==4){
+   // Show the inventory swap on film using weapons from the lower coffers.
+   int n=i==1?0:i==3?3:7;
+   g.owned|=1u<<cacheArm(n);equipItem(cacheArm(n));
+  }
   at(i,4,0,61);fade=0;blade=0;post=0;g.face=0;frame(-1);assert(pit.fighting);
   hold(32);stillFrame(1170+i);
   while(fight.wind<=0)frame(-1);
@@ -120,7 +127,10 @@ static void showcase(){
    down[FOCUS]=1;frame(AIM);hold(12);frame(AIM);hold(12);
    stillFrame(1434);down[FOCUS]=0;fight.target=-2;
   }
-  if(i!=5)cutaway=54;
+  if(i==2){
+   hold(30);stillFrame(1452);hold(25);
+  }
+  if(i!=5)cutaway=57;
   tactics(i,2400);
   if(i==5){
    at(i,4,2,50);hold(47);stillFrame(1190);
@@ -250,11 +260,12 @@ static void scoutChecks(){
  pack[2].chant=1;hurtPack(2,1);assert(!pack[2].chant);
  fprintf(stderr,"PASS all patrols, wall masks, repeat visits, coffer persistence, targeting, focus, cover and cantor interruption.\n");
 }
+#include "vow_test.h"
 int main(int argc,char **argv){
  init();dt=1.f/24;
  if(argc>1&&!strcmp(argv[1],"preview")){
-  music=fopen("underkeep.pcm","wb");assert(music);showcase();fclose(music);return 0;
+  music=fopen("vow.pcm","wb");assert(music);showcase();fclose(music);return 0;
  }
  if(argc>1){cutaway=-1;music=fopen("deep.pcm","wb");}
- tour();if(music)fclose(music);else {encounterCheck();edgeCases();scoutChecks();}
+ tour();if(music)fclose(music);else {encounterCheck();edgeCases();scoutChecks();vowChecks();}
 }

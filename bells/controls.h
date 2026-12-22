@@ -41,13 +41,12 @@ static void pointControl(int x,int y,int click){
   return;
  }
  if(!menu&&g.zone>=34&&pit.fighting){
-  if(y>=555&&y<=644&&x>=250&&x<902){
-   int j=(x-250)/109;
-   if(j<6&&abs(x-304-109*j)<=48)key[((int[]){HIT,PARRY,DASH,SHOOT,SKIP,ACT})[j]]=1;
+  if(x>=rowX()&&y>=rowY()&&y<rowY()+198){
+   int j=(y-rowY())/33;fight.command=j;key[actionFor(j)]=1;
   }else{
    float best=96;int lock=-2;
    for(int j=-1;j<packSize(g.zone-34);j++){
-    if(j>=0&&!pack[j].hp)continue;
+    if(j>=0&&(!pack[j].hp||pack[j].arrival>0))continue;
     float d=dist(x,y,bx(j<0?fight.bx:pack[j].x),by(j<0?fight.by:pack[j].y)-(j<0?66:43));
     if(d<best){best=d;lock=j;}
    }

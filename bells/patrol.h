@@ -25,10 +25,13 @@ static const char *records[]={
  "When the watch changed, Father gave me his name.",
  "I shut the gate on him. He thanked me through the door."
 };
+// Chapter II can also be entered without visiting a smith in Aster.
+static int cacheArm(int n){return (int[]){AXE,0,0,SCIMITAR,ESTOC,0,0,GREAT,0,0,0,0}[n];}
 static void searchStore(int i,int j){
  int n=2*i+j;
  if(!(g.coffers>>n&1)){
   g.coffers|=1u<<n;
+  if(cacheArm(n))g.owned|=1u<<cacheArm(n);
   g.gold=lo(9999,g.gold+7+i);g.potion=lo(3,g.potion+1);g.hp=lo(g.maxhp,g.hp+1);
   sound(39,.34);save(1);
  }

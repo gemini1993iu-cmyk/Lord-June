@@ -31,5 +31,6 @@ assert all(not k.endswith(('.tex','.bin')) for k in new)
 assert len([k for k in new if k.startswith('zone')])==40
 assert len([k for k in new if k.startswith('ring') and k[4:5].isdigit()])==6
 assert all('hunt%d.png'%n in new for n in range(8)) and 'pillars.png' in new and 'shout.dat' not in new
+assert all("chart%d.png"%n in new for n in range(6)) and "mantle.png" in new
 assert len([k for k in new if k.endswith('.ogg')])==163
 print('Verified original June and swords, cave, type, title and cattle. Eight leaves, 40 maps and 163 audio clips. No model data.')

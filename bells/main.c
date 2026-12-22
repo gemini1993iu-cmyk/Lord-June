@@ -52,13 +52,13 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],hunters[8],pillars;
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],charts[6],hunters[8],pillars;
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img occlusion;
 static float bearing,received;
-static Img fonts[19],garb,people,steel,maps[40],masks[40];
-static byte *widths[19];
+static Img fonts[24],mantle,garb,people,steel,maps[40],masks[40];
+static byte *widths[24];
 static inline U mix(U a,U b,int k){
  U s=256-k;
  return ((((a&0xff00ff)*s+(b&0xff00ff)*k)>>8)&0xff00ff)|((((a&0xff00)*s+(b&0xff00)*k)>>8)&0xff00);
@@ -111,7 +111,12 @@ static void sprite(Img im,int x,int y,int w,int h,int u,int v,int sw,int sh,int 
    a=a*116/255;
   }
  }
- p[i+x]=a==255?b:mix(p[i+x],b,a);
+ if(rw==256&&rh==256){
+  // Source-over into June's transparent equipment composite. Resolve
+  // only once against the floor, including partially covered fringes.
+  U old=p[i+x],outA=a+((old>>24)*(255-a)+127)/255;
+  p[i+x]=(outA<<24)|mix(old,b,256*a/outA);
+ }else p[i+x]=a==255?b:mix(p[i+x],b,a);
  }}}
 static int len(int f,const char*s){int w=0;for(;*s&&*s!='\n';s++)if((unsigned)(*s-32)<96)w+=widths[f][*s-32];return w;}
 static void text(int f,int x,int y,const char*s,U c){
@@ -213,12 +218,12 @@ static void init(){
 #endif
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
- for(int i=9;i<19;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
+ for(int i=9;i<24;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
  each(i,exhibit){sprintf(b,"ex%d.png",i);exhibit[i]=load(b);}
- pillars=load("pillars.png");
+ mantle=load("mantle.png");pillars=load("pillars.png");
  each(j,hunters){char file[25];sprintf(file,"hunt%d.png",j);hunters[j]=load(file);}
- for(int j=0;j<6;j++){char name[30];sprintf(name,"ring%d.png",j);rings[j]=load(name);}
+ for(int j=0;j<6;j++){char name[30];sprintf(name,"ring%d.png",j);rings[j]=load(name);sprintf(name,"chart%d.png",j);charts[j]=load(name);}
  fiends=load("bestiary.png");deeps=load("deeps.png");stones=load("stones.png");tokens=load("tokens.png");codex=load("codex.png");vellum=load("vellum.png");mariner=load("mariner.png");
  each(i,depth)if(i!=3){sprintf(b,"depth%d.png",i);depth[i]=load(b);}
  for(int i=7;i<=8;i++){int j=i==7?1:6;fonts[i]=fonts[j];widths[i]=widths[j];}
@@ -268,7 +273,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.2.0",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.3.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -320,7 +325,7 @@ static void zone(int z,int x,int y,int dir){
  notice=shooting=blade=botblade=flash=inv=since=post=stun=warning=0;duel=won=0;fade=.58f;headtime=2.3f;
  if(z>=34)resetDeep();
  save(1);}
-static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Chalk Throat","The Silk Weir","Blind River","Root Chapel","The Violet Pit","The Horn Gate"};
+static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","June's quarters","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Stag chamber","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Meluva Steps","Weir of Siora","Namaru Deep","Omina Grove","Vault of Kharun","Gate of Morada"};
 static const char*names[]={"Lord June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -747,19 +752,25 @@ static void update(){
 static int X(float x){return 2*((int)x-camx);}
 static int Y(float y){return 2*((int)y-camy);}
 #include "armour.h"
+
 static void body(int id,int x,int y,int d,int index,int hurt){
  if(x< -128||x>rw+128||y< -70||y>rh+186)return;
- int fight=(!id&&(duel||g.guard==1))||(id==6&&duel)||(id==3&&g.guard==1);
+ int fightingNpc=(!id&&(duel||g.guard==1))||(id==6&&duel)||(id==3&&g.guard==1);
  int stride=index<2?index:index<10?(int[]){0,1,2,1,0,-1,-2,-1}[index-2]:0;
  int armY=y-38+(index<2?index:abs(stride));
  // Right hand changes sides across the back. Side views put the far arm behind the torso.
  int right=d==0?1:d==2?-1:d==1?-1:1;
  int held=id==1?14:id==2?21:id==3?16:id==5?12:id==6?18:id==7?19:id==8?20:id==17?13:id==18?15:id==20?28:id==22?27:id==23?17:!id?heldArt():-1;
  int shield=!id?shieldArt():id==7?24:id==22?23:id==3?26:id==23?25:-1;
- oval(x,y-5,32,9,0x101729,86);
+ if(rw!=256)oval(x,y-5,32,9,0x101729,86);
  int side=d&1;
  int drawing=!id&&(duel||g.zone>=34)&&shooting&&blade>0;
  int bow=id?0:fitted(BOW);
+ // A weapon already in motion finishes its own animation after changing gear.
+ if(!id&&g.zone>=34&&pit.fighting&&blade>0){
+  int current=fight.attackId;
+  if(drawing)bow=current;else held=item(current).art;
+ }
  for(int front=0;front<2;front++){
   if(front){
    if(!id)dressed(x,y,d,index,hurt);
@@ -775,10 +786,10 @@ static void body(int id,int x,int y,int d,int index,int hurt){
    if(front==(d==2||d==3))icon(stock[bow].art,x+right*34,armY-9,76);
   }else if(!id&&index>=10){
    sweep(held,x,y,d,index-10,front);
-  }else if(id&&fight&&(index<10||id==3)){
+  }else if(id&&fightingNpc&&(index<10||id==3)){
    Img bladeSet=id==6?raider:trainer;
    sprite(bladeSet,x-64,y-122,128,128,(index%10)*64,d*64+front*256,64,64,0,0);
-  }else if(held>=0&&(!id||!fight)&&front==(d==2||d==3)){
+  }else if(held>=0&&(!id||!fightingNpc)&&front==(d==2||d==3)){
    int pole=held==7||(held>=12&&held<=15)||held==19||held==20;
    int grip=x+right*(side?22+stride*3:24);
    if(!id&&d==1)grip=x-27+2*stride;
@@ -807,10 +818,10 @@ static void body(int id,int x,int y,int d,int index,int hurt){
     sprite(a,grip-w/2+dx,v+j,w,1,0,j*a.h/h,a.w,1,right<0,0);
    }
   }
-  if(shield>=0&&!drawing&&front==(d==2||d==1||(!id&&duel&&down[PARRY]))){
+  if(shield>=0&&!drawing&&front==(d==2||d==1||(!id&&(duel||pit.fighting)&&down[PARRY]))){
    int w=side?18:d==0?27:36,h=shield==24?55:42;
    int sx=x+(side?(d==1?-1:1)*(18-3*stride):-right*23);
-   if(!id&&duel&&down[PARRY]){w=35;sx=x+(d==3?22:d==1?-22:0);}
+   if(!id&&(duel||pit.fighting)&&down[PARRY]){w=35;sx=x+(d==3?22:d==1?-22:0);}
    Img a=icons[shield];
    sprite(a,sx-w/2,armY-h/2-2,w,h,0,0,a.w,a.h,d==1,0);
   }

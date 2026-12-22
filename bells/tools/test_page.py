@@ -34,7 +34,7 @@ with sync_playwright() as playwright:
     print('Media',page.evaluate('[...document.querySelectorAll("video")].map(v=>[v.paused,v.duration,v.videoWidth])'))
     page.locator('.shot').first.click()
     page.keyboard.press('ArrowRight')
-    assert page.locator('#caption').inner_text()=='Spindle widow'
+    assert page.locator('#caption').inner_text()=='Nimora'
     page.keyboard.press('Escape')
     page.set_viewport_size({'width':390,'height':820})
     page.evaluate('window.scrollTo({top:0,behavior:"instant"})')

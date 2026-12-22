@@ -170,7 +170,7 @@ static void details(){
   Save s=pm.record[slot];
   sprintf(b,"Chapter %s    /    %s",s.zone>=34?"II":"I",areaName(s.zone));sideText(x,y,b,MILK);
   sprintf(b,"June    %d / %d health        Gold    %d",s.hp,s.maxhp,s.gold);sideText(x,y+42,b,GOLD);
-  wrap(17,x,y+92,s.zone>=34?s.finished?"The Horn Gate remains shut.":"Follow the herd into the depths.":s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":"Answer the King's summons.",410,27,MILK,1);
+  wrap(17,x,y+92,s.zone>=34?s.finished?"The Gate of Morada remains shut.":"Follow the herd into the depths.":s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":"Answer the King's summons.",410,27,MILK,1);
  }else if(p==P_SETTINGS){
   controlsArt();
  }else if(!r){

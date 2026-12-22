@@ -1,10 +1,10 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.2.0 · Chapters I and II
+## The Descent · Build 5.3.0 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Underkeep.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD520.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Vow.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD530.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.2.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.3.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -14,11 +14,15 @@ Continue a Chapter I save and choose **Descend** at the cave above Mondu. To sta
 
 **The lower passages** · Patrols cross the approach to every guardian. Search the side chambers for twelve scraps of oilcloth. Walk, run, fight or slip past. Enemies return when you revisit the floor. Your finds remain in the save.
 
-**Guardian fights** · Click an enemy or press **C** to change target. Hold **V** for focus. **E** rings the bell. Hold **R** to withdraw. You can also click the six action icons.
+**Guardian fights** · Press **I** to change gear. **Space** uses the weapon in June’s hand. **B** fires the equipped bow. Click a creature or press **C** to choose a target. Hold **V** for focus or **R** to retreat. The six command rows are clickable.
+
+**Chains** · Link strikes and arrows. Every third hit strengthens a melee finisher and every fifth restores one AP. A miss, an injury or a gap of 2.65 seconds breaks the chain. The bell costs three AP. Sound it with **E**.
+
+**Chart** · Press **J** to read the six new cutaway maps. Each follows the cave’s walkable passages. The blue-green star marks June. Four of the twelve coffers now contain weapons as well as the notes.
 
 **Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to respawn the pack. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
 
-![June faces the sentinel in Lorkarada](tools/art/sentinel520.webp)
+![June faces Agaroth in Lorkarada](tools/art/chain530.webp)
 
 ### Chapter I · The Bells of Melior
 
@@ -63,7 +67,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 5.2.0 reads saves from 2.6 through Build 5.1.2 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
+Build 5.3.0 reads saves from 2.6 through Build 5.2.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
 
 ### Using a repository checkout
 
