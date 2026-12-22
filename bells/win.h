@@ -1,6 +1,6 @@
 #ifdef _WIN32
 static HWND win;static int cw,ch,active=1;
-static RECT prior;
+static WINDOWPLACEMENT prior={sizeof(WINDOWPLACEMENT)};
 static void redraw(HDC dc){
  BITMAPINFO b={0};b.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);b.bmiHeader.biWidth=W;b.bmiHeader.biHeight=-H;b.bmiHeader.biPlanes=1;b.bmiHeader.biBitCount=32;b.bmiHeader.biCompression=BI_RGB;
  int w=lo(cw,ch*W/H),h=w*H/W,u=(cw-w)/2,v=(ch-h)/2;
@@ -31,7 +31,11 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  }
  case WM_SIZE:cw=LOWORD(l);ch=HIWORD(l);return 0;
  case WM_ACTIVATEAPP:active=!!k;clearControls();return 0;
- case WM_KEYUP:case WM_KEYDOWN:{
+ // Alt or F10 must not open the (absent) window menu and eat the next key.
+ case WM_SYSCOMMAND:if((k&0xfff0)==SC_KEYMENU)return 0;break;
+ // Windows reports releases made while Alt is down as system keys.
+ // Without this the released direction stayed held and June kept walking.
+ case WM_SYSKEYUP:case WM_KEYUP:case WM_KEYDOWN:{
  if(m==WM_KEYDOWN&&menu==4&&naming&&k!=VK_RETURN&&k!=VK_ESCAPE&&k!=VK_BACK)return 0;
  int j=-1;
  switch(k){
@@ -51,13 +55,15 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
 static void fullscreen(){
  fs=!fs;
  if(fs){
- GetWindowRect(win,&prior);MONITORINFO info={sizeof(MONITORINFO)};
+ // Placement remembers a maximized window, not just its rectangle.
+ GetWindowPlacement(win,&prior);MONITORINFO info={sizeof(MONITORINFO)};
  GetMonitorInfoW(MonitorFromWindow(win,MONITOR_DEFAULTTONEAREST),&info);
  RECT r=info.rcMonitor;SetWindowLongW(win,GWL_STYLE,WS_POPUP|WS_VISIBLE);
  SetWindowPos(win,HWND_TOP,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_FRAMECHANGED);
  }else{
  SetWindowLongW(win,GWL_STYLE,WS_OVERLAPPEDWINDOW|WS_VISIBLE);
- SetWindowPos(win,HWND_TOP,prior.left,prior.top,prior.right-prior.left,prior.bottom-prior.top,SWP_FRAMECHANGED);}
+ SetWindowPlacement(win,&prior);
+ SetWindowPos(win,NULL,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_FRAMECHANGED);}
 }
 static HWAVEOUT device;
 #define BS 576

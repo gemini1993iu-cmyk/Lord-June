@@ -273,7 +273,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.4.0",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.4.1",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -1026,7 +1026,7 @@ static void hud(){
  const char *s=goal();
  fog(0,128,0x08151e,208,1);
  text(2,35,34,places[g.zone],GOLD);
- text(0,35,66,s,CREAM);text(0,395,34,"J   Secrets    I   Gear    Tab   Menu",CREAM);
+ text(0,35,58,s,CREAM);text(0,395,34,"J   Secrets    I   Gear    Tab   Menu",CREAM);
  if(g.zone==2||g.zone==10){
  each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
   int x=hudX(doors[i].x),y=hudY(573);
@@ -1066,8 +1066,10 @@ static void hud(){
  }
  int id=nearest();
  if(g.guard==1){
-  if(practiced==1)mark(576,468,warning<.39?"F    Parry now":"Wait for Alden to swing");
-  mark(576,587,dist(g.x,g.y,389,435)>59?"Step close to Alden":practiced==1?"Press F just as his blade falls":practiced==2?"Space    Counterattack":"Space    Strike his guard");
+  // Prompts follow the fighters, so they never sit on top of June or Alden.
+  int june=hudY(g.y),alden=hudY(obj[GUARD].y);
+  if(practiced==1)mark(576,(int)lo(june,alden)-118,warning<.39?"F    Parry now":"Wait for Alden to swing");
+  mark(576,june>525&&june<640?(int)lo(june,alden)-78:587,dist(g.x,g.y,389,435)>59?"Step close to Alden":practiced==1?"Press F just as his blade falls":practiced==2?"Space    Counterattack":"Space    Strike his guard");
  }
  else if(duel){
   int left=340;

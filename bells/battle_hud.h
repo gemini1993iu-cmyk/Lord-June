@@ -51,9 +51,11 @@ static void encounterFace(int i,int target,int x,int y){
    left=lo(k,left);right=hi(k,right);top=lo(j,top);bottom=hi(j,bottom);
   }
   if(bottom>top){
-   int mid=top+(bottom-top)*(flare&&h!=6?.22f:.37f);
-   int w=hi(8,(right-left)*.86),ah=hi(4,w*34/110);
-   sprite(m,x,y,110,34,(left+right-w)/2,r*z+(int)clamp(mid-ah/2,0,z-ah),w,ah,0,0);
+   // Head and shoulders of the whole silhouette, with its proportions kept.
+   int sw=right-left+1,sh=hi(1,(bottom-top+1)*.64f);
+   float k=lo(110.f/sw,40.f/sh);
+   int dw=hi(1,sw*k),dh=hi(1,sh*k);
+   sprite(m,x+(110-dw)/2,y-4+(40-dh),dw,dh,left,r*z+top,sw,sh,0,0);
   }
  }
  for(int k=0;k<14;k++){

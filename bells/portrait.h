@@ -1,12 +1,41 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 // Portraits are generic unit paintings. The ink and cloth palette are applied at draw time.
 static Img faces[27];
+// The Orin and Linnet cut-outs have a soft white glow and sparkles painted
+// around them. portrait() draws each pixel solid or not at all, so the glow became
+// a hard white patch and the sparkles became speckle. Drop the translucent white,
+// then erase the tiny islands that remain.
+static void despeckle(Img a,int smallest){
+ int n=a.w*a.h,*queue=malloc(n*sizeof *queue);byte *seen=calloc(n,1);
+ if(!queue||!seen)exit(2);
+ for(int i=0;i<n;i++){
+  U c=a.p[i];
+  int r=c>>16&255,g=c>>8&255,b=c&255;
+  if((c>>24)<250&&r>215&&g>215&&b>215)a.p[i]=0;
+ }
+ for(int s=0;s<n;s++){
+  if(seen[s]||(a.p[s]>>24)<122)continue;
+  int head=0,tail=1;queue[0]=s;seen[s]=1;
+  while(head<tail){
+   int c=queue[head++],x=c%a.w,y=c/a.w;
+   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+    int u=x+i,v=y+j;
+    if(u<0||v<0||u>=a.w||v>=a.h)continue;
+    int d=v*a.w+u;
+    if(!seen[d]&&(a.p[d]>>24)>=122){seen[d]=1;queue[tail++]=d;}
+   }
+  }
+  if(tail<smallest)for(int i=0;i<tail;i++)a.p[queue[i]]=0;
+ }
+ free(queue);free(seen);
+}
 static void loadPortraits(void){
  char name[32];
  each(i,faces)if(i<=8||i>=16){
   sprintf(name,"face%d.png",i);
   faces[i]=load(name);
  }
+ despeckle(faces[17],25);despeckle(faces[18],25);
 }
 typedef struct {int cx,y,extent;} Crop;
 static const Crop framing[]={
