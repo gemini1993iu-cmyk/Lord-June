@@ -76,7 +76,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/horncover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 5.4.0</button>','Download Build 5.4.0</a>')
+    html = html.replace('Download Build 5.4.1</button>','Download Build 5.4.1</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

@@ -1,10 +1,12 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.4.0 · Chapters I and II
+## The Descent · Build 5.4.1 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Ember.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD540.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Ember.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD541.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.4.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.4.1**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+
+**Build 5.4.1** fixes portraits, the lair target box, HUD text placement and three window and keyboard problems. It was cross-compiled with llvm-mingw and has not yet been run on Windows. See the [5.4.1 notes](bells/notes/BUILD541.md).
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 

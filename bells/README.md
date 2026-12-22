@@ -1,10 +1,12 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.4.0 · Chapters I and II
+## The Descent · Build 5.4.1 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Ember.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD540.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Ember.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD541.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.4.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.4.1**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+
+**Build 5.4.1** fixes portraits, the lair target box, HUD text placement and three window and keyboard problems. It was cross-compiled with llvm-mingw and has not yet been run on Windows. See the [5.4.1 notes](notes/BUILD541.md).
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -69,7 +71,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 5.4.0 reads saves from 2.6 through Build 5.3.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
+Builds 5.4.0 and 5.4.1 read saves from 2.6 onwards and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
 
 ### Using a repository checkout
 

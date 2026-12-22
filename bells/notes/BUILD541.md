@@ -1,9 +1,15 @@
-# Build 5.4.1 (in progress): visual and input fixes
+# Build 5.4.1: visual and input fixes
 
-Baseline: `main` at 5b57531, The Descent 5.4.0.
+Baseline: `main` at 5b57531, The Descent 5.4.0. Work is on branch `build-5.4.1`.
 
-**Status: source fixes only. There is no 5.4.1 executable yet.** The published
-download and `release/` are still 5.4.0.
+**Status: built and packaged, not yet run on Windows.** Test it before merging
+to `main`.
+
+* EXE: `Lord-June-Build-5.4.1.exe`, unsigned Windows x64, size and hash in
+  `release/manifest.json`.
+* Rebuild it from a checkout with `python3 tools/restore.py`; it lands in `out/`.
+* `Download-Lord-June.html` fetches its parts from `main`, so the launcher on
+  this branch **only works after the branch is merged**.
 
 ## Fixed
 
@@ -27,18 +33,35 @@ No asset, save format or gameplay rule changed.
 * The visual fixes were confirmed on rendered stills.
 * 80 random-input sessions with AddressSanitizer and UBSan on the 5.4.0 source
   found no crash, memory error or invalid save state.
-* **`win.h` has never been compiled.** The Linux tests exclude everything under
-  `_WIN32`. Compile it and try Alt, F10, F11 and a maximized window on Windows.
+* `win.h` compiles, but nothing under `_WIN32` has been run. The Linux tests
+  exclude it.
+* `tools/restore.py` rebuilt an EXE identical to the one compiled, with 603
+  packed assets verified.
 
-## Left to finish 5.4.1
+## Toolchain
 
-1. Set 5.4.1 in `june.rc`, `build.sh`, `tools/release.py`, `tools/page.in.html`
-   and `tools/download_page.py`.
-2. Build the Windows x64 EXE. `build.sh` expects Zig. The session that made these
-   fixes had none, and its permission system blocked a build with a substitute
-   toolchain, so ask the owner how to build.
-3. Run `python3 tools/release.py`, then `python3 tools/page.py` and
-   `python3 tools/repository_page.py`. Update both READMEs.
+Earlier releases used Zig. It was not available for 5.4.1, so the EXE was built
+with llvm-mingw 20240619 (UCRT):
+
+```
+PATH=/path/to/llvm-mingw/bin:$PATH bash build.sh
+```
+
+`build.sh` still uses Zig when it is on PATH. The llvm-mingw path links with
+`-static` and `-Wl,--stack,16777216`. Keep the stack flag: the default is 1 MB,
+5.4.0 had 16 MB, and `drawTrial`, `body` and `inventory` have frames of about
+100 to 137 KB.
+
+## Test on Windows before merging
+
+1. Start a new game and continue an old save.
+2. Alt, F10, F11, and F11 from a maximized window.
+3. Release a movement key while holding Alt.
+4. A Chapter II lair fight: check the target portrait.
+5. Check the Sir Alden lesson, and Orin and Linnet in the High Gallery.
+
+After a change: run `bash test.sh`, `bash build.sh`, `python3 tools/release.py`,
+`python3 tools/page.py`, `python3 tools/repository_page.py`.
 
 ## Noticed, not changed (owner's call)
 
