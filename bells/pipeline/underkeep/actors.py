@@ -7,21 +7,21 @@ names=['goblin','antlion','zombie','skeleton','skeleton_archer','skeleton_mage',
 # Each row is one compass direction. Clip columns hold stance, run, strike and death.
 stride=26
 w=192
-for j,t in enumerate(names):
+def compile_actor(j,t):
  defs={}
  for ln in (src/(t+'.txt')).read_text().splitlines():
   if ln.startswith('['):k=ln.strip('[]');defs[k]=[]
   if ln.startswith('frame='):defs[k].append([int(x) for x in ln[6:].split(',')[:8]])
  atlas=I.new('RGBA',(w*stride,w*8))
- parts=['stance','run',('shoot' if j==4 else 'cast' if j==5 else 'swing'),'die']
+ parts=['stance','run',('shoot' if j in (4,11) else 'cast' if j==5 else 'swing'),'die']
  # Find one registration scale per actor. Shadow is supplied separately in the engine.
- S=[.63,.60,.50,.49,.50,.52,.29,.35][j]
+ S=[.63,.60,.50,.49,.50,.52,.29,.35,.59,.50,.57,.51][j]
  for name in parts:
   for f,b,x,y,s,h,u,v in defs[name]:
    if j==6: S=.19;continue
    S=min(S,70/max(u,s-u,1),102/max(v,1),40/max(h-v,1))
  for name,start,n in zip(parts,[0,4,12,18],[4,8,6,8]):
-  pic=I.open(src/(t+('_'+name if j>=6 else '')+'.png')).convert('RGBA')
+  pic=I.open(src/(t+('_'+name if j in (6,7) else '')+'.png')).convert('RGBA')
   frames=defs[name];num=max(r[0] for r in frames)+1
   for z in range(n):
    f=int(z*num/n) if name=='run' else round(z*(num-1)/(n-1))
@@ -47,3 +47,5 @@ for j,t in enumerate(names):
  print(j,t,S,flush=True)
  # Preserve partial coverage along silhouettes.
  atlas.quantize(256,method=I.Quantize.FASTOCTREE,dither=I.Dither.NONE).save('assets/hunt%d.png'%j,optimize=True)
+if __name__=='__main__':
+ for j,t in enumerate(names):compile_actor(j,t)

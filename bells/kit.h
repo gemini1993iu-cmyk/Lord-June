@@ -80,3 +80,24 @@ static int heldArt(){return item(fitted(HAND)).art;}
 static int shieldArt(){int i=fitted(GUARDIAN);return i?stock[i].art:-1;}
 
 static int shooting;
+enum {EDGES,HAFTS,ARCHERY,WARD};
+static const char *schoolName[]={"Blades","Hafts","Archery","Guard"};
+static int school(int id){
+ if(stock[id].slot==BOW)return ARCHERY;
+ if(stock[id].slot==GUARDIAN)return WARD;
+ if(id==STAFF||id==AXE||id==GLAIVE||(id==CUSTOM&&g.pattern%3))return HAFTS;
+ return EDGES;
+}
+static void trainOnce(Save *s){
+ if(s->practice[EDGES]<8)s->practice[EDGES]=8;
+ if(s->practice[WARD]<8)s->practice[WARD]=8;
+}
+static int gradeOf(int k){
+ int v=g.practice[k];return (v>=8)+(v>=26)+(v>=54);
+}
+static int nextGrade(int k){return (int[]){8,26,54,54}[gradeOf(k)];}
+static float recovery(int id){return 1-.03f*gradeOf(school(id));}
+static float wardBonus(void){return gradeOf(WARD)*.009f;}
+static int attackPower(int id){return lo(6,powerOf(id));}
+static int fieldArm,fieldPower;
+

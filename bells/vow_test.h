@@ -19,7 +19,7 @@ static void vowChecks(void){
   woundBeast(i,999,0);assert(fight.phase==1&&pack[0].hp==old);
   int adds=0;
   for(int j=escortCount(i);j<packSize(i);j++)adds+=pack[j].hp>0&&pack[j].arrival>0;
-  assert(adds==3);fight.clock=.1;hold(28);draw();
+  assert(adds==5-escortCount(i));fight.clock=.1;hold(28);draw();
   for(int j=escortCount(i);j<packSize(i);j++)assert(pack[j].arrival<=0);
   for(int j=0;j<6;j++){
    pointControl(rowX()+73,rowY()+33*j+11,1);assert(key[actionFor(j)]);clearControls();

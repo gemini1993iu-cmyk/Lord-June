@@ -69,7 +69,7 @@ static void deepPaper(int i,int j,int x,int y,int w){
 #include "projection.h"
 static int chartX(int i,float x,float y){return roundf(projection[i][0]+(x-y)*projection[i][2]);}
 static int chartY(int i,float x,float y){
- float z=0;for(int j=0;j<3;j++)z+=22*clamp((y-(int[]){528,960,1344}[j])/48,0,1);
+ float z=0;for(int j=0;j<3;j++)z+=43*clamp((y-(int[]){720,1020,1320}[j])/60,0,1);
  return roundf(projection[i][1]+(x+y)*projection[i][2]*.5+z);
 }
 static void mapJewel(int x,int y,U c,int radius){
@@ -93,7 +93,7 @@ static void deepChart(int i){
   int found=((unsigned[]){0,g.glyphs,g.bones,g.hoard,g.slain,g.solved})[j]&mask;
   int x=deepSites[i][j][0],y=deepSites[i][j][1];
   if(j!=3||found)mapJewel(chartX(i,x,y),chartY(i,x,y)+5,cols[j],6);
-  y=123+j*43;
+  y=116+j*35;
   mapJewel(862,y,cols[j],6);text(20,885,y,j==3&&!found?"Hidden cache":rows[j],found?MINT:MILK);
   if(j==4){sprintf(buf,"Lv %d",levelAt(i));text(20,1071,y,buf,GOLD);}
   else if(found)sparkle(1106,y,5,MINT);
@@ -101,12 +101,25 @@ static void deepChart(int i){
  for(int j=0;j<2;j++)if(g.coffers>>(i*2+j)&1){
   int x=stores[i][j][0],y=stores[i][j][1];mapJewel(chartX(i,x,y),chartY(i,x,y),0xe98821,4);
  }
+ for(int j=0;j<patrolCount(i);j++){
+  Scout p=scouts[j];if(!p.hp||dist(p.x,p.y,g.x,g.y)>325||!clearShot(g.x,g.y,p.x,p.y))continue;
+  mapJewel(chartX(i,p.x,p.y),chartY(i,p.x,p.y),0xc94324,4);
+ }
  int x=chartX(i,g.x,g.y),y=chartY(i,g.x,g.y);
  glow(x,y,29,0x50eedf,170);diamond(x,y,12,INK);diamond(x,y,10,0x00cabc);sparkle(x,y,8,0xffffff);
- rect(855,374,266,1,0x8d784e);
- sprintf(buf,"June    /    Lv %d     %d XP",caveRank(),caveXP());text(23,856,410,buf,GOLD);
- sprintf(buf,"Words %d / 6      Caches %d / 6",bitCount6(g.solved),bitCount6(g.hoard));text(20,856,446,buf,SILVER);
- text(21,856,502,"NEXT ENTRY",GOLD);wrap(20,856,536,deepGoal(i),262,25,MILK,1);
+ rect(855,311,266,1,0x8d784e);
+ sprintf(buf,"June    /    Lv %d     %d XP",caveRank(),caveXP());text(23,856,338,buf,GOLD);
+ sprintf(buf,"Words %d / 6      Caches %d / 6",bitCount6(g.solved),bitCount6(g.hoard));text(20,856,366,buf,SILVER);
+ for(int k=0;k<4;k++){
+  int y=398+k*32,r=gradeOf(k);sprintf(buf,"%s  %d",schoolName[k],r);text(20,856,y,buf,MILK);
+  rect(945,y-2,65,5,0x3c3c43);rect(945,y-2,65*g.practice[k]/nextGrade(k),5,r==3?GOLD:MINT);
+  sprintf(buf,"%d / %d XP",g.practice[k],nextGrade(k));text(20,1025,y,buf,r==3?GOLD:SILVER);
+ }
+ rect(855,516,266,1,0x8d784e);
+ wrap(20,856,542,deepGoal(i),261,23,MILK,1);
+ mapJewel(145,610,0xc94324,6);
+ sprintf(buf,"Nearby patrols     /     %d of %d slain",clearedCount(i),patrolCount(i));
+ text(20,162,610,buf,MILK);
  mapJewel(46,610,0x00cabc,8);text(20,67,610,"June",MILK);
  text(20,856,611,"J     Close chart",GOLD);
 }
@@ -176,7 +189,8 @@ static void deepHud(int i){
  rect(0,0,W,70,0x0a121d);
  sprintf(buf,"%s    /    %s",b->roman,places[g.zone]);
  text(2,26,25,buf,hue[i]);text(0,27,54,deepGoal(i),MILK);
- sprintf(buf,"Lv %d    %d XP",caveRank(),caveXP());
+ if(skillFlash>0)sprintf(buf,"%s   Rank %d",schoolName[raisedSchool],gradeOf(raisedSchool));
+ else sprintf(buf,"Lv %d    %d XP",caveRank(),caveXP());
  text(1,527,26,buf,GOLD);text(0,526,54,"J   Chart    I   Gear",SILVER);
  int j=deepNear(i);
  const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:j==4?"Take guardian loot":i==5?"Gate of Morada":"Descend";

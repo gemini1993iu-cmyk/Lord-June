@@ -1,5 +1,6 @@
 // Alden teaches the same timing window the highwayman uses. A held
 // shield catches cuts. A fresh parry opens a longer counterattack.
+static void practice(int,int);
 static void stain(float x,float y){
  int j=wounds++%16;blood[j][0]=x;blood[j][1]=y;
 }
@@ -12,7 +13,7 @@ static void mechanics(){
  if(!drill&&!duel&&!won)return;
  parry-=dt;lockout-=dt;roll-=dt;breakTime-=dt;
  if(key[PARRY]&&lockout<=0&&stun<=0&&blade<=0){
-  parry=.34f+.075f*sealed(1)+.09f*(fitted(GUARDIAN)==BUCKLER)+.08f*(fitted(CHARM)==STAR);lockout=.60f;g.face=direction((drill?389:botx)-g.x,(drill?435:boty)-g.y);
+  parry=.34f+wardBonus()+.075f*sealed(1)+.09f*(fitted(GUARDIAN)==BUCKLER)+.08f*(fitted(CHARM)==STAR);lockout=.60f;g.face=direction((drill?389:botx)-g.x,(drill?435:boty)-g.y);
   sound(13,.18);
  }
  if(duel&&key[DASH]&&roll<=0&&blade<=0&&stun<=0){
@@ -25,14 +26,15 @@ static void mechanics(){
   float x=drill?389:botx,y=drill?435:boty;
   shooting=duel&&key[SHOOT]&&fitted(BOW);
   if(shooting||dist(g.x,g.y,x,y)<83)g.face=direction(x-g.x,y-g.y);
-  blade=.39;post=drill?.49:shooting?1.52-.13*item(fitted(BOW)).speed:.70-.06*item(fitted(HAND)).speed;parry=0;struck=0;walking=0;sound(21+(stepid++&1),.4);
+  fieldArm=fitted(shooting?BOW:HAND);fieldPower=attackPower(fieldArm);
+  blade=.39;post=drill?.49:recovery(fieldArm)*(shooting?1.52-.13*item(fieldArm).speed:.70-.06*item(fieldArm).speed);parry=0;struck=0;walking=0;sound(21+(stepid++&1),.4);
  }
  if(blade>0){
   blade-=dt;
   if(blade<.20&&!struck){
    struck=1;
    float x=drill?389:botx,y=drill?435:boty;
-   int reach=drill?59:shooting?item(fitted(BOW)).reach*48:38+item(fitted(HAND)).reach*7;
+   int reach=drill?59:shooting?item(fieldArm).reach*48:38+item(fieldArm).reach*7;
    if(dist(x,y,g.x,g.y)<=reach&&direction(x-g.x,y-g.y)==g.face){
     hit((g.x+x)*.5,(g.y+y)*.5);
     if(drill){
@@ -40,7 +42,7 @@ static void mechanics(){
     }else if(stagger>0){
      stain(x,y);
      int before=duel;
-     duel=hi(0,duel-powerOf(fitted(shooting?BOW:HAND)));
+     duel=hi(0,duel-fieldPower);practice(school(fieldArm),2);
      if(!duel){won=1;sound(39,.37);}
      else if((duel<=12&&before>12)||(duel<=6&&before>6)){
       breakTime=1.55;stagger=0;cooldown=1.36;attackNo=0;
@@ -79,7 +81,7 @@ static void mechanics(){
    if(!caught){opening(attack==1?1.25:.79,"Missed");return;}
    hit(g.x,g.y);
    if(parry>0){
-    sound(12,.6);opening(1.36,"Parried");return;
+    practice(WARD,2);sound(12,.6);opening(1.36,"Parried");return;
    }
    if(attack!=1&&down[PARRY]&&fitted(GUARDIAN)&&blade<=0){
     sound(13,.47);opening(fitted(GUARDIAN)==KITE?1.18:.68,"Blocked");return;

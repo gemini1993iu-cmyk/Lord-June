@@ -52,7 +52,17 @@ static struct {
  int view,fighting,reply,impact,whispered;
 } pit;
 static int bitCount6(unsigned v){int n=0;for(int j=0;j<6;j++)n+=(v>>j)&1;return n;}
-static int caveXP(){return 10*(bitCount6(g.glyphs)+bitCount6(g.bones))+20*bitCount6(g.hoard)+50*bitCount6(g.slain)+30*bitCount6(g.solved);}
+static float skillFlash;
+static int raisedSchool;
+static void practice(int k,int reward){
+ int was=gradeOf(k);g.practice[k]=lo(54,g.practice[k]+reward);
+ if(gradeOf(k)>was){raisedSchool=k;skillFlash=2.1f;}
+}
+static int clearedCount(int i){
+ int n=0;for(unsigned v=g.cleared[i];v;v&=v-1)n++;return n;
+}
+static int caveXP(){int kills=0;for(int j=0;j<6;j++)kills+=clearedCount(j);
+ return kills*2+10*(bitCount6(g.glyphs)+bitCount6(g.bones))+20*bitCount6(g.hoard)+50*bitCount6(g.slain)+30*bitCount6(g.solved);}
 static int caveRank(){return 1+caveXP()/100;}
 static float landmark(int i,int j){return dist(g.x,g.y,deepSites[i][j][0],deepSites[i][j][1]);}
 #include "brood.h"
@@ -80,7 +90,7 @@ static void resetDeep(){
 }
 static void enterDeep(int i,int back){
  if(g.spoils)takeSpoils(g.spoils-1);
- if(g.zone!=34+i)g.hunted=0;
+ g.hunted=g.cleared[i];
  dialog=menu=choice=0;g.beastHP=below[i].hp;
  const int *s=deepSites[i][back?5:0];
  zone(34+i,s[0],s[1]+(back?26:-32),back?2:0);
@@ -88,7 +98,7 @@ static void enterDeep(int i,int back){
 }
 static void startDeep(){
  confirmDeep=0;play(1);
- g.watch=g.toll=1;g.mission=3;g.guard=2;g.gear=6;g.potion=2;
+ g.watch=g.toll=1;g.mission=3;g.guard=2;trainOnce(&g);skillFlash=0;g.gear=6;g.potion=2;
  g.owned=1u<<SHORTBOW;g.fit[BOW]=SHORTBOW;
  enterDeep(0,0);
 }
@@ -186,7 +196,7 @@ static void deepStep(int i){
  if(key[JOURNAL]){menu=CHART;sound(15,.16);return;}
  fade=hi(0,fade-dt);notice-=dt;headtime-=dt;since+=dt;clockgame+=dt;
  inv-=dt;parry-=dt;post-=dt;lockout-=dt;roll-=dt;stun-=dt;flash-=dt;
- pit.snare-=dt;pit.shock-=dt;pit.rumble-=dt;pit.cold-=dt;
+ skillFlash-=dt;pit.snare-=dt;pit.shock-=dt;pit.rumble-=dt;pit.cold-=dt;
  if(pit.fighting){trialStep(i);return;}
  if(pit.rumble<0){
   pit.rumble=9+rng((int)now)*8;soundAt(i==2||i==0?161:i==5?162:158,.094,sinf(now)*.56);

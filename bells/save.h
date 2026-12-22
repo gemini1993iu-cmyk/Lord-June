@@ -5,7 +5,10 @@ static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
- if(s->hunted>>18||s->coffers>>12)return 0;
+ if(s->coffers>>12)return 0;
+ each(i,s->practice)if(s->practice[i]>54)return 0;
+ for(int i=0;i<5;i++)if(s->cleared[i]>>(17+3*i))return 0;
+ if(s->zone>=34&&s->zone<40&&s->hunted!=s->cleared[s->zone-34])return 0;
  if((s->finds[1]&0xffff0000u)||s->bellLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&(s->finds[0]!=0xffffffffu||s->finds[1]!=65535u)))return 0;
  if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||s->finished>1||s->briefed>1||(unsigned)s->beastHP>120)return 0;
  if(s->spoils>6||s->bounty>12||(s->spoils&&(s->zone!=33+s->spoils||s->beastHP||!(s->slain&(1u<<(s->spoils-1))))))return 0;
@@ -47,7 +50,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5200;
+ Save disk=*state;disk.version=5400;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -56,15 +59,20 @@ static int storeRecord(int slot,const Save *state){
  return 1;
 }
 static int decodeRecord(Save *s,size_t bytes){
+ _Static_assert(offsetof(Save,cleared)==552,"5.3 save prefix");
+ if(s->version==5400){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ if(bytes>552)return 0;
+ memset(s->cleared,0,sizeof *s-552);
+ if(s->guard==2)trainOnce(s);
  if(s->version==280&&bytes==offsetof(Save,feed)){
-  memset(&s->feed,0,sizeof *s-bytes);return 1;
+  memset(&s->feed,0,552-bytes);return 1;
  }
  if(s->version==2100&&bytes==offsetof(Save,lore)){
-  memset(&s->lore,0,sizeof *s-bytes);
+  memset(&s->lore,0,552-bytes);
  }else if(s->version==2110&&bytes==offsetof(Save,finds)){
-  memset(s->finds,0,sizeof *s-bytes);
+  memset(s->finds,0,552-bytes);
  }else if(s->version==4100&&bytes==offsetof(Save,glyphs)){
-  memset(&s->glyphs,0,sizeof *s-bytes);
+  memset(&s->glyphs,0,552-bytes);
  }else if((s->version==5000||s->version==5120)&&bytes==offsetof(Save,hunted)){
   s->hunted=s->coffers=0;
   if(s->version==5120){s->version=280;return 1;}
@@ -75,7 +83,10 @@ static int decodeRecord(Save *s,size_t bytes){
    if(s->beastHP>old)return 0;
    s->beastHP=(s->beastHP*hp+old-1)/old;
   }
- }else if(s->version!=5200||bytes!=sizeof *s)return 0;
+ }else if(s->version==5200&&bytes==552){
+  if(s->hunted>>18)return 0;
+  if(s->zone>=34&&s->zone<40)s->cleared[s->zone-34]=s->hunted;
+ }else return 0;
  s->version=280;return 1;
 }
 // 1 = readable, 0 = empty, -1 = unreadable.

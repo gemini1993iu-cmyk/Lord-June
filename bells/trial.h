@@ -8,7 +8,7 @@ typedef struct {float x,y,left;int n;const char *label;U color;} Cry;
 typedef struct {
  float x,y,bx,by,clock,wind,span,wait,open,fx,shock,step,stagger,finish,burst,sting;
  float ux,uy,oldX,oldY,dashX,dashY,travel,freeze,slash,chain,buffer,phaseTime,guard,run,veil;
- float facing,pace,advance,angle; int target;float swallowed,orders,lash;int command,responder,peak;
+ float facing,pace,advance,angle; int target;float swallowed,orders,lash;int command,responder,peak,power,guardId,leadId;unsigned used;
  int cycle,kind,n,phase,heavy,combo,focus,action,attackId,cry,counters,evades,landed,mark,bounty,first;
  Threat marks[6];Cry calls[6];
 } Trial;
@@ -85,7 +85,12 @@ static void aimTrial(int i){
  Trial *a=&fight;
  int r=!!a->phase;
  const int rot[3][6]={{0,1,2,1,0,2},{2,0,1,0,2,1},{1,2,0,2,1,0}};
- int k=i*3+rot[a->phase][a->cycle++%6];
+ // A phase change never discards a species' unspent moves.
+ if(a->used==7)a->used=0;
+ int move=rot[a->phase][a->cycle++%6];
+ for(int n=0;n<3&&((a->used>>move&1)||(a->kind==i*3+move&&a->span>0&&a->used==0));n++)move=(move+1)%3;
+ a->used|=1u<<move;
+ int k=i*3+move;
  float x=a->x,y=a->y,b=a->bx,c=a->by,d=dist(x,y,b,c);
  float u=d<1?-1:(x-b)/d,v=d<1?0:(y-c)/d;
  a->kind=k;
@@ -168,7 +173,7 @@ static void woundBeast(int i,int points,int burst){
  }else if((!a->phase&&g.beastHP<=mid)||(a->phase==1&&i==5&&g.beastHP<=30)){
   a->phase++;
   callGuard(i,a->x,a->y,a->phase>1);
-  a->phaseTime=1.11;a->wait=.25;a->cycle=0;a->wind=a->open=a->fx=0;
+  a->phaseTime=1.11;a->orders=1.36;a->wait=.25;a->cycle=0;a->wind=a->open=a->fx=0;
   soundAt(13,.44,-.16)->speed=.65;cryOut(i,.35,.19,1.15,1.12);
  }
 }
@@ -199,7 +204,7 @@ static void landTrial(int i){
    a->evades++;gainFocus(1);cry(a->x,a->y,0,"DODGE",MINT);
   }
  }else if(blocked){
-  a->open=1.21;a->counters++;a->freeze=.075;gainFocus(1);
+  practice(WARD,2);a->open=1.21;a->counters++;a->freeze=.075;gainFocus(1);
   cry(a->x,a->y,0,"PARRY",MINT);sound(13,.52);
  }else if(!a->heavy&&fitted(GUARDIAN)&&down[PARRY]&&a->stagger<=0){
   a->stagger=2.9;a->open=.28;cry(a->x,a->y,0,"GUARD",GOLD);sound(13,.34);
@@ -243,11 +248,30 @@ static void hurtPack(int id,int damage){
 static void packStep(int i){
  Trial *a=&fight;
  a->orders-=dt;
- int turn=-1;
+ // One fighter pressures June, a second screens the line to the boss.
+ // Reassign on casualties. Long-range units never take the melee token.
+ int turn=-1,guard=-1,ranged=-1;
+ float best=1e6f;
+ int burrowing=a->wind>0&&a->kind==ERUPT;
+ int calling=0;
+ for(int j=0;j<packSize(i);j++){
+  Minion *p=pack+j;if(!p->hp||p->arrival>0)continue;
+  if(p->chant>0)calling=1;
+  if(missiles(p->art))continue;
+  float cost=dist(p->x,p->y,a->bx,a->by)-(p->art==3||p->art==9?90:0)-(j==a->guardId?32:0);
+  if(cost<best){guard=j;best=cost;}
+ }
  for(int n=0;n<packSize(i);n++){
   int j=(n+a->responder)%packSize(i);
-  if(pack[j].hp&&pack[j].arrival<=0&&pack[j].wait<.83&&pack[j].art!=5){turn=j;break;}
+  Minion *p=pack+j;
+  if(!p->hp||p->arrival>0||p->wait>.83||p->art==5)continue;
+  if(missiles(p->art)){if(ranged<0)ranged=j;}
+  else if(turn<0&&j!=guard)turn=j;
  }
+ if(turn<0&&guard>=0&&pack[guard].wait<.83&&!calling&&a->wind<=0){turn=guard;guard=-1;}
+ a->guardId=guard;a->leadId=turn;
+ if(a->wind>0)a->orders=hi(a->orders,.19);
+
  for(int j=0;j<packSize(i);j++){
   Minion *p=pack+j;p->shock-=dt;p->dead-=dt;p->release-=dt;p->moving=0;
   if(!p->hp)continue;
@@ -256,21 +280,21 @@ static void packStep(int i){
   float d=dist(p->x,p->y,a->x,a->y);
   if(p->chant>0){
    p->chant-=dt;
-   if(screened(p->x,p->y,a->bx,a->by))p->chant=0;
+   if(burrowing||screened(p->x,p->y,a->bx,a->by))p->chant=0;
    else if(p->chant<=0){
     int cap=a->phase==2?30:a->phase?below[i].hp/2:below[i].hp;
     g.beastHP=lo(cap,g.beastHP+5);soundAt(42,.27,p->x/300)->speed=.77;
    }
    continue;
   }
-  if(p->art==5&&p->wait<.34&&p->wind<=0&&g.beastHP<below[i].hp-4&&!screened(p->x,p->y,a->bx,a->by)){
+  if(!burrowing&&p->art==5&&p->wait<.34&&p->wind<=0&&g.beastHP<below[i].hp-4&&!screened(p->x,p->y,a->bx,a->by)){
    p->heading=atan2f(a->by-p->y,a->bx-p->x);p->chant=1.65;p->wait=5.4;
    soundAt(43,.19,p->x/300)->speed=.61;continue;
   }
   if(p->wind>0){
    p->wind-=dt;if(p->wind<=0)p->release=.25;
    if(p->wind<=0&&dist(p->u,p->v,a->x,a->y)<=34&&!screened(p->x,p->y,a->x,a->y)&&a->step<=0&&inv<=0){
-    if(parry>0){hurtPack(j,3);gainFocus(1);}
+    if(parry>0){practice(WARD,1);hurtPack(j,3);gainFocus(1);}
     else if(!(down[PARRY]&&fitted(GUARDIAN))){
      g.hp--;a->combo=0;a->chain=0;inv=.76;a->sting=.26;cry(a->x,a->y,1,"",0xff5840);sound(12,.21);
      if(!g.hp){g.hp=g.maxhp;enterDeep(i,0);say("The brood drove you back. Your notes are safe.");return;}
@@ -281,42 +305,53 @@ static void packStep(int i){
   p->wait-=dt;
   if(p->release>0||p->shock>0)continue;
   float ox=p->x,oy=p->y;
-  int shooter=p->art>=4;
+  int shooter=missiles(p->art);
   // Rotate the line of battle with June. The screen stays between
   // its lord and June. The wings go around June to intercept his retreat.
   float t=atan2f(a->y-a->by,a->x-a->bx);
-  float flank=(j&1?1:-1)*(j>=2?1.04:1.72);
+  float flank=(j&1?1:-1)*(j>=2?.91f:1.64f);
   float gx=a->x+cosf(t+flank)*86,gy=a->y+sinf(t+flank)*86;
   if(shooter){
    float rear=t+(j&1?2.27:-2.27);
-   gx=a->x+cosf(rear)*140;gy=a->y+sinf(rear)*140;
+   gx=a->x+cosf(rear)*153;gy=a->y+sinf(rear)*153;
+   if(a->wind>0){gx=a->x+cosf(t-flank)*145;gy=a->y+sinf(t-flank)*145;}
    if(p->art==5){gx=a->bx-cosf(t)*70;gy=a->by-sinf(t)*70;}
-  }else if(j==turn&&a->wind<=0){
-   gx=a->x+cosf(t+flank)*30;gy=a->y+sinf(t+flank)*30;
-  }else if(p->art==3||j==0){
-   gx=a->bx+cosf(t+.16)*64;gy=a->by+sinf(t+.16)*64;
-  }
-  if(a->wind>0&&a->kind!=FEAST&&(threatened(gx,gy)||threatened(p->x,p->y))){
-   gx=a->x+cosf(t+flank)*118;gy=a->y+sinf(t+flank)*118;
+  }else if(j==guard&&!burrowing){
+   // The sentry catches shots. It peels off to defend the cantor during a heal.
+   gx=a->bx+cosf(t)*59;gy=a->by+sinf(t)*59;
+   for(int k=0;k<PACK_MAX;k++)if(pack[k].hp&&pack[k].chant>0){
+    float u=atan2f(a->y-pack[k].y,a->x-pack[k].x);
+    gx=pack[k].x+cosf(u)*44;gy=pack[k].y+sinf(u)*44;
+   }
+  }else if(a->wind>0){
+   // Hunters cover opposite exits as the guardian commits. The worm's old
+   // location is irrelevant while submerged. The briar's feast roots its sentries.
+   float heading=a->facing+(j&1?1:-1)*(j>=2?.85f:1.79f);
+   float r=burrowing?96:80;
+   gx=a->x+cosf(heading)*r;gy=a->y+sinf(heading)*r;
+   if(a->kind==FEAST){gx=ox;gy=oy;}
+   else if(threatened(gx,gy)){gx=a->x+cosf(heading)*123;gy=a->y+sinf(heading)*123;}
+  }else if(j==turn&&a->orders<.47f){
+   gx=a->x+cosf(t+flank)*32;gy=a->y+sinf(t+flank)*32;
   }
   float dx=gx-p->x,dy=gy-p->y;
-  float rate=lo(1,(44+i*5+(int[]){6,19,-6,0,2,-5}[p->art])*dt/hi(1,dist(dx,dy,0,0)));
+  float rate=lo(1,(59+i*5+gaitBonus(p->art)+(j==turn?15:0))*dt/hi(1,dist(dx,dy,0,0)));
   p->x+=dx*rate;p->y+=dy*rate;confine(&p->x,&p->y,197);
-  for(int k=0;k<j;k++)if(pack[k].hp){
+  for(int k=0;k<j;k++)if(pack[k].hp&&pack[k].arrival<=0){
    float dx=p->x-pack[k].x,dy=p->y-pack[k].y;
    float dd=dist(0,0,dx,dy);
    if(dd<53){p->x+=dx*(53-dd)/hi(1,dd);p->y+=dy*(53-dd)/hi(1,dd);}
   }
   confine(&p->x,&p->y,197);
   walls(&p->x,&p->y,35);
-  pushClear(&p->x,&p->y,a->bx,a->by,57);
+  if(!burrowing)pushClear(&p->x,&p->y,a->bx,a->by,57);
   pushClear(&p->x,&p->y,a->x,a->y,33);
   confine(&p->x,&p->y,196);
   float len=dist(p->x,p->y,ox,oy);
   if(len>.09){p->gait+=len/6;p->moving=1;p->heading=atan2f(p->y-oy,p->x-ox);}
-  if(a->orders<=0&&p->wait<=0&&(shooter||j==turn)&&d<(shooter?181:58)&&a->wind<=0&&!screened(p->x,p->y,a->x,a->y)){
+  if(a->orders<=0&&p->wait<=0&&(j==ranged||j==turn)&&d<(shooter?181:58)&&a->wind<=0&&!screened(p->x,p->y,a->x,a->y)){
    p->heading=atan2f(a->y-p->y,a->x-p->x);
-   a->orders=1.16f-.055f*i;a->responder=j+1;p->u=a->x;p->v=a->y;p->wind=.85-.045*i;p->wait=3.66-.18*i;
+   a->orders=1.42f-.058f*i;a->responder=j+1;p->u=a->x;p->v=a->y;p->wind=.85-.045*i;p->wait=3.66-.18*i;
    soundAt(22,.19,p->x/300)->speed=1.51;
   }
  }
@@ -349,11 +384,12 @@ static void trialStep(int i){
  }
  if(a->target>=0&&(!pack[a->target].hp||pack[a->target].arrival>0))a->target=-2;
  if(a->clock<0)return;
- packStep(i);if(!pit.fighting)return;
+
  if(key[HIT]||key[SHOOT]||key[PARRY]||key[DASH]||key[ACT]){
   a->action=key[DASH]?DASH:key[PARRY]?PARRY:key[ACT]?ACT:key[SHOOT]?SHOOT:HIT;a->buffer=.17;
  }
  if(a->freeze>0){a->freeze-=dt;return;}
+ packStep(i);if(!pit.fighting)return;
  a->advance=0;a->shock-=dt;a->phaseTime-=dt;a->fx-=dt;a->open-=dt;a->guard-=dt;a->step-=dt;
  a->lash-=dt;a->chain-=dt;if(a->chain<=0)a->combo=0;a->sting-=dt;a->burst-=dt;a->stagger-=dt;a->slash-=dt;
  // A retreat returns to the landing. Leaving the fight forfeits its damage.
@@ -373,19 +409,19 @@ static void trialStep(int i){
    a->step=.235;a->guard=.31;roll=fitted(CHARM)==JADE?.71:.97;
    pit.snare=parry=blade=a->buffer=0;sound(21,.34);
   }else if(k==PARRY&&lockout<=0&&blade<=.14){
-   a->buffer=0;parry=.225f+.055*(fitted(GUARDIAN)==BUCKLER)+.05*(fitted(CHARM)==STAR)+.045*sealed(1);
+   a->buffer=0;parry=.218f+wardBonus()+.055*(fitted(GUARDIAN)==BUCKLER)+.05*(fitted(CHARM)==STAR)+.045*sealed(1);
    lockout=.66;g.face=direction(u,v);sound(13,.29);
   }else if(k==ACT){
    a->buffer=0;
-   if(a->focus==3&&a->phaseTime<=0){
+   if(a->focus==3&&a->phaseTime<=0&&!(a->kind==ERUPT&&a->wind>0)){
     a->focus=0;a->burst=.57;a->wind=0;a->open=1.26;a->wait=.6;
-    blade=post=0;inv=.51;sound(42,.31);soundAt(162,.21,-.32)->end=26700;for(int j=0;j<packSize(i);j++)hurtPack(j,6);woundBeast(i,4+caveRank()/2,1);return;
+    blade=post=0;inv=.51;sound(42,.31);soundAt(162,.21,-.32)->end=26700;for(int j=0;j<packSize(i);j++)hurtPack(j,4);woundBeast(i,4+lo(2,caveRank()/4),1);return;
    }
   }else if((k==HIT||k==SHOOT)&&blade<=0&&post<=0&&parry<=0){
    a->buffer=0;shooting=k==SHOOT;
-   if(shooting&&!fitted(BOW)){say("Equip a bow in your inventory first.");notice=1.2;return;}
-   a->attackId=fitted(shooting?BOW:HAND);g.face=direction(u,v);
-   a->mark=-1;float nearest=d;
+   if(shooting&&!fitted(BOW)){shooting=0;say("Equip a bow in your inventory first.");notice=1.2;return;}
+   a->attackId=fitted(shooting?BOW:HAND);a->power=attackPower(a->attackId);g.face=direction(u,v);
+   a->mark=-1;float nearest=(a->wind>0&&a->kind==ERUPT&&a->target==-2)?1000:d;
    for(int j=0;j<packSize(i);j++)if(pack[j].hp&&pack[j].arrival<=0){
     float gap=dist(a->x,a->y,pack[j].x,pack[j].y);
     if((a->target==-2&&gap<nearest)||a->target==j){nearest=gap;a->mark=j;g.face=direction(pack[j].x-a->x,pack[j].y-a->y);}
@@ -393,7 +429,7 @@ static void trialStep(int i){
    float tx=a->mark<0?a->bx:pack[a->mark].x,ty=a->mark<0?a->by:pack[a->mark].y;
    a->angle=atan2f(ty-a->y,tx-a->x);
    a->command=shooting?1:0;
-   blade=.39;post=shooting?1.13-.057*item(a->attackId).speed:.64-.048*item(a->attackId).speed+(finisher()?.12:0)+(a->lash>0?.17:0);
+   blade=.39;post=recovery(a->attackId)*(shooting?1.13-.057*item(a->attackId).speed:.64-.048*item(a->attackId).speed+(finisher()?.12:0)+(a->lash>0?.17:0));
    struck=0;soundAt(shooting?22:21,.4,-.16)->speed=.94+.08*(a->combo%3);
   }
  }
@@ -424,13 +460,13 @@ static void trialStep(int i){
    }
    for(int j=0;j<packSize(i);j++)if(pack[j].hp&&pack[j].arrival<=0&&(!shooting||a->mark==j)&&dist(a->x,a->y,pack[j].x,pack[j].y)<=reach&&
      !screened(a->x,a->y,pack[j].x,pack[j].y)&&(shooting||cosf(atan2f(pack[j].y-a->y,pack[j].x-a->x)-a->angle)>-.23)){
-    hurtPack(j,powerOf(id)+(caveRank()-1)/2+finisher());landed=1;
+    hurtPack(j,a->power+finisher());landed=1;
    }
    if(shooting&&a->mark>=0){if(!landed)cry(a->x,a->y,0,"MISS",MILK);}
    else if(a->phaseTime>0||(a->wind>0&&a->kind==ERUPT)){
     cry(a->bx,a->by,0,"HIDDEN",SILVER);
    }else if(d<=reach&&!screened(a->x,a->y,a->bx,a->by)&&(shooting||cosf(atan2f(a->by-a->y,a->bx-a->x)-a->angle)>-.23)){
-    int force=powerOf(id)+(caveRank()-1)/2;
+    int force=a->power;
     int points=a->open>0?hi(2,force-1)+(finisher()?2:0):hi(1,force/3);
     if(a->open<=0&&a->phase&&i>=3&&shooting)points=0;
     // Flank a committed swing to break its guard. A frontal shot cannot do this.
@@ -440,7 +476,7 @@ static void trialStep(int i){
     if(!points)cry(a->bx,a->by,0,"DEFLECT",SILVER);
     else{landed=1;woundBeast(i,points,0);}
     }else if(!landed)cry(a->x,a->y,0,"MISS",CREAM);
-   if(landed)chainHit();else a->chain=a->combo=0;
+   if(landed){practice(school(id),1);chainHit();if(a->finish>0)save(1);}else a->chain=a->combo=0;
    if(a->finish>0)return;
   }
  }
@@ -453,7 +489,10 @@ static void trialStep(int i){
   a->wind-=dt;if(a->wind<=0)landTrial(i);return;
  }
  a->wait-=dt;
- if(a->wait<=0){aimTrial(i);return;}
+ if(a->wait<=0){
+  for(int k=0;k<PACK_MAX;k++)if(pack[k].hp&&pack[k].wind>0)return;
+  aimTrial(i);return;
+ }
  if(i!=3&&d>59&&a->fx<=0){
   float stride=dt*below[i].speed*(a->phase?1.3:1);
   // Circle to a clear angle between commitments.

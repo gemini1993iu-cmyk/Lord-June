@@ -26,7 +26,7 @@ static int targetIndex(int i){
  Trial *a=&fight;
  if(a->target>=0&&pack[a->target].hp&&pack[a->target].arrival<=0)return a->target;
  if(a->target!=-2||!g.beastHP)return -1;
- float best=dist(a->x,a->y,a->bx,a->by);int which=-1;
+ float best=a->wind>0&&a->kind==ERUPT?1000:dist(a->x,a->y,a->bx,a->by);int which=-1;
  for(int j=0;j<packSize(i);j++)if(pack[j].hp&&pack[j].arrival<=0){
   float d=dist(a->x,a->y,pack[j].x,pack[j].y);if(d<best){which=j;best=d;}
  }
@@ -70,7 +70,7 @@ static void commands(int i){
  // Fade the rows when a fighter crosses under the rail. Focus restores command contrast.
  int occluded=(bx(a->x)>x-48&&by(a->y)>y-4&&by(a->y)<y+286)||(bx(a->bx)>x-94&&by(a->by)>y-22&&by(a->by)<y+306);
  for(int k=0;k<packSize(i);k++)if(pack[k].hp&&bx(pack[k].x)>x-38&&by(pack[k].y)>y&&by(pack[k].y)<y+278)occluded=1;
- static U cache[293*232];occluded=occluded&&!down[FOCUS];
+ static U cache[293*232];
  if(occluded)for(int k=0;k<232;k++)memcpy(cache+293*k,pix+(y-26+k)*W+x-20,293*4);
  box(x,y-22,W-x,21,0x0c0a19,135);gild(x+76,y-11,"Commands");gild(1114,y-11,"AP");
  for(int j=0;j<6;j++){
@@ -90,7 +90,16 @@ static void commands(int i){
   if(cool[j]>0)rect(x+4,v+28,lo(1,cool[j])*253,2,0x937968);
  }
  if(occluded)for(int k=0;k<232;k++)for(int j=0;j<293;j++){
-  U *p=pix+(y-26+k)*W+x-20+j;*p=mix(cache[k*293+j],*p,53);
+  U *p=pix+(y-26+k)*W+x-20+j;
+  // Only the portion of the individual row over a moving body fades away.
+  int local=256;
+  for(int r=-2;r<PACK_MAX;r++){
+   if(r>=0&&(!pack[r].hp||pack[r].arrival>0))continue;
+   float dx=x-20+j-bx(r==-2?a->x:r==-1?a->bx:pack[r].x);
+   float dy=y-26+k+55-by(r==-2?a->y:r==-1?a->by:pack[r].y);
+   local=lo(local,clamp((sq(dx)+sq(dy)*.74f-(r==-1?6500:3300))*.045f,0,256));
+  }
+  *p=mix(cache[k*293+j],*p,local);
  }
 }
 static void trialHUD(int i){
@@ -104,7 +113,9 @@ static void trialHUD(int i){
  else if(a->swallowed>0)sprintf(t,"Goramad has swallowed June.");
  else if(a->finish>0)sprintf(t,"%s falls.",below[i].enemy);
  else if(a->phaseTime>0)sprintf(t,"%s calls the guard.",below[i].enemy);
+ else if(a->wind>0&&a->kind==ERUPT)sprintf(t,"The gravel stirs.");
  else if(a->wind>0||a->fx>0)sprintf(t,"%s   /   %s",below[i].enemy,rites[a->kind]);
+ else if(skillFlash>0)sprintf(t,"%s  /  Rank %d",schoolName[raisedSchool],gradeOf(raisedSchool));
  else if(a->command==1&&fitted(BOW))sprintf(t,"Loose an arrow with the %s.",item(fitted(BOW)).name);
  else if(a->command>=2)sprintf(t,"%s",(const char*[]){"","","Turn aside a blow.","Step out of reach.","Drink a cordial.","Sound the Bell of Amina."}[a->command]);
  else sprintf(t,"Attack with the %s.",item(blade>0&&!shooting?a->attackId:fitted(HAND)).name);
@@ -116,7 +127,7 @@ static void trialHUD(int i){
  int mid=182+(int)(clamp(morale,.16,.84)*788);
  box(0,62,W,21,0x050410,192);
  battleMeter(180,67,mid-180,10,1,blue,0);battleMeter(mid,67,972-mid,10,1,red,1);
- title(19,102,70,"June",0xe0f4ff);title(19,1064,70,name,0xffe2d8);
+ title(19,102,70,"June",0xe0f4ff);title(len(19,name)>165?23:19,1064,70,name,0xffe2d8);
  diamond(mid,72,19,0x110c16);diamond(mid,72,17,GOLD);diamond(mid,72,15,0x563322);
  sparkle(mid,72,11,GOLD);sparkle(mid,72,6,MILK);gild(mid,98,"Morale");
  // The compass shows positions only. No attack geometry is displayed.
@@ -125,6 +136,7 @@ static void trialHUD(int i){
  box(u-55,v,111,1,0x91c2cd,66);box(u,v-52,1,105,0x91c2cd,66);
  for(int j=-1;j<packSize(i);j++){
   if(j>=0&&(!pack[j].hp||pack[j].arrival>0))continue;
+  if(j<0&&a->wind>0&&a->kind==ERUPT)continue;
   int x=u+.24*(j<0?a->bx:pack[j].x),y=v+.23*(j<0?a->by:pack[j].y);
   glow(x,y,j<0?14:9,red,180);diamond(x,y,j<0?4:3,j==target?GOLD:0xff6341);
  }

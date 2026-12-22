@@ -2,15 +2,15 @@
 // the pending sack and its bounty. The old slain mask means first victory.
 _Static_assert(offsetof(Save,hunted)==544,"Preserve Chapter II records");
 typedef struct {float x,y,wait,wind,u,v,shock,dead;int hp,art;float heading,gait,release,chant;int moving;float arrival;} Minion;
-enum {PACK_MAX=6};
+enum {PACK_MAX=5};
 static Minion pack[PACK_MAX];
 static int levelAt(int i){return 2+2*i;}
 static int escortCount(int i){return 1+i/2;}
-static int packSize(int i){return escortCount(i)+3;}
+static int packSize(int i){return PACK_MAX;}
 static int guardHP(int i){return 3+i;}
-static const char *species[]={"Duraki","Kharu","Oradan","Velkar","Meradu","Sivana"};
+static const char *species[]={"Duraki","Kharu","Oradan","Velkar","Meradu","Sivana","Agorath","Tor","Goblin elite","Hobgoblin","Ember ant","Hob archer"};
 static int ally(int i,int j){
- const int retinue[6][PACK_MAX]={{0,1,4,2},{2,0,4,1},{1,4,2,0,3},{3,5,1,4,2},{2,3,4,5,0,1},{0,4,5,3,1,2}};
+ const int retinue[6][PACK_MAX]={{0,1,4,8,2},{2,8,4,1,9},{1,4,10,0,3},{3,5,1,11,2},{9,3,4,5,8},{8,11,5,3,1}};
  return retinue[i][j];
 }
 static void startPack(int i){
@@ -20,15 +20,18 @@ static void startPack(int i){
    .wait=1.78f+1.34f*j,.art=ally(i,j),.hp=guardHP(i),.heading=2.25};
  }
 }
-// Reserve three distinct flanks. Surviving escorts keep their wounds and orders.
+static int missiles(int art){return art==4||art==5||art==11;}
+static int gaitBonus(int art){return (int[]){6,19,-6,0,2,-5,0,0,11,4,17,5}[art];}
+static int fieldSize(int art){return (int[]){220,229,192,222,212,214,345,297,230,216,215,212}[art];}
+// Fill vacant positions around the guardian. A survivor keeps its wounds and orders.
 static void callGuard(int i,float x,float y,int reprise){
  float t=atan2f(y,x);
- for(int n=0;n<3;n++){
-  int j=escortCount(i)+n;
-  if(reprise&&pack[j].hp)continue;
-  float angle=t+PI+(n-1)*1.28f;
+ int n=0;
+ for(int j=0;j<PACK_MAX;j++){
+  if(pack[j].hp)continue;
+  float angle=t+PI+(j-2)*1.11f;
   pack[j]=(Minion){.x=187*cosf(angle),.y=187*sinf(angle),.art=ally(i,j),.heading=angle+PI,
-     .wait=.48f+n*.48f,.hp=guardHP(i),.arrival=.34f+.31f*n};
+     .wait=.48f+n*.48f,.hp=guardHP(i),.arrival=.28f+.20f*n};n++;
  }
 }
 static int spoilsAt(int i){return (int[]){RUBY,BUCKLER,LONGBOW,JADE,PLATE,GLAIVE}[i];}

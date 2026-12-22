@@ -52,7 +52,7 @@ static Img load(char*name){
 static void loadPrints(void);
 #include "life.h"
 static Img animals[countof(life)];
-static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],charts[6],hunters[8],pillars;
+static Img trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic[13],codex,vellum,mariner,stones,tokens,depth[40],fiends,deeps,rings[6],charts[6],hunters[12],pillars;
 // A single per-actor depth test covers clothes, both hands and weapons.
 static int foot,depthX,depthY,behind;
 static Img occlusion;
@@ -273,7 +273,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.3.0",GOLD);
+ center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.4.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -301,6 +301,7 @@ typedef struct{
  int beastHP;
  byte finished,briefed,spoils,bounty;
  unsigned hunted,coffers;
+ unsigned cleared[6];byte practice[4];
 } Save;
 static Save g;
 static int foundTrace(int i){return (g.finds[i/32]>>(i%32))&1u;}
@@ -543,7 +544,7 @@ static void next(){
  case GUARD:if(g.mission&&g.guard!=2){dialog=201;return;}break;
  case 201:case 205:g.guard=1;practiced=0;sound(13,.41);break;
  case 202:dialog=203;return;
- case 203:guardtime=.74;g.guard=2;practiced=0;sound(14,.36);say("Training complete    Leave by the south steps");break;
+ case 203:trainOnce(&g);guardtime=.74;g.guard=2;practiced=0;sound(14,.36);say("Blades and Guard I    Leave by the south steps");break;
  case SHRINE:if(j!=2){dialog=301+j;return;}break;
  case 301:if(!g.shrine&&g.maxhp<6)g.maxhp++;g.shrine=1;g.hp=g.maxhp;sound(8,.12);say("Blessing of Omnia    Health restored");break;
  case CART:if(!g.bell){dialog=303;sound(10,.45);return;}break;
@@ -767,8 +768,8 @@ static void body(int id,int x,int y,int d,int index,int hurt){
  int drawing=!id&&(duel||g.zone>=34)&&shooting&&blade>0;
  int bow=id?0:fitted(BOW);
  // A weapon already in motion finishes its own animation after changing gear.
- if(!id&&g.zone>=34&&pit.fighting&&blade>0){
-  int current=fight.attackId;
+ if(!id&&(g.zone>=34||duel)&&blade>0){
+  int current=g.zone>=34&&pit.fighting?fight.attackId:fieldArm;
   if(drawing)bow=current;else held=item(current).art;
  }
  for(int front=0;front<2;front++){

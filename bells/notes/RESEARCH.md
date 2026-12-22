@@ -1,4 +1,4 @@
-Current release · [Build 5.3.0 battles, chart, research and QA](BUILD530.md) · [Previous release](BUILD520.md)
+Current release · [Build 5.4.0 combat, chart, research and QA](BUILD540.md) · [Previous release](BUILD530.md)
 
 # Build 2.5 art and sound sources
 

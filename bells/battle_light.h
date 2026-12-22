@@ -21,15 +21,22 @@ static void actorImage(Img im,int x,int y,int size,int u,int v,int w,int hurt){
     alpha+=m;R+=m*(c[n]>>16&255);G+=m*(c[n]>>8&255);B+=m*(c[n]&255);
    }
    if(!alpha)continue;
-   // Amber rim from the upper sconces, cool fill from below.
-   float hot=.23f*(1-j/(float)size);U value=rgb(6+R/(float)alpha*(.97f+hot),5+G/(float)alpha*(.95f+hot*.4f),9+B/(float)alpha*.94f);
+   // Cross-light every moving surface, including June's composited gear.
+   float z=1-j/(float)size,side=k/(float)size;
+   float flame=(x+size/2<576?1-side:side);
+   float hot=z*(flame+.22f),sky=z*(1-flame);
+   float invA=1.f/alpha,gray=(R+G*2+B)*.25f*invA;
+   float rim=clamp(1-alpha/60928.f,0,1)*hot;
+   U value=rgb(9+gray*.18+(R*invA)*(.69+hot*.57)+rim*67,
+               7+gray*.17+(G*invA)*(.74+hot*.29+sky*.17)+rim*46,
+               10+gray*.15+(B*invA)*(.81+sky*.53)+rim*34);
    if(hurt)value=mix(value,0xffe3bd,151);
    U *q=pix+(j+y)*W+k+x;*q=mix(*q,value,alpha>>8);
   }
  }
 }
 static void groundShadow(int x,int y,int r,int a){
- int h=r*.36;
+ int h=hi(1,r*.36);
  for(int j=-h;j<=h;j++)for(int k=-r;k<=r;k++){
   float z=1-sq(j/(float)h)-sq(k/(float)r);
   if(z<=0||(unsigned)(x+k)>=W||(unsigned)(y+j)>=H)continue;

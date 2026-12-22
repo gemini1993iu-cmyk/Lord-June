@@ -34,7 +34,7 @@ static void flood(int i){
   assert(seen[y*640+x]);
  }
  for(int j=0;j<patrolCount(i);j++){
-  int x=patrolSites[i][j][0]/3,y=patrolSites[i][j][1]/3;
+  int x=routes[i][j][0]/3,y=routes[i][j][1]/3;
   assert(seen[y*640+x]&&scouts[j].hp>0);
  }
  for(int j=0;j<2;j++){
@@ -63,7 +63,7 @@ static void tactics(int i,int limit){
    if(fabsf(y)>15)down[y<0?UP:DOWN]=1;
   }
   int k=-1;
-  if(a->focus==3&&a->phaseTime<=0)k=ACT;
+  if(a->focus==3&&a->phaseTime<=0&&!(a->wind>0&&a->kind==ERUPT))k=ACT;
   else if(danger&&a->heavy&&roll<=0&&a->wind<.16)k=DASH;
   else if(((danger&&!a->heavy)||small)&&lockout<=0&&parry<=0&&(!danger||a->wind<.16))k=PARRY;
   else if(a->clock>0&&a->phaseTime<=0&&post<=0&&blade<=0&&parry<=0&&
@@ -249,7 +249,7 @@ static void scoutChecks(){
   fprintf(stderr,"Patrol %d. hp %d hunted %u menu %d d %.1f hp %d\n",i,scouts[0].hp,g.hunted,menu,dist(g.x,g.y,scouts[0].x,scouts[0].y),g.hp);
   assert(!scouts[0].hp&&(g.hunted&1)&&!pit.fighting);
   assert(save(1));assert(save(0));play(0);assert(!scouts[0].hp);
-  enterDeep((i+1)%6,0);enterDeep(i,0);assert(scouts[0].hp);
+  enterDeep((i+1)%6,0);enterDeep(i,0);assert(!scouts[0].hp);
  }
  assert(g.coffers==4095);
  enterDeep(5,0);hold(24);at(5,4,0,61);frame(-1);assert(pit.fighting);
@@ -261,11 +261,12 @@ static void scoutChecks(){
  fprintf(stderr,"PASS all patrols, wall masks, repeat visits, coffer persistence, targeting, focus, cover and cantor interruption.\n");
 }
 #include "vow_test.h"
+#include "formation_test.h"
 int main(int argc,char **argv){
  init();dt=1.f/24;
  if(argc>1&&!strcmp(argv[1],"preview")){
   music=fopen("vow.pcm","wb");assert(music);showcase();fclose(music);return 0;
  }
  if(argc>1){cutaway=-1;music=fopen("deep.pcm","wb");}
- tour();if(music)fclose(music);else {encounterCheck();edgeCases();scoutChecks();vowChecks();}
+ tour();if(music)fclose(music);else {encounterCheck();edgeCases();scoutChecks();vowChecks();formationChecks();}
 }

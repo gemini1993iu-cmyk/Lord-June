@@ -6,7 +6,7 @@ os.chdir(Path(__file__).resolve().parents[1])
 Path("out").mkdir(exist_ok=True)
 server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
-source=Path('out/Lord-June-Download.html').resolve()
+source=Path('out/Lord-June-Download.html').absolute()
 with sync_playwright() as playwright:
     browser=playwright.chromium.launch(headless=True,executable_path=shutil.which('chromium'),args=['--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required'])
     page=browser.new_page(viewport={'width':1340,'height':960})

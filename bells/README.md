@@ -1,10 +1,10 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.3.0 · Chapters I and II
+## The Descent · Build 5.4.0 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Vow.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD530.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Ember.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD540.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.3.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.4.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -12,17 +12,19 @@ Continue a Chapter I save and choose **Descend** at the cave above Mondu. To sta
 
 **J** opens the cave chart. Look for the amber glow of evidence and the coloured wall script. Use **E** to inspect both. Space strikes, F parries and Shift with a direction evades. Each descent asks you to infer one word from the two clues. Find all six hidden caches for a different final exchange.
 
-**The lower passages** · Patrols cross the approach to every guardian. Search the side chambers for twelve scraps of oilcloth. Walk, run, fight or slip past. Enemies return when you revisit the floor. Your finds remain in the save.
+**The lower passages** · Patrols cross the approach to every guardian. Search the side chambers for twelve scraps of oilcloth. Walk, run, fight or slip past. There are 17 patrols at the entrance and 32 at the deepest level. A kill earns two XP. Cleared patrols stay down across saves and return trips.
 
-**Guardian fights** · Press **I** to change gear. **Space** uses the weapon in June’s hand. **B** fires the equipped bow. Click a creature or press **C** to choose a target. Hold **V** for focus or **R** to retreat. The six command rows are clickable.
+**Martial training** · The castle lesson gives a foundation in Blades and Guard. Successful attacks train the weapon in use. A timed parry trains Guard. Press **J** in the cave for all four ranks and the next thresholds. Each weapon rank trims recovery by 3%. A Guard rank adds 9 milliseconds to a timed parry in the cave. Each school caps at rank III.
+
+**Guardian fights** · Press **I** to change gear. **Space** uses the weapon in June’s hand. **B** fires the equipped bow. Click a creature or press **C** to choose a target. Hold **V** for focus or **R** to retreat. The six command rows are clickable. Hold **V** to identify the flanker, hunter and guards. Watch the gravel when Goramad dives. The pack can field five escorts at once.
 
 **Chains** · Link strikes and arrows. Every third hit strengthens a melee finisher and every fifth restores one AP. A miss, an injury or a gap of 2.65 seconds breaks the chain. The bell costs three AP. Sound it with **E**.
 
-**Chart** · Press **J** to read the six new cutaway maps. Each follows the cave’s walkable passages. The blue-green star marks June. Four of the twelve coffers now contain weapons as well as the notes.
+**Chart** · Press **J** to read the six new cutaway maps. Each shows the paths of one floor projected onto a tiered stone cutaway. Small red diamonds reveal nearby patrols in sight. The blue-green star marks June. Four of the twelve coffers now contain weapons as well as the notes.
 
-**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to respawn the pack. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
+**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to reset the guardian encounter. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
 
-![June faces Agaroth in Lorkarada](tools/art/chain530.webp)
+![June faces Agaroth in Lorkarada](tools/art/chain540.webp)
 
 ### Chapter I · The Bells of Melior
 
@@ -67,7 +69,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 5.3.0 reads saves from 2.6 through Build 5.2.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
+Build 5.4.0 reads saves from 2.6 through Build 5.3.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
 
 ### Using a repository checkout
 

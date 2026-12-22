@@ -49,6 +49,8 @@ int main(){
   assert(decodeRecord(&record,544)&&!strcmp(record.petName[5],""));
  }
  record.version=5200;
+ assert(!decodeRecord(&record,551)&&decodeRecord(&record,552));
+ record.version=5400;
  assert(!decodeRecord(&record,sizeof record-1)&&decodeRecord(&record,sizeof record));
  go(10,1015,324);shot(847);go(2,592,331);shot(848);
  go(10,483,793);shot(849);

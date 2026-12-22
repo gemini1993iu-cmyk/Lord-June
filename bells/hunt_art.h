@@ -17,10 +17,22 @@ static int clipFrame(float gait,int moving,float wind,float span,float release,f
 }
 static void hunter(int art,int x,int y,int size,int frame,float rad,int hurt){
  int row=((int)roundf(rad*4/PI)+4)&7;
- actorImage(hunters[art],x-size/2,y-size*137/192,size,192*frame,192*row,192,hurt);
+ // Clamp the apparent ground contact of the running poses. Keep
+ // aerial clips, dying poses and authored horizontal pivots intact.
+ int pivot=137;
+ if(art!=6&&frame<18){
+  Img im=hunters[art];
+  int bottom=0;
+  for(int k=174;k>106&&!bottom;k-=2){
+   U *pixels=im.p+(192*row+k)*im.w+192*frame;
+   for(int j=56;j<136;j+=2)if((pixels[j]>>24)>142){bottom=k;break;}
+  }
+  if(bottom)pivot=clamp(137,bottom-12,bottom-4);
+ }
+ actorImage(hunters[art],x-size/2,y-size*pivot/192,size,192*frame,192*row,192,hurt);
 }
 static void patrolArt(int i,int pass){
- int n=patrolCount(i),idx[18];
+ int n=patrolCount(i),idx[32];
  int closest=-1;float best=220;
  for(int k=0;k<n;k++)if(scouts[k].hp){
   float d=dist(scouts[k].x,scouts[k].y,g.x,g.y);
@@ -38,13 +50,13 @@ static void patrolArt(int i,int pass){
   int x=X(p->x),y=Y(p->y);
   if(x< -99||x>rw+99||y< -40||y>rh+166)continue;
   if(dist(g.x,g.y,p->x,p->y)>95&&!clearShot(g.x,g.y,p->x,p->y))continue;
-  int size=(int[]){223,238,193,242,218,218}[p->art];
+  int size=fieldSize(p->art);
   oval(x,y,37,12,0x120b15,147);
   if(p->wind>0){
    float q=1-p->wind/p->span;
    int u=X(p->u),v=Y(p->v);
    glow(x,y-54,46,0xdba655,62*q);
-   if(p->art>=4){float f=smooth((q-.55)/.45);glow(x+(u-x)*f,y-66+(v-y+66)*f,27,0xff8041,208);}
+   if(missiles(p->art)){float f=smooth((q-.55)/.45);glow(x+(u-x)*f,y-66+(v-y+66)*f,27,0xff8041,208);}
   }
   foot=p->y;
   int f=clipFrame(p->gait,p->moving,p->wind,p->span,p->release,p->dead,clockgame+j);

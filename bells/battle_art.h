@@ -1,8 +1,8 @@
 // An oblique, screen-aligned basis on the diamond grid. Follow the space
 // between the combatants. The same transform is used for sprites and picking.
 static int panX,panY;
-static int bx(float x){return 576+panX+roundf(2.20f*x);}
-static int by(float y){return 342+panY+roundf(1.14f*y);}
+static int bx(float x){return 576+panX+roundf(2.08f*x);}
+static int by(float y){return 341+panY+roundf(1.03f*y);}
 static void wakeDust(int x,int y,float q,int eruption){
  // Uneven gravel in a palm-sized patch, with no relation to attack radius.
  for(int j=0;j<19;j++){
@@ -20,7 +20,11 @@ static void casting(int i){
  if(a->wind>0){
   float t=1-a->wind/a->span;
   if(a->kind==ERUPT){
-   if(t>.29)wakeDust(bx(a->marks[0].x),by(a->marks[0].y),t,0);
+   if(t>.19){
+    int u=bx(a->marks[0].x),v=by(a->marks[0].y);
+    groundShadow(u,v,19+13*t,128*t);
+    wakeDust(u,v,t,0);
+   }
    return;
   }
   U color=(U[]){0x9c88ff,0xb2ffea,0xffab4c,0xd1ff65,0xffc36c,0xff6e32}[i];
@@ -28,6 +32,20 @@ static void casting(int i){
   glow(u,v,47+42*t,color,73*t);
   if(a->heavy)glow(u,v,28,color,115*t);
   // Light collects on the creature rather than revealing its target.
+  if(a->kind==SILK||a->kind==THORNS||a->kind==QUAKE||a->kind==TALON||a->kind==FEAST){
+   for(int r=0;r<a->n;r++){
+    Threat p=a->marks[r];int sx=bx(p.x),sy=by(p.y);
+    if(i==3)for(int j=0;j<11;j++){
+     float w=2.4*j,rad=(12+20*rng(j))*t;
+     glow(sx+cosf(w)*rad,sy+sinf(w)*rad*.5-19*t*rng(j+3),6,color,120*t);
+    }else if(i==1){
+     for(int j=0;j<4;j++){
+      int dx=44*rng(j+5)-22;
+      glow(sx+dx,sy-62+58*fmodf(t+.26f*j,1),7,0xd4e9df,t*156);
+     }
+    }else groundShadow(sx,sy,21+36*t,t*199);
+   }
+  }
   if(i==3||i==5||a->kind==SIPHON)for(int n=0;n<15;n++){
    float f=fmodf(rng(n+32)+t*1.4,1),angle=n*2.413+t;
    int xx=u+cosf(angle)*f*63,yy=v+sinf(angle)*f*64;
@@ -37,7 +55,13 @@ static void casting(int i){
  if(a->fx<=0)return;
  float f=1-a->fx/.34f;
  int tx=bx(a->marks[0].x),ty=by(a->marks[0].y);
- if(a->kind==ERUPT||a->kind==QUAKE||a->kind==TALON){wakeDust(tx,ty,f,1);return;}
+ if(a->kind==ERUPT||a->kind==QUAKE||a->kind==TALON){
+  for(int j=0;j<24;j++){
+   float h=2.39996f*j,r=(28+75*rng(56+j))*sqrtf(f);
+   glow(tx+cosf(h)*r,ty+sinf(h)*r*.42,18+f*17,0xcc9670,64*(1-f));
+  }
+  wakeDust(tx,ty,f,1);return;
+ }
  if(a->kind==SWEEP||a->kind==DIVE||a->kind==MAW||a->kind==MARCH){
   edgeBlur(x,y,a->facing,1-f,107,1,0xffb371);return;
  }
@@ -89,7 +113,7 @@ static void combatant(int x,int y){
   lift=33*sin(PI*k);
  }
  if(a->swallowed>0&&a->swallowed<.77)return;
- groundShadow(x,y,64,187);
+ groundShadow(x+18,y+8,61,115);groundShadow(x,y,43,211);
  if(parry>0||a->burst>0)glow(x,y-60,135,0x52f7ce,133);
  // Render June's fitted layers to one transparent surface so the glove,
  // shield, polearm and bow share the same zoom and motion.
@@ -99,13 +123,13 @@ static void combatant(int x,int y){
  rw=W;rh=H;targetPixels=pix;
  Img hero={256,256,sheet};
  int lunge=blade>0&&!shooting?13*sinf(PI*blade/.39):0;
- int u=x-142+(g.face==3?lunge:g.face==1?-lunge:0),v=y-184-lift+(g.face==2?lunge:g.face==0?-lunge:0);
+ int u=x-120+(g.face==3?lunge:g.face==1?-lunge:0),v=y-156-lift+(g.face==2?lunge:g.face==0?-lunge:0);
  if(a->swallowed>0){
   float q=smooth((.92-a->swallowed)/.15f);
-  int size=hi(1,284*(1-q));actorImage(hero,x-size/2,y-size*166/256-87*q,size,0,0,256,0);
+  int size=hi(1,240*(1-q));actorImage(hero,x-size/2,y-size*166/256-87*q,size,0,0,256,0);
   return;
  }
- actorImage(hero,u,v,284,0,0,256,0);
+ actorImage(hero,u,v,240,0,0,256,0);
  if(parry>0)glow(x,y-54,72,0x9eefff,99);
  if(a->slash>0){
   int id=a->attackId;
@@ -116,7 +140,7 @@ static void combatant(int x,int y){
  if(shooting&&blade>.2){
   float t=clamp((.39-blade)/.19,0,1);
   int u=bx(a->mark<0?a->bx:pack[a->mark].x),v=by(a->mark<0?a->by:pack[a->mark].y);
-  line(x+(u-x)*t,y-61+(v-y)*t,x+(u-x)*(t-.12),y-61+(v-y)*(t-.12),GOLD,4);
+  line(x+(u-x)*t,y-48+(v-y)*t,x+(u-x)*(t-.12),y-48+(v-y)*(t-.12),GOLD,4);
  }
 }
 
@@ -138,10 +162,11 @@ static void drawOpponent(int i){
  lift+=a->wind>0?(int[]){39,9,0,0,0,0}[i]*smooth(k):0;
  if(i==2&&a->kind==ERUPT&&a->wind>0){
   float depth=smooth(k*5);
-  if(depth<1)beastArt(i,x,y,235*(1-depth)+1,a->clock+2,a->facing,0,0,0,0,0);
+  if(depth<1)beastArt(i,x,y,196*(1-depth)+1,a->clock+2,a->facing,0,0,0,0,0);
   return;
  }
- groundShadow(x+6,y,i>=4?101:84,186*t);
+ groundShadow(x+23,y+7,i>=4?102:79,102*t);
+ groundShadow(x+1,y,i>=4?82:61,(i==0?135:208)*t);
  if(alive){
   glow(x,y-36,112,0xf98242,15+35*k);
   if(a->target==-1)glow(x,y-69,98,0xdecba6,29);
@@ -155,7 +180,7 @@ static void drawOpponent(int i){
 
   hunter(i==4?7:6,x,y,size,frame,a->facing,a->shock>.145);
  }else{
-  int size=(int[]){256,230,222,174}[i];
+  int size=(int[]){196,206,210,161}[i];
   if(i==2&&a->kind==ERUPT&&a->fx>0){
    float v=1-a->fx/.34;
    lift+=78*sinf(PI*v);size*=.37+.63*smooth(5*v);
@@ -173,17 +198,17 @@ static void drawOpponent(int i){
 static void drawMinion(int i,int j){
  Trial *a=&fight;Minion p=pack[j];int x=bx(p.x),y=by(p.y);
  if((!p.hp&&p.dead<=0)||p.arrival>.34)return;
- int sz=(int[]){209,229,193,239,218,222}[p.art];
+ int sz=fieldSize(p.art);
  if(p.arrival>0){sz=hi(1,sz*smooth(1-p.arrival/.34));glow(x,y-22,62,0xb7cbfd,62);}
- groundShadow(x+3,y,56,181);
+ groundShadow(x+16,y+7,55,107);groundShadow(x+2,y,38,211);
  if(p.wind>0){
   int u=bx(p.u),v=by(p.v);
   float q=1-p.wind/(.85-.045*i);
   glow(x,y-53,46,0xffab4e,68*q);
-  if(p.art>=4){
+  if(missiles(p.art)){
    float f=smooth((q-.52)/.48);
    int xx=x+(u-x)*f,yy=y-55+(v-y+55)*f;
-   if(p.art==4)line(xx,yy,xx-(u-x)*.12,yy-(v-y+55)*.12,GOLD,3);
+   if(p.art!=5)line(xx,yy,xx-(u-x)*.12,yy-(v-y+55)*.12,GOLD,3);
    else glow(xx,yy,29,0xff7044,194);
   }
  }
@@ -200,8 +225,13 @@ static void drawMinion(int i,int j){
  if(selected)glow(x,y-52,66,0xffcd9b,40);
  hunter(p.art,x,y,sz,frame,p.heading,p.shock>.145);
  if(!p.hp)return;
+ if(down[FOCUS]){
+  const char *role=p.chant>0?"Mending":p.wind>0?"Striking":j==a->guardId?"Guard":p.art==5?"Cantor":missiles(p.art)?"Volley":j==a->leadId?"Hunter":"Flank";
+  int label=hi(98,y-122),w=len(20,role)+16;
+  box(x-w/2,label-12,w,24,0x130e17,201);title(20,x,label,role,CREAM);
+ }
  if(selected||down[FOCUS]||p.hp<guardHP(i)){
-  int ty=hi(71,y-105);
+  int ty=hi(down[FOCUS]?113:87,y-105);
   box(x-27,ty-1,54,6,0x261316,233);rect(x-25,ty,50*p.hp/guardHP(i),3,0xe16e42);
  }
 }
@@ -209,6 +239,7 @@ static void drawMinion(int i,int j){
 static void drawTrial(int i){
  Trial *a=&fight;Img bg=rings[i];foot=0;
  panX=clamp(-(a->x+a->bx)*.145,-44,44);panY=clamp(-(a->y+a->by)*.087,-24,24);
+ if(a->kind==ERUPT&&a->fx>0){panY+=roundf(7*sin(67*a->fx)*a->fx/.34);panX+=roundf(4*cos(58*a->fx)*a->fx/.34);}
  if(i>=4)panY=hi(panY,clamp((i==5?-.48:-.26)*a->by,0,35));
  sprite(bg,0,0,W,H,72-panX,36-panY,W,H,0,0);
  for(int j=-1;j<=1;j+=2){
@@ -219,10 +250,17 @@ static void drawTrial(int i){
    diamond(x+32*sin(1.3*k+2*q),y-q*110,1+(k%2),mix(0xffde82,0xa65722,235*q));
   }
  }
+ for(int j=-2;j<PACK_MAX;j++){
+  if(j>=0&&(!pack[j].hp||pack[j].arrival>0))continue;
+  if(j==-1&&a->kind==ERUPT&&a->wind>0)continue;
+  if(j==-2&&(a->swallowed>0||a->step>0))continue;
+  int x=bx(j==-2?a->x:j==-1?a->bx:pack[j].x),y=by(j==-2?a->y:j==-1?a->by:pack[j].y);
+  for(int k=1;k<=8;k++)groundShadow(x+(x>576?-1:1)*k*4,y+k*3,22+k,34-k*3);
+ }
  casting(i);
  int xx,yy;enemyPos(&xx,&yy);
- int order[4+PACK_MAX]={0,1,2,3,4,5,6,7,8,9},n=4+packSize(i);
- float z[4+PACK_MAX]={a->step>0?a->y+(a->dashY-a->y)*a->step/.235f:a->y,(yy-342-panY)/1.14f,coverY(0),coverY(1),pack[0].y,pack[1].y,pack[2].y};
+ int order[4+PACK_MAX]={0,1,2,3,4,5,6,7,8},n=4+packSize(i);
+ float z[4+PACK_MAX]={a->step>0?a->y+(a->dashY-a->y)*a->step/.235f:a->y,(yy-341-panY)/1.03f,coverY(0),coverY(1),pack[0].y,pack[1].y,pack[2].y};
  for(int j=0;j<packSize(i);j++)z[4+j]=pack[j].y;
  for(int j=1;j<n;j++)for(int k=j;k>0&&z[order[k]]<z[order[k-1]];k--){int t=order[k];order[k]=order[k-1];order[k-1]=t;}
  for(int j=0;j<n;j++){
@@ -231,7 +269,7 @@ static void drawTrial(int i){
   else if(id==1)drawOpponent(i);
   else if(id<4){
    int x=bx(coverX(id-2)),y=by(coverY(id-2));
-   groundShadow(x-6,y+5,84,196);
+   groundShadow(x+15,y+8,87,115);groundShadow(x-6,y+5,68,206);
    // When a column passes in front of an actor, fade it without moving its collider.
    int fadeObject=0;
    for(int r=0;r<n;r++)if(r!=2&&r!=3&&(r<4||pack[r-4].hp)){
@@ -259,16 +297,16 @@ static void drawTrial(int i){
   }
  }
  each(j,a->calls)if(a->calls[j].left>0){
-  Cry c=a->calls[j];if(!c.n)continue;
+  Cry c=a->calls[j];if(!c.n&&(!c.label[0]||!strcmp(c.label,"HIDDEN")))continue;
   char s[20];snprintf(s,sizeof s,"-%d",c.n);
   int x=clamp(bx(c.x)+(j%2?38:-38),55,W-55),y=hi(77,by(c.y)-82-75*(.75-c.left));
-  title(1,x,y,s,c.color);
+  title(c.n?1:21,x,y,c.n?s:c.label,c.color);
  }
  // One ambient bounce across floor, columns and live sprites.
  U wash=(U[]){0x613724,0x4a171a,0x26394d,0x4a361b,0x42233f,0x5a2615}[i];
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){
   int edge=14+((x-576)*(x-576)+(y-324)*(y-324))/7000;
-  U *p=pix+y*W+x;*p=mix(mix(*p,wash,32),0x0a0a19,edge);
+  U *p=pix+y*W+x;*p=mix(mix(*p,wash,20),0x0a0a19,edge);
  }
  trialHUD(i);
 }

@@ -172,7 +172,7 @@ static void inventory(){
   int x=52+j*276;
   diamond(x,340,41,0x736863);diamond(x,340,38,0x16141b);
   center(11,x,329,j?"Power":"Guard",SILVER);
-  sprintf(t,"%d",j?powerOf(fitted(HAND)):item(fitted(COAT)).power+item(fitted(GUARDIAN)).power);center(12,x,350,t,MILK);
+  sprintf(t,"%d",j?attackPower(fitted(HAND)):item(fitted(COAT)).power+item(fitted(GUARDIAN)).power);center(12,x,350,t,MILK);
  }
  if(smith){
   const char **options[]={forms,ores,marks};int art[]={59,35,46,53,49,54,48,50,51};
@@ -194,7 +194,7 @@ static void inventory(){
    if(v){
     if(store)sprintf(t,owns(v)?"Owned":"%d g",item(v).cost);
     else if(v>=PEAR||v==CORDIAL)sprintf(t,"x%d",v==CORDIAL?g.potion:v>=APPLE?g.feed[v-APPLE]:g.snacks[v-PEAR]);
-    else if(stock[v].slot==HAND||stock[v].slot==BOW)sprintf(t,"%d",powerOf(v));
+    else if(stock[v].slot==HAND||stock[v].slot==BOW)sprintf(t,"%d",attackPower(v));
     else t[0]=0;
    }else t[0]=0;
    tile(459+112*(j%3),175+112*(j/3),99,v?item(v).art:-1,k==sel&&n,v&&(v==CUSTOM||(g.runes&(1u<<v))),readyItem(v),*t?t:NULL);
@@ -213,7 +213,7 @@ static void inventory(){
   glow(1032,236,123,id==CUSTOM?0x288f77:0xc06738,79);
   icon(a.art,1033,238+4*sin(now*2),128);
   int power=smith?a.power+enchanted+(fitted(CHARM)==RUBY):powerOf(id);
-  if(atk)sprintf(t,"%d damage",power);
+  if(atk)sprintf(t,"%d damage",(int)lo(power,6));
   else if(a.slot==STORY)sprintf(t,"Quest item");
   else if(id>=APPLE)sprintf(t,"%d of 9",g.feed[id-APPLE]);
   else if(a.slot==PROVISION)sprintf(t,"%d of 3",id==CORDIAL?g.potion:g.snacks[id-PEAR]);
@@ -226,12 +226,16 @@ static void inventory(){
   else if(id==CORDIAL)sprintf(u,"June   +%d HP",cordialStrength());
   else sprintf(u,"%s",id==LOGBOOK?"E to read":"Lord June");
   text(11,820,254,u,GOLD);
+  if(!store&&(atk||a.slot==GUARDIAN)){
+   int k=school(id),r=gradeOf(k);
+   sprintf(u,"%s %d   %d/%d XP",schoolName[k],r,g.practice[k],nextGrade(k));text(11,790,287,u,MINT);
+  }
   wrap(11,790,322,id==CORDIAL&&cordialStrength()>2?(sealed(4)?g.favour[1]>=2?"Linnet and the Night Watch each restore one extra point.":"The Night Watch gives June one extra point of healing.":"Linnet blessed this cordial. June recovers one extra point."):a.story,324,22,CREAM,1);
   if(atk){
-   meter(790,409,"Power",power,7);meter(902,409,"Speed",a.speed,6);meter(1014,409,"Reach",a.reach,6);
+   meter(790,409,"Power",(int)lo(power,6),7);meter(902,409,"Speed",a.speed,6);meter(1014,409,"Reach",a.reach,6);
    int old=fitted(a.slot);
    if(old&&(smith||id!=old)){
-    Item base=item(old);int stats[]={powerOf(old),base.speed,base.reach};
+    Item base=item(old);int stats[]={attackPower(old),base.speed,base.reach};
     for(int j=0;j<3;j++)rect(790+j*112+92*stats[j]/(j?6:7)-1,421,3,16,MINT);
    }
    int can=id>=CUSTOM&&id<STAFF;
