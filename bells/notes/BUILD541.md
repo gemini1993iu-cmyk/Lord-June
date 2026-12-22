@@ -7,6 +7,9 @@ to `main`.
 
 * EXE: `Lord-June-Build-5.4.1.exe`, unsigned Windows x64, size and hash in
   `release/manifest.json`.
+* A single-file copy for direct download is at
+  `release/Lord-June-Build-5.4.1.exe`. `tools/release.py` does not update it, so
+  replace or delete it if you rebuild.
 * Rebuild it from a checkout with `python3 tools/restore.py`; it lands in `out/`.
 * `Download-Lord-June.html` fetches its parts from `main`, so the launcher on
   this branch **only works after the branch is merged**.
