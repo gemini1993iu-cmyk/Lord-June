@@ -1,3 +1,5 @@
+**Archived source** · Downloads before 5.5.0 were retired. See the [current game](https://github.com/gemini1993iu-cmyk/Lord-June/tree/main/bells). The original development notes follow.
+
 # The Legend of Lord June
 
 ## The Descent · Build 5.4.1 · Chapters I and II
