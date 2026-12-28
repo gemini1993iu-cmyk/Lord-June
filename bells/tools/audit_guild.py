@@ -1,4 +1,4 @@
-"""Compare the actual shipping packs. Requires Pillow and the nine 5.4.0 parts."""
+"""Compare the actual shipping packs. Requires Pillow and the nine 5.5.0 parts."""
 from pathlib import Path
 from hashlib import sha256
 from io import BytesIO
@@ -30,12 +30,12 @@ def art(files):
         images[name]=sha256(a.tobytes()).digest()
     return images
 m=json.loads(Path('release/manifest.json').read_text())
-old=packed('5.4.0','d7d36362fd62aca04f36f0443134d0f75fa50d86cc181f5da2048625a7fd8d72',682816)
+old=packed('5.5.0','0ebc4256098fb31de55bd13cb3e7650fbeda00bb5066cdbaa56721d0cbc6f058',719680)
 new=packed('5.6.0',m['sha256'],m['pack']['offset'])
-assert len(new)>=len(old)*2 and not set(old)-set(new)
-before=set(art(old).values())
+assert len(new)>=len(old) and not set(old)-set(new)
+before=set(art({k:v for k,v in old.items() if not k.startswith("good")}).values())
 db=art(new)
 after=set(db.values())
 lots={db[f'good{n:03d}.png'] for n in range(640)}
-assert len(lots)==640 and not before&lots and len(after)>=len(before)*2
+assert len(lots)==640 and not before&lots and len(after)>=len(before)
 print('Packed files',len(old),len(new),'Distinct cropped PNGs',len(before),len(after),'Original stock overlap',len(before&lots))

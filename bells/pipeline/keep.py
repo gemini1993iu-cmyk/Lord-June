@@ -456,15 +456,8 @@ finish((.9,.92,1.05))
 # Re-read immutable outdoor maps & masks from Bells. No second-generation
 # colour transforms if the map compiler is invoked more than once.
 site=None
-meta=json.loads(Path('manifest.json').read_text())
-raw=b''.join(Path(a['file']).read_bytes() for a in meta['parts'])
-p=meta['pack']['offset'];base={}
-while True:
- fn,size=struct.unpack_from('<24sI',raw,p);p+=28
- if not size:break
- name=fn.rstrip(b'\0').decode()
- if name.startswith(('solid','zone')):base[name]=Image.open(io.BytesIO(raw[p:p+size]))
- p+=(size+3)&~3
+base={'solid3.png':Image.open('pipeline/lorkarada-mask.png'),
+      'zone3.png':Image.open('assets/zone3.png')}
 for z in (1,2,3):
  Z=z
  if z!=3:base[f"zone{z}.png"]=Image.open("pipeline/wood.png" if z==1 else "pipeline/village.png")
