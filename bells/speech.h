@@ -41,7 +41,8 @@ static void actor(int id,int mid,int top,int tall,int reverse,float light){
  }
 }
 static void composeShot(int npc,int reverse){
- // world() has already drawn this frame, with the interaction camera and lighting.
+ // Only the lit world goes through the lens. Faces and type are drawn later.
+ defocus();
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){
   int fade=clamp(212-48*(sq((x-W*.50f)/(W*.5f))+sq((y-H*.33f)/(H*.6f))),96,214);
   pix[y*W+x]=mix(0x060a10,pix[y*W+x],fade);

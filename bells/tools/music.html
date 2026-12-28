@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Music Room · The Legend of Lord June</title>
+<style>
+@font-face{font-family:Cinzel;src:url(data:font/ttf;base64,@@cinzel@@)}
+@font-face{font-family:Spectral;src:url(data:font/ttf;base64,@@spectral@@)}
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#0c1419;--gold:#e2c184;--cream:#fff1d4;--dim:#b5bdb9;--line:#b9ab8245;--sea:#99d5c9;--display:Cinzel,serif}
+body{margin:0;background:#0b1317;color:var(--cream);font:17px/1.38 Spectral,serif}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#0c191ed9,#081219f2),url(data:image/webp;base64,@@cover@@) center/cover}
+button,input,select{font:inherit;color:inherit}
+button,a{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:transparent;border:none;padding:0}
+button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+a{color:var(--gold);text-underline-offset:4px}
+svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:#081014dd;border-bottom:1px solid var(--line)}
+header>div,main,footer{width:min(1220px,92%);margin:auto}
+header>div,.row,nav,.switch,.filter,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header>div{height:74px}nav{height:100%;gap:30px}nav a{display:flex;align-items:center;gap:8px;height:100%;color:var(--dim);text-decoration:none;border-bottom:2px solid transparent}
+nav a:hover,nav a.active{color:var(--gold);border-color:var(--gold)}
+.brand{display:flex;align-items:center;gap:12px;font:600 19px var(--display);color:var(--cream);text-decoration:none;letter-spacing:.6px}
+.brand svg{width:41px;height:49px;color:var(--gold);stroke-width:1.35}
+.version,.tag,.label{font:600 12px var(--display);color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+.version{border-left:1px solid var(--line);padding:4px 0 4px 17px;margin-left:7px;font-size:11px;color:var(--dim)}
+.intro{padding:26px 0 22px}.intro p,p{margin:3px 0;color:var(--dim)}h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.18;margin:0}
+h1{font-size:clamp(31px,3.4vw,48px);letter-spacing:-1px}h2{font-size:28px}h3{font-size:21px}
+.gold,.ghost{padding:12px 21px;border:1px solid var(--gold);border-radius:3px;line-height:1.3;white-space:nowrap;font-weight:600}
+.gold{background:linear-gradient(#f4d99f,#d5ab64);color:#211d16;box-shadow:inset 0 0 0 3px #5b3b161f,0 3px 18px #0003}
+.gold:hover{filter:brightness(1.09)}.ghost{color:var(--gold);background:#e7c7860a}.ghost:hover,.switch button:hover{background:#e7c7861c}
+.actions{gap:20px}.actions p{font-size:15px;text-align:right}.actions b{display:block;font-weight:500;color:var(--cream);font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(305px,32%) minmax(0,1fr);gap:24px}
+aside,.stage{background:#0a1217ee;outline:1px solid var(--line);min-width:0;box-shadow:0 12px 36px #0002}
+aside{display:flex;flex-direction:column;position:relative}
+.filter{padding:16px;gap:9px;border-bottom:1px solid var(--line)}
+input,select{border:1px solid var(--line);background:#121e24;min-width:0;border-radius:2px;padding:7px 9px;width:100%;font-size:16px;height:42px}
+input::placeholder{color:var(--dim)}.filter select{width:43%;max-width:170px;flex-shrink:0}
+#library{flex:1;height:0;overflow-y:auto;scrollbar-color:#695e46 #101c21;scrollbar-width:thin;scroll-padding:8px}
+.group{background:#131f24;padding:10px 17px;font-size:11px;display:flex;gap:8px;align-items:center}
+.group:after{content:'';height:1px;flex:1;background:var(--line)}
+.scene{width:100%;display:flex;justify-content:start;gap:14px;text-align:left;line-height:1.2;padding:11px 16px;border-bottom:1px solid #c4b28319;position:relative}
+.scene img{width:74px;aspect-ratio:16/9;object-fit:cover;outline:1px solid var(--line);background:#162126}
+.scene:hover{background:#d6b6790b}.scene[aria-current=true]{background:linear-gradient(90deg,#dcb56030,#dcb5600d);box-shadow:inset 3px 0 var(--gold);color:#ffe3a7}
+.scene[aria-current=true] img{outline-color:var(--gold)}
+.scene span{overflow:hidden}.scene small{display:block;color:#a7b0b0;font-size:14px;margin-top:3px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.scene.custom small,.scene.custom svg,#trackName{color:var(--sea)}.scene svg{margin-left:auto;width:17px}
+.stage{display:flex;flex-direction:column;justify-content:space-between}
+.switch{padding:17px 22px;border-bottom:1px solid var(--line)}.switch button,#back,#forward{width:35px;height:35px;border:1px solid var(--line);color:var(--gold)}
+.switch .row{gap:7px}.switch h2{font-size:clamp(22px,2.1vw,29px);margin-top:5px}
+.screen{display:block;background:#080f14;position:relative;overflow:hidden}
+#preview{display:block;width:100%;height:clamp(240px,38vh,420px);object-fit:contain}
+.screen:before{content:'';position:absolute;inset:0;background:var(--photo) center/cover;filter:blur(18px) brightness(.45)}
+.screen img{position:relative}#desc{text-align:center;padding:11px 16px;font-size:16px;margin:0;color:#dbd4c7;border-top:1px solid var(--line)}
+#drop{display:flex;align-items:center;justify-content:center;gap:19px;margin:4px 20px 20px;padding:20px 14px;min-height:106px;border:1px dashed #d8bb777f;background:#25282466}
+#drop.drag{background:#385952;border-color:var(--sea)}#drop #pick{flex:none}#drop p{font-size:15px}
+#original{display:flex;align-items:center;gap:12px}#original>svg{width:30px;height:32px;color:var(--gold)}
+#userTrack{width:100%}.file{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#userTrack .row{gap:9px}#userTrack button{color:var(--gold);font-size:16px}
+#userTrack audio{width:100%;height:37px;display:block;margin-top:11px}
+#report{background:#102e31;color:#d9f8ed;padding:12px 20px;margin:0 0 16px;overflow-wrap:anywhere}#report.error{background:#442824;color:#ffd9bb}
+#report:empty{display:none}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:start;gap:15px;margin-top:24px;padding:18px 0;color:var(--dim);font-size:15px}
+footer span{display:flex;align-items:start;gap:7px}footer svg{color:var(--gold);width:17px}details{max-width:65ch}
+summary{cursor:pointer;color:var(--gold)}details p{padding:7px 0}
+.hero{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:36px;padding:50px 0 32px}
+.hero h1{margin:12px 0}.hero p{margin:12px 0 22px;max-width:42ch}.hero .gold{margin:0 10px 12px 0}
+#shot{width:100%;display:block;border:1px solid var(--line)}.caption{margin:10px 0}.thumbs{display:flex;gap:9px}
+.thumbs button{flex:1;min-width:0}.thumbs img{width:100%;outline:1px solid var(--line)}.thumbs button[aria-pressed=true] img{outline:2px solid var(--gold)}
+code{overflow-wrap:anywhere;font-size:13px}.hint{font-size:15px}#fallback{margin-bottom:15px}#base{width:auto;max-width:100%}
+@media(min-width:741px){aside{contain:size;min-height:0}}
+@media(max-width:960px){.version{display:none}.intro{align-items:start;flex-direction:column}.actions p{text-align:left}.actions b{display:inline;margin-right:7px}.actions{flex-direction:row-reverse}.layout{gap:14px}.switch{padding:13px}#drop{margin:0 10px 10px;gap:10px;flex-wrap:wrap}.hero{grid-template-columns:1fr 1fr;gap:18px}}
+@media(max-width:740px){header>div{height:auto;flex-wrap:wrap;padding-top:12px;justify-content:center;gap:7px}.brand{font-size:16px}.brand svg{width:30px;height:35px}nav{height:40px;gap:24px}nav a{font-size:16px}.intro{padding:18px 0}.intro p{font-size:16px}.layout,.hero{grid-template-columns:100%}.hero{padding-top:25px}.actions{gap:12px}.actions p,.actions b{display:block;font-size:14px}.gold,.ghost{padding:12px 14px;font-size:16px}#preview{height:auto;max-height:34vh}#desc{font-size:15px}.switch h2{font-size:21px}aside{height:390px}.stage{grid-row:1}footer{flex-direction:column}.scene{padding:8px 14px}.filter{padding:11px}#drop{padding:12px}#original>svg{display:none}#original{text-align:center}.intro h1{font-size:32px}.label{font-size:10px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="tune" viewBox="0 0 24 24"><path d="M9 17V5l12-3v12M9 9l12-3"/><ellipse cx="5.5" cy="18" rx="3.5" ry="3"/><ellipse cx="17.5" cy="15" rx="3.5" ry="3"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+<header><div><a href="#game" class="brand">
+<svg viewBox="0 0 44 52"><path d="M22 1 42 12v19L22 50 2 31V12Z M22 5 5 14v16l17 16 17-16V14Z"/>
+<path d="M12 30c6-5 0-15 10-15s4 10 10 15zm1 3h18m-11 3q2 4 4 0M22 8v6m-3-3h6M10 21H8m28 0h-2"/></svg>
+The Legend of Lord June <span class="version">Build 5.8.0</span></a>
+<nav><a href="#game" id="gameTab">Game &amp; previews</a><a id="musicTab" href="#music"><svg><use href="#tune"/></svg>Music room</a></nav></div></header>
+<main>
+<section id="game" hidden><div class="hero">
+<div><span class="tag">Build 5.8.0 &nbsp; ✧ &nbsp; Chapters I &amp; II</span><h1>The Soul Tithe</h1>
+<p>A body has washed up in Aster. It has June’s face. At the Brass Hart, a messenger is waiting with a writ from the castle.</p>
+<button class="gold" id="get"><svg><use href="#down"/></svg>Download for Windows</button>
+<p class="hint">Windows x64 · 84 MB · Unsigned · Original score</p>
+<a href="#music">Add your own music →</a>
+</div>
+<div><img alt="" id="shot"><div class="caption row"><button id="back" aria-label="Previous preview"><svg><use href="#prev"/></svg></button><span id="caption"></span><button id="forward" aria-label="Next preview"><svg><use href="#next"/></svg></button></div><div class="thumbs" id="gallery"></div></div>
+</div>
+<details><summary>Game controls and download details</summary><p>Move with WASD or the arrows. Press E to interact, I for inventory and J for your journal. Use Tab to pause. F6 changes the music level, F7 ambience, F8 effects.</p>
+<p>Original game SHA-256</p><code>@@sha@@</code><p>The checksum changes when you add music.</p></details>
+</section>
+<section id="studio">
+<div class="row intro"><div><h1>The Music Room</h1><p>Choose a scene, add a track, then download your game.</p></div>
+<div class="actions"><p><b id="count">0 tracks added</b><span id="size">Windows x64</span></p>
+<button class="gold" id="export"><svg><use href="#down"/></svg>Download my game</button></div></div>
+</section>
+<p id="report" role="status" aria-live="polite"></p>
+<div id="fallback" hidden><label>Select the original Build 5.6.0 EXE to finish offline. <input id="base" type="file" accept=".exe"></label></div>
+<section id="editor" class="layout">
+<aside><div class="filter"><input type="search" id="search" aria-label="Search scenes" placeholder="Search scenes"><select id="filter" aria-label="Filter scenes"><option value="">All scenes</option><option value="custom">My tracks</option></select></div>
+<div id="library" aria-label="Music scenes"></div></aside>
+<article class="stage">
+<div class="switch"><div><div class="label" id="region"></div><h2 id="sceneTitle"></h2></div>
+<div class="row"><button id="previous" aria-label="Previous scene"><svg><use href="#prev"/></svg></button><button id="nextScene" aria-label="Next scene"><svg><use href="#next"/></svg></button></div></div>
+<div class="screen"><img id="preview" alt=""></div>
+<p id="desc"></p>
+<div id="drop">
+<div id="original"><svg><use href="#tune"/></svg><div>Drop your music here<p>MP3, WAV, M4A, OGG or FLAC · Up to 10 min</p></div></div>
+<button class="ghost" id="pick"><svg style="transform:rotate(180deg)"><use href="#down"/></svg>Add track</button>
+<input id="file" type="file" accept="audio/*,.ogg,.m4a,.wav,.mp3,.flac" hidden>
+<div hidden id="userTrack"><div class="row"><span id="trackName" class="file"></span><button id="replace">Replace</button><button id="remove">Remove</button></div><audio id="player" aria-label="Preview track" controls loop preload="metadata"></audio></div>
+</div>
+</article>
+</section>
+</main>
+<footer><span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><span id="privacy">Your tracks stay in this browser. Only your personal download includes them.</span></span>
+<details><summary>How music works</summary><p>Each track loops in its scene. Music softens during dialogue. Footsteps, bells, voices, combat effects, the organ and environmental sounds stay in place. Empty scenes keep their original sound.</p>
+<p>Download my game includes every assigned track in one EXE. Use the same browser to change your choices later. Select Remove to restore a scene, then download again. Keep your original music files in case you clear your browser data.</p>
+<p>Audio is converted locally to stereo at 24 kHz. Allow about 5.5 MB per minute. Each file can be up to 120 MB, and the finished game can be up to 1 GB. Format support depends on your browser.</p></details></footer>
+<script type="application/json" id="patch">@@meta@@</script>
+<script type="application/json" id="catalog">@@scenes@@</script>
+<script type="application/json" id="pictures">@@shots@@</script>
+<script id="offline" type="application/octet-stream">@@exe@@</script>
+<script>@@code@@</script>
+</body></html>

@@ -3,10 +3,13 @@ import mimetypes
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-from download_page import exe, movies, out, release, tools
+from download_page import movies, out, release, tools
+exe="Lord-June-Build-5.8.0.exe"
 
 folder = out / 'downloads'
 routes = {'/':folder/'index.html', '/index.html':folder/'index.html'}
+routes.update({'/music':folder/'index.html', '/music/':folder/'index.html',
+               '/download/Music-Room.html':out/'Music-Room.html'})
 for name in [exe,'Lord-June-Windows.zip']:
     routes['/download/'+name] = folder/name
 for name,*_ in movies:

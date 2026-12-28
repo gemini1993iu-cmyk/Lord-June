@@ -136,7 +136,7 @@ static void fog(int y,int h,U c,int a,int reverse){
 static int room,woodEcho;
 typedef struct{short*p;int n,ch;} Clip;
 typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;int end;} Voice;
-static Clip clips[SOUNDS];static Voice voices[24];
+static Clip clips[SOUNDS+49];static Voice voices[24];
 static Voice *soundAt(int id,float v,float pan){static int next=5;Voice *out=voices+next++;*out=(Voice){id,0,v,v,0,pan};if(next>=24)next=5;return out;}
 static void sound(int id,float v){soundAt(id,v,0);}
 static void loop(int i,int id,float v){
@@ -149,6 +149,8 @@ static void loop(int i,int id,float v){
  if(a->id!=id||!a->loop||(!a->v&&!a->target))*a=(Voice){id,0,0,v,1};
  else a->target=v;
 }
+#include "soundtrack.h"
+_Static_assert(countof(clips)==SOUNDS+CUES,"Music table size");
 static short headroom(float f){
  float u=fabsf(f);
  if(u<24000)return (short)f;
@@ -188,13 +190,13 @@ static void audio(short*out,int n){
   s->sub+=s->speed;int advance=(int)s->sub;s->pos+=advance;s->sub-=advance;
  }else s->pos++;
  // De-click the ends of short samples. Leave enough attack for steel.
- if(s->loop&&s->id<126)vol*=smooth(lo(s->pos,c.n-s->pos)/480.f);
+ if(s->loop&&(s->id<126||s->id>=SOUNDS))vol*=smooth(lo(s->pos,c.n-s->pos)/480.f);
  else if(!s->loop)vol*=clamp(lo(s->pos/30.f,(c.n-s->pos)/(s->end?3200.f:96.f)),0,1);
  // The older steel, paper and chime recordings carry spikes near
  // Nyquist. Roll those off before their attack reaches the room sends.
  int bright=s->id==10||s->id==11||s->id==12||s->id==13||s->id==15||
             s->id==41||s->id==46||s->id==47;
- if(bright||j==1||j==3||j==4||s->id>=152){
+ if(bright||j==1||j==3||j==4||(s->id>=152&&s->id<SOUNDS)){
   float k=s->id==158?.091f:bright?.29f:j==4?.64f:s->id==5||s->id==70?.44f:.32f;
   s->lowL+=k*(v-s->lowL);s->lowR+=k*(w-s->lowR);
   v=s->lowL;w=s->lowR;
@@ -217,6 +219,7 @@ static void init(){
  FILE*f=fopen("june.pak","rb");fseek(f,0,SEEK_END);long n=ftell(f);rewind(f);assets=malloc(n);fread(assets,1,n,f);fclose(f);
 #else
  assets=(Asset*)pack_data;
+ loadScore();
 #endif
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
@@ -237,7 +240,7 @@ static void init(){
  each(i,handles){sprintf(b,"grip%d.png",handles[i]);mounts[handles[i]]=load(b);}
  dressCourt();loadPortraits();garb=load("garb.png");people=load("people.png");steel=load("steel.png");loadPrints();
  each(i,maps){sprintf(b,"zone%d.png",i);maps[i]=load(b);sprintf(b,"solid%d.png",i);masks[i]=load(b);if(depth[i].p&&(depth[i].w!=maps[i].w||depth[i].h!=maps[i].h))exit(9);}
- each(i,clips){sprintf(b,"s%d.ogg",i);Asset*a=get(b);int sr,ch;
+ for(int i=0;i<SOUNDS;i++){sprintf(b,"s%d.ogg",i);Asset*a=get(b);int sr,ch;
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
  if(sr!=24000||(ch!=1&&ch!=2)||clips[i].n<=0){fprintf(stderr,"error %s\n",b);exit(1);}}
 }
@@ -277,7 +280,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 5.7.0",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 5.8.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -339,6 +342,7 @@ static void zone(int z,int x,int y,int dir){
  if(z>=34)resetDeep();
  save(1);}
 static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","Brass Hart   /   Attic","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Grey Mare","Oak & Iron","Castle infirmary","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Meluva Steps","Weir of Siora","Namaru Deep","Omina Grove","Vault of Kharun","Gate of Morada"};
+_Static_assert(countof(places)==ZONE_CUES,"One cue per map");
 static const char*names[]={"June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -710,7 +714,7 @@ static void update(){
  if(z>=34){float tick=dt;if(pit.fighting&&down[FOCUS]&&!menu)dt*=.20;deepStep(z-34);dt=tick;return;}
  const int score[]={1,2,3,4,0,1,37,37,3,1,35,1,1,3};
  float volumeMusic=menu==3?0:dialog==818||dialog==819||dialog==LUTE_KEYS?.045:menu?.16:dialog?.22:.35;
- loop(0,duel?38:z>=28?(int[]){37,1,4,2,37,4}[z-28]:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
+ scoreLoop(duel?DUEL_CUE:z,duel?38:z>=28?(int[]){37,1,4,2,37,4}[z-28]:z>=24?37:z>=14?(int[]){37,1,35,3,1}[(z-14)%5]:score[z],volumeMusic);
  atmosphere(z);
  float water=z==30?.40f:z==10?hi(.52f*smooth((g.y-602)/197),
     .19f*smooth(1-lo(dist(g.x,g.y,1130,655),lo(dist(g.x,g.y,126,248),dist(g.x,g.y,827,488)))/170)):

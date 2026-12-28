@@ -11,7 +11,7 @@ static void cavernMix(int i){
  float hush=menu?.45f:battle&&fight.wind>0?.53f:1;
  int track=battle?38:(int[]){0,37,148,4,150,4}[i];
  int bed=(int[]){146,147,128,149,131,151}[i];
- loop(0,track,hush*(battle?(fight.phase?.53:.44):i==2||i==4?.29:i==0?0:.112));
+ scoreLoop(battle?GUARDIAN_CUE+i:34+i,track,hush*(battle?(fight.phase?.53:.44):i==2||i==4?.29:clips[SOUNDS+34+i].n?.30:i==0?0:.112));
  loop(1,bed,hush*(battle?.14:.38));
  if(!voices[4].loop)voices[4]=(Voice){99,0,0,0,1};
  voices[4].target=i==2?.36*hush*smooth(1-fabsf(g.y-430)/212):0;

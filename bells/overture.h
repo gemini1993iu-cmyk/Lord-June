@@ -41,7 +41,7 @@ static const Cue scoreHits[]={
 };
 static void movieSound(){
  Cut c=cuts[page];int battle=c.music==36;
- woodEcho=1;loop(0,page<3?4:c.music,stopped?.04:page==17?.045:page==10?.13:battle?.26:.245);
+ woodEcho=1;scoreLoop(page?TALE_CUE:TITLE_CUE,page<3?4:c.music,stopped?.04:page==17?.045:page==10?.13:battle?.26:.245);
  // Score and discrete Foley only. The outdoor beds carry continuous hiss.
  loop(1,5,0);
  if(stopped)return;

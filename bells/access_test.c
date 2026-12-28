@@ -69,11 +69,13 @@ int main(){
  assert(decodeRecord(&legacy,604)&&!legacy.roomKey&&legacy.leave);
  assert(palaceAllowed(&legacy,9)&&!palaceAllowed(&legacy,7));
  legacy.roomKey=18;assert(!validRecord(&legacy));
- // Compare an unobscured patch of live scenery against the exact conversation tint.
+ // Compare an unobscured patch of live scenery against the blurred and tinted world.
  int placesToCheck[]={4,17,22,13,7,0,1,10,2,14,20,24,27};
  each(t,placesToCheck){
   int z=placesToCheck[t];zone(z,maps[z].w/2,maps[z].h/2,0);fade=dialog=0;
   world();int checked=0;
+  U sharp[72*72];for(int x=0;x<72;x++)for(int y=0;y<72;y++)sharp[x+72*y]=pix[x+685+(y+146)*W];
+  defocus();
   U crop[72*72];for(int x=0;x<72;x++)for(int y=0;y<72;y++)crop[x+72*y]=pix[x+685+(y+146)*W];
   int cx=camx,cy=camy;
   talk(90);draw();assert(camx==cx&&camy==cy);
@@ -81,7 +83,7 @@ int main(){
    int f=clamp(212-48*(sq((x-W*.50f)/(W*.5f))+sq((y-H*.33f)/(H*.6f))),96,214);
    if(pix[x+y*W]==mix(0x060a10,crop[x-685+(y-146)*72],f))checked++;
   }
-  assert(checked>4700);closeTalk();
+  assert(checked>4700);assert(memcmp(sharp,crop,sizeof crop));closeTalk();
  }
  for(int i=0;i<48;i++){
   assert(len(0,traces[i].title)<326);assert(len(2,traces[i].title)<500);
