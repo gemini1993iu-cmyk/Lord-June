@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 os.chdir(P(__file__).resolve().parents[1])
 out=P('out')
 url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3000/music/'
-base=(out/'Lord-June-Build-5.8.0.exe').read_bytes()
+base=(out/'Lord-June-Build-5.9.0.exe').read_bytes()
 for freq,ext in [(440,'wav'),(660,'mp3'),(220,'ogg')]:
  subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f'sine=frequency={freq}:sample_rate=44100:duration=2',str(out/f'check{freq}.{ext}')],check=True)
 with sync_playwright() as p:
@@ -37,11 +37,11 @@ with sync_playwright() as p:
  visit(url)
  assert page.locator('.scene').count()==49
  assert page.evaluate('scenes.every(s=>!!document.getElementById("cue"+s.id))')
- shot('studio580')
+ shot('studio590')
  assert page.locator('#preview').bounding_box()['y']<400
  assert page.locator('#pick').bounding_box()['y']<880
  page.click('#cue4');add('check440.wav')
- shot('added580')
+ shot('added590')
  page.click('#nextScene');add('check660.mp3')
  page.fill('#search','Agaroth');assert page.inner_text('#sceneTitle')=='Agaroth'
  add('check220.ogg')
@@ -57,7 +57,7 @@ with sync_playwright() as p:
  page.select_option('#filter','');page.click('#cue40');add('check440.wav')
  assert len(network)==2,network
  page.set_viewport_size({'width':390,'height':844})
- shot('phone580')
+ shot('phone590')
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  page.set_viewport_size({'width':1366,'height':880})
  b=take('#export');assert b.startswith(base) and b.endswith(b'BELLPCM1')
@@ -67,7 +67,7 @@ with sync_playwright() as p:
  for cue,hz in [(4,660),(40,440),(48,220)]:
   actual=re.search(fr'cue {cue}, frames (\d+), frequency (\d+), peak (\d+)',result)
   assert actual and abs(int(actual[1])-48000)<1500 and abs(hz-int(actual[2]))<4 and int(actual[3])>200
- page.click('#gameTab');shot('gallery580')
+ page.click('#gameTab');shot('gallery590')
  assert take('#get')==base
  page.click('#forward');assert page.inner_text('#caption').startswith('June')
  page.click('#musicTab')
@@ -97,5 +97,15 @@ with sync_playwright() as p:
   page.click('#cue40');add('check440.wav')
   offline=take('#export');assert offline.startswith(base) and offline.endswith(b'BELLPCM1')
   assert not errors,errors
-  print('PASS offline music room')
+  page.click('#remove');wait()
+  page.click('#queueMode')
+  page.locator('#songFiles').set_input_files([str(out/'check440.wav'),str(out/'check660.mp3')]);wait()
+  assert page.inner_text('#queueCount')=='2'
+  offline=take('#export')
+  assert offline.startswith(base) and offline.endswith(b'BELLPCM2')
+  assert int.from_bytes(offline[-16:-12],'little')==2
+  assert int.from_bytes(offline[-12:-8],'little')==4*24000
+  assert not any(offline[-16-4*(49+2):-16-8])
+  assert not errors,errors
+  print('PASS offline music room with single cue and playlist-only exports')
  browser.close()

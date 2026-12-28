@@ -5,16 +5,16 @@ from zipfile import ZipFile,ZIP_DEFLATED
 from PIL import Image
 from delta import make_patch,encode
 os.chdir(P(__file__).resolve().parents[1])
-name='Lord-June-Build-5.8.0.exe'
+name='Lord-June-Build-5.9.0.exe'
 meta=make_patch(name)
 assert meta['size']%4==0
 names=json.loads('['+P('main.c').read_text().split('static const char*places[]={')[1].split('};')[0]+']')
 assert len(names)==40
 names=[re.sub(r' +/ +',' · ',n) for n in names]
 names[4]="June’s attic"
-names+=['Title screen','War of Melior','The road duel']+re.findall(r'\{"[IV]+","([^"]+)"',P('descent.h').read_text())
+names+=['Title screen','Opening theme','The road duel']+re.findall(r'\{"[IV]+","([^"]+)"',P('descent.h').read_text())
 assert len(names)==49
-groups={'Opening':[40,41],'Aster':[4,17,25,10,14,15,16,18,11],
+groups={'Opening':[41,40],'Aster':[4,17,25,10,14,15,16,18,11],
         'The castle':[13,8,9,12,7,24,5,6,0],
         'The road':[1,42],'Mondu':[2,19,20,21,22,26,27,23],
         'Hidden rooms':list(range(28,34)),'Lorkarada':[3,*range(34,40)],
@@ -57,7 +57,7 @@ where=[
 ]
 where+=[f'Depth {i+1} exploration and roaming packs, until the guardian fight.' for i in range(6)]
 where+=['The main menu, before you begin or resume the tale.',
- 'The entire parchment prologue, about 66 seconds. Bells and sword clashes stay in sync.',
+ 'War of Melior · The 66-second opening film. The title screen has a separate track.',
  'The confrontation with the stranger on the King’s Way.']
 where+=[f'The guardian encounter in {names[34+i]}, including reinforcements and rematches.' for i in range(6)]
 def image(path,w):
@@ -78,12 +78,12 @@ for k,v in dict(sha=meta['sha256'],meta=js(meta),scenes=js(scenes),shots=js(shot
  html=html.replace('@@'+k+'@@',v)
 page=html.replace('@@exe@@','')
 P('Download-Lord-June.html').write_text(page)
-out=P('out');host=out/'downloads';host.mkdir(exist_ok=True)
+out=P('out');host=out/('staging' if '--stage' in sys.argv else 'downloads');host.mkdir(exist_ok=True)
 def publish(path,s):
  tmp=path.with_suffix('.tmp');tmp.write_text(s);tmp.replace(path)
 publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="#music">Add'))
 if '--package' in sys.argv:
- publish(out/'Music-Room.html', html.replace('@@exe@@',encode((out/name).read_bytes())))
+ publish((host if '--stage' in sys.argv else out)/'Music-Room.html', html.replace('@@exe@@',encode((out/name).read_bytes())))
  tmp=host/'latest.tmp'
  with ZipFile(tmp,'w',compression=ZIP_DEFLATED) as z:z.write(out/name,name)
  tmp.replace(host/'Lord-June-Windows.zip')

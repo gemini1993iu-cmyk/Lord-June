@@ -1,14 +1,18 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 5.8.0
+## The Soul Tithe · Build 5.9.0
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD580.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD590.md) · [Controls](#controls)
 
-Save the HTML and open it in Edge or Chrome. In **Music room**, choose one of 49 scenes and **Add track**. Select **Download my game** to build a personal Windows x64 EXE. The page processes your music locally. Empty scenes keep their original score. Effects and ambience are separate.
+Save the HTML and open it in Edge or Chrome. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
-For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 5.7.0.
+A chosen scene track takes priority. The playlist waits, then resumes when you reach an unassigned scene. With no playlist, unassigned scenes keep their original sound. Effects and ambience are separate.
 
-![The Music Room with the title screen selected](tools/art/studio580.webp)
+**Download my game** builds your personal Windows EXE in your browser. The recordings stay on your device.
+
+For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 5.8.0.
+
+![The Music Room with the opening theme selected](tools/art/opening590.webp)
 
 ### The story
 
@@ -79,4 +83,4 @@ Choose **Journal** in the pause menu for the chapter objective, errands and clue
 
 ### Rebuilding the game
 
-See [the build notes](notes/BUILD580.md) for the source, save migration, media and test instructions.
+See [the build notes](notes/BUILD590.md) for the source, save migration, media and test instructions.

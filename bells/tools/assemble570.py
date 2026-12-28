@@ -1,10 +1,11 @@
-"""Reconstruct the exact 5.7.0 release (or 5.8.0 with --latest) offline in an existing checkout."""
+"""Reconstruct the exact 5.7.0 release (5.8.0 with --580, 5.9.0 with --latest) offline in an existing checkout."""
 from pathlib import Path
 import base64, gzip, hashlib, json, os
 os.chdir(Path(__file__).resolve().parents[1])
 import sys
 latest='--latest' in sys.argv
-s=Path('Download-Lord-June.html' if latest else 'release/Launcher-5.7.0.html').read_text()
+version='5.9.0' if latest else '5.8.0' if '--580' in sys.argv else '5.7.0'
+s=Path('Download-Lord-June.html' if latest else f'release/Launcher-{version}.html').read_text()
 meta=json.loads(s.split('<script type="application/json" id="patch">',1)[1].split('</script>',1)[0])
 def check(b,h,n):
  if len(b)!=n or hashlib.sha256(b).hexdigest()!=h:raise SystemExit('Build check failed. No executable written.')
@@ -18,6 +19,6 @@ for i,n in meta['runs']:
  else:out.extend(original[i:i+n])
 check(out,meta['sha256'],meta['size'])
 Path('out').mkdir(exist_ok=True)
-dest=Path('out/Lord-June-Build-5.8.0.exe' if latest else 'out/Lord-June-Build-5.7.0.exe')
+dest=Path(f'out/Lord-June-Build-{version}.exe')
 dest.write_bytes(out)
 print('Verified',dest,meta['sha256'])

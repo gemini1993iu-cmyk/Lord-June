@@ -8,12 +8,61 @@ static void render(void){
  static short buf[48000];
  audio(buf,24000);
 }
+// A two-song fixture with constant energy on opposite sides makes a missing
+// sample, skipped intro, dip, hard cut or premature wrap easy to spot.
+static void checkQueue(void){
+ enum {FRAMES=120000, LENGTH=4*FRAMES, FOOT=FOOTER_BYTES+16};
+ static U words[(4+3*LENGTH+FOOT)/4];
+ byte *data=(byte*)words;size_t bytes=sizeof words;
+ U *sizes=words+1+3*FRAMES;
+ sizes[TALE_CUE]=sizes[CUES]=sizes[CUES+1]=LENGTH;
+ sizes[CUES+2]=2;sizes[CUES+3]=24000;
+ memcpy(data+bytes-8,"BELLPCM2",8);
+ short *a=(short*)(words+1+FRAMES),*b=a+2*FRAMES;
+ for(int i=0;i<FRAMES;i++){a[2*i]=8000;b[2*i+1]=8000;}
+ sizes[CUES+2]=MAX_QUEUE+1;assert(!readScore(data,bytes));
+ sizes[CUES+2]=2;sizes[CUES+3]=0;assert(!readScore(data,bytes));
+ sizes[CUES+3]=24000;sizes[CUES]=0;assert(!readScore(data,bytes));
+ sizes[CUES]=LENGTH;assert(readScore(data,bytes));
+ assert(playlist.count==2&&playlist.overlap==24000);
+ for(int i=0;i<FRAMES+FRAMES-24000;i++){
+  float l,r;queueFrame(&l,&r);
+  assert(fabsf(sq(l)+sq(r)-64000000)<24);
+  if(i==FRAMES-12000||i==2*FRAMES-36000)assert(fabsf(l-r)<1);
+  if(i==FRAMES-1)assert(playlist.index==1&&playlist.pos==24000);
+ }
+ assert(playlist.index==0&&playlist.pos==24000);
+ memset(voices,0,sizeof voices);volume[0]=4;
+ titlepage();update();assert(activeCue()==PLAYLIST_ID);
+ render();assert(playlist.pos==48000);
+ cutTo(1);update();assert(activeCue()==SOUNDS+TALE_CUE);
+ render();int pos=playlist.pos;assert(pos==66000);
+ for(int i=2;i<=17;i++){
+  cutTo(i);update();render();
+  assert(activeCue()==SOUNDS+TALE_CUE&&playlist.pos==pos);
+ }
+ play(1);g.watch=1;update();render();
+ assert(activeCue()==PLAYLIST_ID&&playlist.pos==pos+24000);
+ scoreLoop(10,2,.35);render();assert(playlist.pos==pos+48000);
+ pit.fighting=0;cavernMix(0);assert(activeCue()==PLAYLIST_ID);
+ pit.fighting=1;cavernMix(5);assert(activeCue()==PLAYLIST_ID);
+ playlist.count=1;playlist.index=0;playlist.pos=FRAMES-1;
+ float l,r;queueFrame(&l,&r);
+ assert(playlist.index==0&&playlist.pos==24000&&l>7999);
+ puts("PASS playlist order, equal power, wrap, single track, title, opening priority, pause, resume, depth, guardian and bad metadata");
+}
 int main(int argc,char**argv){
  init();dt=1.f/24;
  if(argc>1){
   FILE*f=fopen(argv[1],"rb");assert(f);fseek(f,0,SEEK_END);
   long n=ftell(f);rewind(f);byte *p=malloc(n);assert(fread(p,1,n,f)==n);fclose(f);
   assert(readScore(p,n));
+  printf("Playlist %d, overlap %d\n",playlist.count,playlist.overlap);
+  for(int k=0;k<playlist.count;k++){
+   Clip c=playlist.tracks[k];int hits=0;
+   for(int i=1;i<c.n;i++)if(c.p[2*i-2]<0&&c.p[2*i]>=0)hits++;
+   printf("song %d, frames %d, frequency %d\n",k,c.n,(int)round(hits*24000./c.n));
+  }
   for(int k=0;k<CUES;k++)if(clips[SOUNDS+k].n){
    memset(voices,0,sizeof voices);render();render();scoreLoop(k,1,.35);
    short v[48000];audio(v,24000);
@@ -61,4 +110,5 @@ int main(int argc,char**argv){
  sound(11,.3f);audio(sample,10000);int audible=0;each(i,sample)if(sample[i])audible++;assert(audible);
  clips[SOUNDS+4]=(Clip){0};scoreLoop(4,1,.35);assert(activeCue()==1);
  puts("PASS custom score, bad trailers, both music voices, stock fallback, ducking, FX, 6 guardian and depth pairs");
+ checkQueue();
 }

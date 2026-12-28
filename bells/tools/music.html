@@ -73,6 +73,40 @@ code{overflow-wrap:anywhere;font-size:13px}.hint{font-size:15px}#fallback{margin
 @media(min-width:741px){aside{contain:size;min-height:0}}
 @media(max-width:960px){.version{display:none}.intro{align-items:start;flex-direction:column}.actions p{text-align:left}.actions b{display:inline;margin-right:7px}.actions{flex-direction:row-reverse}.layout{gap:14px}.switch{padding:13px}#drop{margin:0 10px 10px;gap:10px;flex-wrap:wrap}.hero{grid-template-columns:1fr 1fr;gap:18px}}
 @media(max-width:740px){header>div{height:auto;flex-wrap:wrap;padding-top:12px;justify-content:center;gap:7px}.brand{font-size:16px}.brand svg{width:30px;height:35px}nav{height:40px;gap:24px}nav a{font-size:16px}.intro{padding:18px 0}.intro p{font-size:16px}.layout,.hero{grid-template-columns:100%}.hero{padding-top:25px}.actions{gap:12px}.actions p,.actions b{display:block;font-size:14px}.gold,.ghost{padding:12px 14px;font-size:16px}#preview{height:auto;max-height:34vh}#desc{font-size:15px}.switch h2{font-size:21px}aside{height:390px}.stage{grid-row:1}footer{flex-direction:column}.scene{padding:8px 14px}.filter{padding:11px}#drop{padding:12px}#original>svg{display:none}#original{text-align:center}.intro h1{font-size:32px}.label{font-size:10px}}
+.intro{padding:20px 0 14px}.tabs{display:flex;gap:25px;border-bottom:1px solid var(--line);align-items:center;margin-bottom:16px}
+.tabs button{padding:9px 2px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.tabs span{margin-left:auto;color:var(--sea);font-size:15px}
+#preview{height:clamp(215px,34vh,375px)}
+#queue{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+#queue>article{background:#0a1217eb;border:1px solid var(--line);min-width:0}
+#queue h2{font-size:25px}
+#queue h3{line-height:1.24;letter-spacing:.5px}
+.queueTop,.mixBox{padding:20px}
+.queueTop .row{margin-bottom:12px;gap:8px}
+#queueDrop{display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:column;margin:0 20px 20px;min-height:214px;border:1px dashed #c5ad7d82;background:#29281e52;color:var(--gold);text-align:center;padding:12px}
+#queueDrop svg{width:36px;height:36px;margin-bottom:4px}
+#queueDrop p{font-size:15px}
+#songs{list-style:none;padding:0;margin:0;max-height:400px;overflow-y:auto;scrollbar-color:#695e46 transparent}
+#songs li{border-top:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:9px 14px}
+#songs li.playing{background:linear-gradient(90deg,#bb965930,#bb965905);box-shadow:inset 3px 0 var(--gold);color:var(--gold)}
+#songs li>button{color:var(--dim);height:36px;min-width:33px;border-radius:2px}
+#songs li>button:disabled{cursor:default;opacity:.25}
+#songs li>button:hover:enabled{color:var(--gold);background:#bfa36919}
+#songs .listen{flex:1;color:inherit;min-width:0;justify-content:flex-start;gap:13px;text-align:left;height:50px;white-space:nowrap}
+#songs b{font:14px var(--display);color:var(--gold)}#songs small{display:block;color:var(--dim)}
+#songs svg{width:17px}
+#queue .drag{outline:1px dashed var(--sea);background:#19302d}
+.mixArt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:180px;padding:20px;background:linear-gradient(0deg,#081116 0%,transparent 105%),var(--cover) center/cover}
+.mixArt .label{margin-bottom:7px;color:var(--sea)}
+.mixBox p{overflow-wrap:anywhere;font-size:16px;min-height:2.75em;margin:12px 0 16px}
+#crossfade{width:auto;flex:none;color:var(--gold)}
+#mixPlayer{height:40px;width:100%;margin:14px 0}
+#mixLabel{overflow-wrap:anywhere;line-height:1.42;color:var(--sea)}
+#mixAction{width:100%;padding:10px}
+#songs li>button:focus-visible{outline-offset:-1px}
+@media(max-width:850px){#queue{grid-template-columns:100%}#songs{max-height:275px}.tabs span{display:none}.mixArt{min-height:130px}.queueTop,.mixBox{padding:16px}#songs li{padding:6px 10px}#queue h2{font-size:21px}}
+@media(max-width:740px){#preview{height:auto}.tabs{gap:17px}.tabs button{font-size:16px}.intro{padding:14px 0 6px}.intro p{margin-bottom:0}#queueDrop{min-height:125px}#queueDrop svg{display:none}}
 </style>
 </head>
 <body>
@@ -85,11 +119,11 @@ code{overflow-wrap:anywhere;font-size:13px}.hint{font-size:15px}#fallback{margin
 <header><div><a href="#game" class="brand">
 <svg viewBox="0 0 44 52"><path d="M22 1 42 12v19L22 50 2 31V12Z M22 5 5 14v16l17 16 17-16V14Z"/>
 <path d="M12 30c6-5 0-15 10-15s4 10 10 15zm1 3h18m-11 3q2 4 4 0M22 8v6m-3-3h6M10 21H8m28 0h-2"/></svg>
-The Legend of Lord June <span class="version">Build 5.8.0</span></a>
+The Legend of Lord June <span class="version">Build 5.9.0</span></a>
 <nav><a href="#game" id="gameTab">Game &amp; previews</a><a id="musicTab" href="#music"><svg><use href="#tune"/></svg>Music room</a></nav></div></header>
 <main>
 <section id="game" hidden><div class="hero">
-<div><span class="tag">Build 5.8.0 &nbsp; ✧ &nbsp; Chapters I &amp; II</span><h1>The Soul Tithe</h1>
+<div><span class="tag">Build 5.9.0 &nbsp; ✧ &nbsp; Chapters I &amp; II</span><h1>The Soul Tithe</h1>
 <p>A body has washed up in Aster. It has June’s face. At the Brass Hart, a messenger is waiting with a writ from the castle.</p>
 <button class="gold" id="get"><svg><use href="#down"/></svg>Download for Windows</button>
 <p class="hint">Windows x64 · 84 MB · Unsigned · Original score</p>
@@ -101,9 +135,14 @@ The Legend of Lord June <span class="version">Build 5.8.0</span></a>
 <p>Original game SHA-256</p><code>@@sha@@</code><p>The checksum changes when you add music.</p></details>
 </section>
 <section id="studio">
-<div class="row intro"><div><h1>The Music Room</h1><p>Choose a scene, add a track, then download your game.</p></div>
+<div class="row intro"><div><h1>The Music Room</h1><p>Set the opening theme and choose a playlist for scenes without a track.</p></div>
 <div class="actions"><p><b id="count">0 tracks added</b><span id="size">Windows x64</span></p>
 <button class="gold" id="export"><svg><use href="#down"/></svg>Download my game</button></div></div>
+<div class="tabs">
+<button id="sceneMode" aria-pressed="true">Opening &amp; scenes</button>
+<button id="queueMode" aria-pressed="false"><svg><use href="#tune"/></svg>Playlist <b id="queueCount">0</b></button>
+<span id="priority">Scene music takes priority</span>
+</div>
 </section>
 <p id="report" role="status" aria-live="polite"></p>
 <div id="fallback" hidden><label>Select the original Build 5.6.0 EXE to finish offline. <input id="base" type="file" accept=".exe"></label></div>
@@ -117,17 +156,44 @@ The Legend of Lord June <span class="version">Build 5.8.0</span></a>
 <p id="desc"></p>
 <div id="drop">
 <div id="original"><svg><use href="#tune"/></svg><div>Drop your music here<p>MP3, WAV, M4A, OGG or FLAC · Up to 10 min</p></div></div>
-<button class="ghost" id="pick"><svg style="transform:rotate(180deg)"><use href="#down"/></svg>Add track</button>
+<button class="ghost" id="pick"><svg style="transform:rotate(180deg)"><use href="#down"/></svg><span id="pickLabel">Add track</span></button>
 <input id="file" type="file" accept="audio/*,.ogg,.m4a,.wav,.mp3,.flac" hidden>
 <div hidden id="userTrack"><div class="row"><span id="trackName" class="file"></span><button id="replace">Replace</button><button id="remove">Remove</button></div><audio id="player" aria-label="Preview track" controls loop preload="metadata"></audio></div>
 </div>
 </article>
 </section>
+<section id="queue" hidden>
+<article id="queueArea">
+<div class="queueTop">
+<div class="row"><h2>Play order</h2>
+<button class="ghost" id="addSongs"><svg style="transform:rotate(180deg)"><use href="#down"/></svg>Add songs</button></div>
+<p>Plays in order when a scene has no chosen track. After the last song, the first plays again.</p>
+<input id="songFiles" type="file" accept="audio/*,.ogg,.m4a,.wav,.mp3,.flac" multiple hidden>
+</div>
+<ol id="songs" aria-label="Playlist order"></ol>
+<div id="queueDrop"><svg><use href="#tune"/></svg><h3>Drop songs here</h3><p>Choose several files at once. You can change their order later.</p></div>
+</article>
+<article>
+<div class="mixArt"><div class="label">Auto mix</div><h2>Seamless transitions</h2></div>
+<div class="mixBox">
+<label class="row">Crossfade length<select id="crossfade" aria-label="Crossfade length">
+<option value="1">1 second</option><option value="2">2 seconds</option><option value="4" selected>4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option>
+</select></label>
+<p id="mixHelp">Songs overlap as one fades out and the next fades in. Short tracks use a shorter overlap.</p>
+<div id="mixControls" hidden>
+<div id="mixLabel" aria-live="polite"></div>
+<audio id="mixPlayer" controls preload="metadata" aria-label="Playlist preview"></audio>
+<button id="mixAction" class="ghost">Preview transition</button>
+</div>
+<p id="emptyHelp">Choose a song to hear how it blends into the next. A scene with its own track always takes priority.</p>
+</div>
+</article>
+</section>
 </main>
 <footer><span><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><span id="privacy">Your tracks stay in this browser. Only your personal download includes them.</span></span>
-<details><summary>How music works</summary><p>Each track loops in its scene. Music softens during dialogue. Footsteps, bells, voices, combat effects, the organ and environmental sounds stay in place. Empty scenes keep their original sound.</p>
-<p>Download my game includes every assigned track in one EXE. Use the same browser to change your choices later. Select Remove to restore a scene, then download again. Keep your original music files in case you clear your browser data.</p>
-<p>Audio is converted locally to stereo at 24 kHz. Allow about 5.5 MB per minute. Each file can be up to 120 MB, and the finished game can be up to 1 GB. Format support depends on your browser.</p></details></footer>
+<details><summary>How music works</summary><p>A chosen scene track loops and the playlist waits. When you return to an unassigned scene, the playlist resumes. Music softens during dialogue. Footsteps, bells, voices, combat effects, the organ and environmental sounds stay in place. Without a playlist, unassigned scenes keep their original sound.</p>
+<p>Download my game includes every assigned track in one EXE. Use the same browser to change your choices later. Remove a scene track to let the playlist play there, then download again. Keep your original music files in case you clear your browser data.</p>
+<p>Add up to 128 playlist tracks. Audio is converted locally to stereo at 24 kHz. Allow about 5.5 MB per minute. Each file can be up to 120 MB, and the finished game can be up to 1 GB. Format support depends on your browser.</p></details></footer>
 <script type="application/json" id="patch">@@meta@@</script>
 <script type="application/json" id="catalog">@@scenes@@</script>
 <script type="application/json" id="pictures">@@shots@@</script>

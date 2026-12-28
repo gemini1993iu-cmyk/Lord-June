@@ -135,7 +135,7 @@ static void fog(int y,int h,U c,int a,int reverse){
 #define SOUNDS 163
 static int room,woodEcho;
 typedef struct{short*p;int n,ch;} Clip;
-typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;int end;} Voice;
+typedef struct{int id,pos;float v,target;int loop;float pan,speed,sub,lowL,lowR;int end;float from,goal;int span,remaining;} Voice;
 static Clip clips[SOUNDS+49];static Voice voices[24];
 static Voice *soundAt(int id,float v,float pan){static int next=5;Voice *out=voices+next++;*out=(Voice){id,0,v,v,0,pan};if(next>=24)next=5;return out;}
 static void sound(int id,float v){soundAt(id,v,0);}
@@ -178,10 +178,16 @@ static void audio(short*out,int n){
  for(int i=0;i<n;i++){
  float l=0,r=0,send=0;
  each(j,voices){Voice*s=voices+j;if(!s->target&&!s->v)continue;
+ // The virtual playlist has no clip index and never enters an effects send.
+ if(s->id==PLAYLIST_ID){
+  float a,b,gain=scoreGain(s);queueFrame(&a,&b);
+  l+=a*gain;r+=b*gain;continue;
+ }
  Clip c=clips[s->id];if(!c.n)continue;
  if(s->end)c.n=lo(c.n,s->end);
  if(s->pos>=c.n){if(!s->loop){s->v=s->target=0;continue;}s->pos=0;}
- if(s->loop)s->v+=clamp(s->target-s->v,j%2?-.000020:-.000025,j%2?.000016:.000024);
+ if(s->loop&&playlist.count&&(j==0||j==2))scoreGain(s);
+ else if(s->loop)s->v+=clamp(s->target-s->v,j%2?-.000020:-.000025,j%2?.000016:.000024);
  if(!s->loop&&s->id>=139&&!s->target)s->v=hi(0,s->v-.000022f);
  float vol=s->v*.25f*volume[j==4||(s->id>=139&&s->id<146)?1:j<4?j%2:2];int u=s->pos*c.ch;
  float v=c.p[u],w=c.p[u+c.ch-1];
@@ -280,7 +286,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 5.8.0",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 5.9.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
