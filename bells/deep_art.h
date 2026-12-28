@@ -91,10 +91,11 @@ static void deepChart(int i){
  const char *rows[]={"Ascent","Wall script",b->find,b->secret,b->enemy,i==5?"Carved door":"Descent"};
  for(int j=0;j<6;j++){
   int found=((unsigned[]){0,g.glyphs,g.bones,g.hoard,g.slain,g.solved})[j]&mask;
+  if(j==3&&!found)continue;
   int x=deepSites[i][j][0],y=deepSites[i][j][1];
-  if(j!=3||found)mapJewel(chartX(i,x,y),chartY(i,x,y)+5,cols[j],6);
-  y=116+j*35;
-  mapJewel(862,y,cols[j],6);text(20,885,y,j==3&&!found?"Hidden cache":rows[j],found?MINT:MILK);
+  mapJewel(chartX(i,x,y),chartY(i,x,y)+5,cols[j],6);
+  y=116+(j-(j>3&&!(g.hoard&mask)))*35;
+  mapJewel(862,y,cols[j],6);text(20,885,y,rows[j],found?MINT:MILK);
   if(j==4){sprintf(buf,"Lv %d",levelAt(i));text(20,1071,y,buf,GOLD);}
   else if(found)sparkle(1106,y,5,MINT);
  }
@@ -109,7 +110,7 @@ static void deepChart(int i){
  glow(x,y,29,0x50eedf,170);diamond(x,y,12,INK);diamond(x,y,10,0x00cabc);sparkle(x,y,8,0xffffff);
  rect(855,311,266,1,0x8d784e);
  sprintf(buf,"June    /    Lv %d     %d XP",caveRank(),caveXP());text(23,856,338,buf,GOLD);
- sprintf(buf,"Words %d / 6      Caches %d / 6",bitCount6(g.solved),bitCount6(g.hoard));text(20,856,366,buf,SILVER);
+ sprintf(buf,"Words %d / 6",bitCount6(g.solved));text(20,856,366,buf,SILVER);
  for(int k=0;k<4;k++){
   int y=398+k*32,r=gradeOf(k);sprintf(buf,"%s  %d",schoolName[k],r);text(20,856,y,buf,MILK);
   rect(945,y-2,65,5,0x3c3c43);rect(945,y-2,65*g.practice[k]/nextGrade(k),5,r==3?GOLD:MINT);
@@ -137,7 +138,7 @@ static void deepHud(int i){
   wrap(1,191,245,"Brindle knows Mara's whistle. I heard it in the cave just now. Mara is a mile behind me, tending a calf with a broken leg.",770,31,CREAM,1);
   text(1,191,343,"J    Chart and clues       E    Inspect       I    Gear",GOLD);
   text(1,191,389,"Space    Strike     F    Parry     Shift    Dodge     Q    Drink",MILK);
-  wrap(1,191,440,"B   Bow       C   Target       V   Focus       E   Bell       R   Withdraw",766,28,CREAM,1);
+  wrap(1,191,440,"B   Bow       C   Target       V   Focus       E   Soul       R   Withdraw",766,28,CREAM,1);
   center(0,576,538,"ENTER     Take the first step",MINT);return;
  }
  if(menu==EXAMINE){
@@ -148,7 +149,7 @@ static void deepHud(int i){
   text(2,572,200,j==1?"Unknown script":j==2?b->find:b->secret,GOLD);
   wrap(1,572,253,j==1?b->etching:j==2?b->body:b->hidden,477,30,MILK,1);
   if(j==1&&(g.solved>>i&1))text(1,572,456,b->word,hue[i]);
-  if(j==3)text(0,572,452,g.hoard==63?"All six recovered   /   Vitality restored":"Cache found   /   Copper and healing",MINT);
+  if(j==3)text(0,572,452,g.hoard==63?"Vitality restored":"Cache found   /   Copper and healing",MINT);
   text(0,572,496,"E    Close        J    Chart after closing",SILVER);return;
  }
  if(menu==DECIPHER){
@@ -197,7 +198,7 @@ static void deepHud(int i){
  int repeat=g.beastHP&&(g.slain>>i&1)&&landmark(i,4)<(i==3?124:146)&&clearShot(g.x,g.y,pit.x,pit.y);
  if(pit.cold>0&&notice<=0&&j<0&&!repeat){
   static const char *echo[]={
-   "The bells stop. A single hoof keeps time.",
+   "The spirits fall silent. A hoof scrapes stone.",
    "Something in the silk whistles for Brindle.",
    "Each time I stop, a man takes one more step.",
    "A root draws back from the light of my lamp.",

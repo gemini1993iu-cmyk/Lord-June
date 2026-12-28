@@ -6,7 +6,7 @@ static const struct {const char *name,*greeting,*service;} keepers[]={
  {"Maelin","Hold the glass to the light. See that red thread? Winter rose. A clear vial is just ditch water.","Fill a cordial"},
  {"Torr","Show me your sword hand. See where the grip rubs? I'll cut the tang to fit. Choose the metal and the mark.","Commission a weapon"},
  {"Ysra","The wind comes off the river like a knife. Try the amber mantle. I stitched down inside the lining.","Try the amber mantle"},
- {"Ansel","Your attic is settled, June. I've saved the heel of the loaf and a little curd. Hungry after the watch?","Order supper"},
+ {"Ansel","Your room is paid for, June. If a man asks for you, I'll tell him you've gone. Can you stomach a hot meal?","Order supper"},
  {"Bryn","The levy took the long spears. I've kept a few good blades back for folk who have to walk home alone.","Buy and equip arms"},
  {"Sorrel","The well has tasted of iron since the cattle went. I boil spring water for every draught. You can watch me.","Fill a cordial"},
  {"Cedric","I still find black grit in the iron from the hill. I'll strike a fresh billet for you. What shall I make?","Commission a weapon"},
@@ -27,7 +27,7 @@ static int atCounter(){
 static int viewCargo(){return menu==2&&sheet==PACK_BAG;}
 static int vacancy(){each(j,g.cargo)if(!g.cargo[j])return j;return -1;}
 static int portionCost(int k){return k==1&&g.favour[2]>=2?1:item(PEAR+k).cost;}
-static int rent(){return dialog==930?HART_FEE:BELL_FEE;}
+static int rent(){return dialog==930?HART_FEE+2*(choice==1):MARE_FEE+(choice==1);}
 static int paired(int i){return (i+5)%10;}
 static int consignment(){return g.parcel?g.parcel-1:storeId*64+(g.deliveries*17+storeId*5+12)%64;}
 static int destination(){
@@ -42,10 +42,11 @@ static void turnTo(int next){
 static void openCargo(){bagSlot=0;turnTo(PACK_BAG);}
 static void tradeFeedback(const char *s){strcpy(reply,s);confirmLot=0;sound(18,.09);}
 static void acceptEntry(){
+ if(sheet!=OUTSIDE||choice<0||choice>=2||!((dialog==930&&storeId==3&&g.zone==10)||(dialog==931&&storeId==8&&g.zone==2))){closeTalk();return;}
  if(g.copper<rent()){tradeFeedback("Short of coin. Ask a nearby shop for a delivery.");return;}
  int i=gateNear();if(i<0||doors[i].to!=14+storeId){closeTalk();return;}
- Passage a=doors[i];g.copper-=rent();sound(39,.24);dialog=choice=0;greet(0);
- zone(a.to,a.u,a.v,a.dir);sound(56,.27);say("Lodging paid    /    Stay until you leave");
+ Passage a=doors[i];g.roomKey=dialog==930?(choice?25:4):(choice?27:26);g.copper-=rent();sound(39,.24);dialog=choice=0;greet(0);
+ zone(a.to,a.u,a.v,a.dir);sound(56,.27);say(g.roomKey==4?"Attic key    /    Left door":g.roomKey==25?"Rose key    /    Right door":g.roomKey==26?"Loft key    /    Left door":"Pilgrim key    /    Right door");
 }
 static void streetBuy(){
  int k=dialog-64,price=portionCost(k);
@@ -115,13 +116,13 @@ static void counterKeys(){
   if(key[ACT])transactLot();
   return;
  }
- cursor(sheet==HELLO?5:2);
+ cursor(sheet==HELLO?5:sheet==OUTSIDE?3:2);
  if(!key[ACT])return;
  if(sheet==HELLO){
   if(choice==4)closeTalk();
   else turnTo(((int[]){SERVICE,STOCK,TRADE_BAG,JOB})[choice]);
- }else if(choice){if(sheet==JOB)turnTo(HELLO);else closeTalk();}
- else if(sheet==OUTSIDE)acceptEntry();
+ }else if(sheet==OUTSIDE)acceptEntry();
+ else if(choice){if(sheet==JOB)turnTo(HELLO);else closeTalk();}
  else if(sheet==PRODUCE)streetBuy();
  else delivery();
 }

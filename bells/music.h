@@ -1,4 +1,4 @@
-// The chapel's recorded D, E, F sharp and A bells form a playable D major scale.
+// The chapel's recorded D, E, F sharp and A organ pipes form a playable D major scale.
 // Transpose from the nearest sample. Fractional position belongs to each voice.
 static const char *pitch[]={"D","E","F#","G","A","B","C#","D'","E'","F#'","-"};
 static int replay,beat,lit;
@@ -32,7 +32,7 @@ static void compose(){
 }
 static void hymn(){
  box(0,0,W,H,0x090e1c,174);ribbon(97,52,958,544,245);
- center(3,576,106,"The chapel bells",GOLD);rule(576,143,269);
+ center(3,576,106,"The spirit organ",GOLD);rule(576,143,269);
  char b[120];sprintf(b,"%d / 32 beats           %d bpm           Left  /  Right    Tempo",g.notes,g.tempo);
  center(1,576,176,b,CREAM);
  for(int i=0;i<32;i++){

@@ -54,7 +54,7 @@ static void walk(int x,int y){walkRoute(x,y,3);}
 static void cross(int z,int x,int y){
  walk(x,y);waitfor(.18);
  if(gateNear()<0||doors[gateNear()].to!=z)fail("missing threshold",z);
- press(ACT,.56);if(g.zone!=z)fail("travel",z);
+ press(ACT,.56);if(dialog==AT_PORTCULLIS)press(ACT,.56);if(g.zone!=z)fail("travel",z);
  fprintf(stderr,"%.2f   %s\n",now,places[z]);
 }
 static void finish(int special,int response){
@@ -100,7 +100,7 @@ static void approach(int id){
    }
   }
   assert(path[g.zone]);int i=path[g.zone]-1;Passage d=doors[i];seek=-i-1;
-  walk(d.x,d.y);seek=0;press(ACT,.7);if(g.zone!=d.to)fail("household passage",d.to);
+  walk(d.x,d.y);seek=0;press(ACT,.7);if(dialog==AT_PORTCULLIS)press(ACT,.7);if(g.zone!=d.to)fail("household passage",d.to);
  }
  seek=id;walk(a.x,a.y);seek=0;
  if(nearest()!=id)fail("household witness",id);
@@ -148,13 +148,13 @@ static void story(){
  walk(1234,324);ss(227);
  cross(11,1752,321);speak(22,346,351);ss(208);finish(0,0);
  speak(23,653,354);ss(209);finish(0,0);assert(g.pass==3);waitfor(1.6);
- cross(1,801,341);walk(470,296);ss(210);speak(CART,802,306);finish(0,0);assert(g.bell);
+ cross(1,801,341);walk(470,296);ss(210);speak(CART,802,306);finish(0,0);assert(g.byreKey);
  walk(928,301);if(dialog!=TOLL)fail("highwayman",dialog);ss(211);
  if(movie){finish(701,2);fence();}else{finish(0,0);assert(g.toll==1);}cross(2,1368,304);
  walk(582,342);ss(212);
  if(movie){speak(CHIEF,582,342);waitfor(2);ss(213);return;}
  speak(CHIEF,582,342);finish(603,2);assert(g.news);
- speak(MARA,861,342);finish(0,0);assert(g.witness&&g.bell==2);
+ speak(MARA,861,342);finish(0,0);assert(g.witness&&g.byreKey==2);
  speak(TRACE,940,309);finish(0,0);assert(g.tracks);
  speak(CHIEF,586,342);finish(0,0);assert(g.mission==3);
  cross(3,1188,344);walk(401,300);ss(214);speak(CAVE,401,265);finish(CAVE,1);assert(mode==GAME);

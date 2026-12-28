@@ -15,27 +15,27 @@ static const char *gifts[]={
  "The decision at the ford"
 };
 static const char *results[]={
- "The first words were gifts. Then came a king who could not bear to lose his child. In the glass of the clock I see six small petals at every hidden door.",
- "Two blows. A breath. One blow. In the space between them I hear the smith lay down his hammer. Now I know how long a blade can wait.",
- "A wet boot lands on the floor above. Someone laughs, then starts to cry. I take a deep breath. The river keeps it for me.",
- "The hound presses his nose into my palm. Now the tree is begging in my voice. We leave it there. The dog teaches me the quick way out.",
- "At the last note a hand comes over mine. 'Go to bed, lad. It is my turn.' For the first time in years I sleep till the sun is up.",
- "I leave the rope in place. Lights move across the ford. On the far bank a woman waits to take her husband's hand and lead him to a house he knew yesterday.",
- "I cut the rope. All across Melior people turn towards home. Out on the river a boat loses its way. I take off my cloak and run for a torch.",
- "I take the first watch. Mara takes the next. At dawn we stop. No stolen voices. No lost boats. Tomorrow we must choose to come back and do it all again."
+ "Anwen's ghost unlocks the clock. Through its glass I see the marks that spirits leave on stone. Talven knew the price of his son's life. He sent the bill to us.",
+ "The iron splits. A soldier remembers his daughter and weeps. I can feel the stillness between a blow and its answer.",
+ "I raise the sluice. As the souls slip free the boy in the jar draws a breath. I feel it settle in my own lungs. He has lent me his last.",
+ "The hound sniffs my palm and tears into the oak. It dies screaming in my voice. The hound runs ahead. Somehow I can keep pace.",
+ "The woman gulps air and pulls a black thread from her throat. She leaves me the bitter root the watchers chew to keep their souls awake.",
+ "I tighten the knots. Every boat reaches the bank. My father looks straight through me and asks whether I have seen his son.",
+ "I cut the threads. My father knows me at once. Before he can speak a boat hits the rocks. We run to the water.",
+ "I give my spirit until dawn. Mara takes the next watch. At last my father can die. I stay beside him until the current takes his hand from mine."
 };
 static const char *trialOptions[][3]={
- {"The King alone","Those who wished to help","The men who were lost"},
+ {"The King's kin","Willing wardens","Those lost at sea"},
  {"Three quick blows","One, wait, then two","Two, wait, then one"},
- {"Back to their first home","To the royal mint","Into the sea"},
- {"Call louder","Show him my hand","Throw him my cloak"},
+ {"To their first home","To the royal mint","Into the grave"},
+ {"Call louder","Offer him my hand","Throw him my cloak"},
  {0},
- {"Keep the bell ringing","Cut the rope","Share the watch"}
+ {"Bind the spirits","Sever the threads","Share the watch"}
 };
 static const char *terms[]={
- "Keep the old law. The boats will come in safely. Each time the bell steals a voice, a family loses another memory of home.",
- "Let every stolen word go home. Without the bell, some of the boats out in the fog may never reach land.",
- "Stand watch in turns. Each voice is freely given for one night. If no one comes tomorrow the boats must face the fog alone."
+ "Keep the tithe. The boats will come in safely. Each crossing will strip another memory from a living soul.",
+ "Free the dead. The tithe will end, but without the ward some boats will never make it through the fog.",
+ "Give your spirit for one night. Each dawn, someone must freely choose to follow you or the ward will fail."
 };
 static char whisper[148];
 static int traceCount(){
@@ -53,34 +53,42 @@ static int canShare(){
 }
 static void remember(int i){
  if(foundTrace(i))return;
+ int hadTrail=pipTrail(&g);
  g.finds[i/32]|=1u<<(i%32);
  int k=groupId(i),award=i<24&&unlocked(k)?8:0;
  if(i>=24&&i%4==3)award=12;
  if(fullBook()){award+=48;g.hp=g.maxhp;g.potion=3;}
  g.copper=lo(9999,g.copper+award);
- if(award)sprintf(whisper,"+%d copper     /     %s",award,fullBook()?"The eighth voice    /    Try the white rug":i<24?"Four outer secrets found":gifts[k]);
- else sprintf(whisper,"Kept in the book     /     %d of 48",traceCount());
+ if(!hadTrail&&pipTrail(&g))strcpy(whisper,"A knock beneath the white hide at the Brass Hart");
+ else if(award)sprintf(whisper,"+%d copper     /     %s",award,i<24?"The threads draw together":gifts[k]);
+ else strcpy(whisper,"Written in the Book of Souls");
  sound(award?46:15,award?.36:.19);save(1);
 }
 static void bookSelect(int i){
  leaf=groupId(i);row=i%4+(i>=24?4:0);
 }
+static int entryAt(int page,int line){
+ for(int j=0;j<8;j++)if(foundTrace(indexInBook(page,j))&&!line--)return j;
+ return -1;
+}
+static void pageBy(int d){
+ for(int i=1;i<6;i++){
+  int p=(leaf+6+d*i)%6,r=entryAt(p,0);
+  if(r>=0){leaf=p;row=r;sound(15,.18);return;}
+ }
+}
 static void openBook(){
- if(bookmarkZone!=g.zone){
-  if(g.zone>=28){
-   leaf=g.zone-28;row=4;
-   for(int j=4;j<8;j++)if(!foundTrace(indexInBook(leaf,j))){row=j;break;}
-  }else{
-   each(i,thresholds)if(thresholds[i].z==g.zone){leaf=i;row=0;}
-   each(i,traces)if(traces[i].z==g.zone&&!foundTrace(i)){bookSelect(i);break;}
-  }
+ if(bookmarkZone!=g.zone||!foundTrace(indexInBook(leaf,row))){
+  int first=-1;
+  each(i,traces)if(foundTrace(i)){if(first<0)first=i;if(traces[i].z==g.zone){first=i;break;}}
+  if(first>=0)bookSelect(first);
  }
  bookmarkZone=g.zone;menu=6;walking=0;sound(15,.2);
 }
 static void traceClick(int x,int y){
  if(menu==7){key[ACT]=1;return;}
  if(menu==6){
-  if(y>=192&&y<504&&x>=83&&x<=476){row=(y-192)/39;sound(16,.10);}
+  if(y>=192&&y<504&&x>=83&&x<=476){int r=entryAt(leaf,(y-192)/39);if(r>=0){row=r;sound(16,.10);}}
   if(y>=142&&y<=186&&x>=80&&x<=478)key[x<280?LEFT:RIGHT]=1;
   if(y>=553&&y<=598){
    if(x<391)key[LEFT]=1;else if(x>750)key[ESC]=1;else key[RIGHT]=1;
@@ -106,8 +114,11 @@ static void traceInput(){
  }
  if(menu==7){if(key[ACT])menu=0;return;}
  if(menu==6){
-  if(key[LEFT]||key[RIGHT]){leaf=(leaf+6+key[RIGHT]-key[LEFT])%6;row=0;sound(15,.18);}
-  if(key[UP]||key[DOWN]){row=(row+8+key[DOWN]-key[UP])%8;sound(16,.11);}
+  if(key[LEFT]||key[RIGHT])pageBy(key[RIGHT]?1:-1);
+  if(key[UP]||key[DOWN])for(int j=1;j<8;j++){
+   int r=(row+8+(key[DOWN]?j:-j))%8;
+   if(foundTrace(indexInBook(leaf,r))){row=r;sound(16,.11);break;}
+  }
   if(key[ACT])menu=0;
   return;
  }
@@ -123,9 +134,9 @@ static void traceInput(){
  }
  if(phase==CONFIRM_LAW){
   if(!key[ACT])return;
-  g.bellLaw=choice+1;
+  g.soulLaw=choice+1;
  }else if(k==4){
-  static const int melody[]={1,3,2,1};
+  static const int melody[]={2,4,1,3};
   int i=0;while(i<4&&!key[NOTE+i])i++;
   if(i==4)return;
   chime(i*2);
@@ -135,7 +146,7 @@ static void traceInput(){
   cursor(3);
   if(!key[ACT])return;
   if(k==5){
-   if(!canShare()&&choice==2){strcpy(whisper,"Find the white thread and win all five gifts first.");return;}
+   if(!canShare()&&choice==2){strcpy(whisper,"Seek the white thread and free the wardens first.");return;}
    phase=CONFIRM_LAW;return;
   }
   if(choice!=((int[]){1,2,0,1})[k]){
@@ -169,7 +180,8 @@ static int nearestTrace(){
 static int atSteps(){return g.zone>=28&&fabsf(g.x-320)<56&&g.y>366;}
 static int useTrace(){
  if(atSteps()){
-  Trace a=thresholds[g.zone-28];
+  if(g.zone>=34)return 0;
+  Trace a=thresholds[g.zone-28];if(!palaceAllowed(&g,a.z)||!lodgingAllowed(&g,a.z)){checkAccess(&g);zone(g.zone,g.x,g.y,0);return 1;}
   zone(a.z,a.x,a.y,2);sound(56,.25);return 1;
  }
  int i=nearestTrace();
@@ -179,11 +191,12 @@ static int useTrace(){
   soundAt(144,.12f,stonesOfMelior[carving].x<g.x?-.24f:.24f);return 1;
  }
  if(i>=48){
+  if(!palaceAllowed(&g,i-20)||!lodgingAllowed(&g,i-20)){say("You have no leave to enter.");return 1;}
   g.hollows|=1u<<(i-48);zone(i-20,320,331,0);sound(56,.37);soundAt(42,.21,-.33);
   return 1;
  }
  bookmarkZone=g.zone;readingId=i;bookSelect(i);choice=played=walking=0;menu=5;phase=MEMORY;whisper[0]=0;
- if(!i&&fullBook()&&!g.moth)phase=KNOCK;
+ if(!i&&pipTrail(&g)&&!g.moth)phase=KNOCK;
  else if(i>=24&&i%4==3&&!foundTrace(i))phase=TRIAL;
  else remember(i);
  return 1;
@@ -205,7 +218,7 @@ static int traceMarks(int portal){
    glow(x,y,34,0xf9be54,80);petal(x,y,10,(g.hollows>>i&1)?MINT:GOLD);
   }
  }
- each(i,traces)if(traces[i].z==z&&(!foundTrace(i)||(!i&&fullBook()&&!g.moth))){
+ each(i,traces)if(traces[i].z==z&&(!foundTrace(i)||(!i&&pipTrail(&g)&&!g.moth))){
   Trace a=traces[i];
   int x=hudX(a.x),y=hudY(a.y)-19;
   if(dist(a.x,a.y,g.x,g.y)<(sealed(0)?195:88)&&x>23&&x<W-23&&y>101&&y<H-12){
@@ -233,11 +246,11 @@ static void token(int i,int x,int y,int d){
 }
 static const char *memoryText(int i){
  static char b[270];
- if(i==0&&g.moth)return "A letter under the rug. 'Pip, I gave the bell my voice to bring you back. I forgot the sound of your name. So I wrote it here. Read it to me when I get home. Father.'";
+ if(i==0&&g.moth)return "A letter under the hide. 'Pip, I gave my soul to bring you back. The man who came out of the river beside you has my face. Never let him through this door. Father.'";
  if(i==36&&g.meals[5]){
   snprintf(b,sizeof b,"A drop of milk vanishes. A familiar paw print. %s has followed me all the way from Aster. I know that purr even in the dark.",petTitle(5));return b;
  }
- if(i>=24&&i%4==3&&foundTrace(i))return results[groupId(i)+(i==47&&g.bellLaw?g.bellLaw-1:0)];
+ if(i>=24&&i%4==3&&foundTrace(i))return results[groupId(i)+(i==47&&g.soulLaw?g.soulLaw-1:0)];
  return traces[i].story;
 }
 static void traceDraw(){
@@ -246,34 +259,35 @@ static void traceDraw(){
  char b[130];
  if(menu==6){
   ribbon(46,36,1060,576,244);
-  title(3,575,87,"The Book of Lost Things",MILK);
-  snprintf(b,sizeof b,"%d   /   48",traceCount());text(2,937,86,b,GOLD);
+  title(3,575,87,"The Book of Souls",MILK);
   rule(576,127,486);
-  sprintf(b,"%s    /    %d of 6",thresholds[leaf].title,leaf+1);
-  title(1,280,165,b,GOLD);text(1,89,165,"<",MINT);text(1,455,165,">",MINT);
-  for(int r=0;r<8;r++){
-   int i=indexInBook(leaf,r),y=211+r*39;
+  if(!traceCount()){
+   petal(576,260,36,MINT);
+   title(2,576,363,"The pages are blank.",CREAM);
+   title(0,576,420,"What the dead tell you will be written here.",SILVER);
+   title(0,576,576,"J    Close",CREAM);return;
+  }
+  title(1,280,165,thresholds[leaf].title,GOLD);
+  int other=0;for(int p=0;p<6;p++)if(p!=leaf&&entryAt(p,0)>=0)other=1;
+  if(other){text(1,89,165,"<",MINT);text(1,455,165,">",MINT);}
+  for(int l=0;l<8;l++){
+   int r=entryAt(leaf,l);if(r<0)break;
+   int i=indexInBook(leaf,r),y=211+l*39;
    if(r==row)ribbon(83,y-19,393,38,255);
-   if(foundTrace(i))token(i,110,y,34);else petal(109,y,7,r==row?GOLD:0x596869);
-   text(0,141,y,foundTrace(i)?traces[i].title:r<4?"Outside the door":r==7?"The trial":"Inside the door",r==row?GOLD:foundTrace(i)?MILK:0xb2b6b2);
+   token(i,110,y,34);text(0,141,y,traces[i].title,r==row?GOLD:MILK);
   }
   int i=indexInBook(leaf,row);
   box(496,157,1,353,GOLD,77);
-  if(foundTrace(i))token(i,791,210,88);else petal(791,210,27,GOLD);
-  title(2,791,280,foundTrace(i)?traces[i].title:"A loose thread",MILK);
-  wrap(1,545,328,foundTrace(i)?memoryText(i):traces[i].hint,501,31,CREAM,1);
-  if(!foundTrace(i)){
-   text(0,545,398,"Look for six petals at the hidden door",MINT);
-   wrap(1,545,438,thresholds[leaf].hint,498,30,MILK,1);
-  }
-  const char *laws[]={"Awaiting a choice","Keep the bell","Cut the rope","Share the watch"};
-  if(leaf==5&&sealed(leaf))sprintf(b,"The ford    /    %s",laws[g.bellLaw]);
+  token(i,791,203,81);title(2,791,266,traces[i].title,MILK);
+  wrap(1,545,308,memoryText(i),501,30,CREAM,1);
+  const char *laws[]={"Awaiting a choice","Bind the spirits","Sever the threads","Share the watch"};
+  if(leaf==5&&sealed(leaf))sprintf(b,"The ford    /    %s",laws[g.soulLaw]);
   else if(sealed(leaf))sprintf(b,"June    /    %s",gifts[leaf]);
-  else strcpy(b,unlocked(leaf)?"June earned 8 copper for this door":"Four outer finds earn June 8 copper");
+  else strcpy(b,traces[i].hint);
   title(0,790,514,b,GOLD);
   rule(576,543,435);
-  title(0,240,576,"Left    Previous door",CREAM);
-  title(0,576,576,"Right    Next door",CREAM);
+  if(other)title(0,240,576,"Left    Previous page",CREAM);
+  if(other)title(0,576,576,"Right    Next page",CREAM);
   title(0,902,576,"J    Close",CREAM);
   return;
  }
@@ -284,7 +298,7 @@ static void traceDraw(){
  rule(576,203,367);
  glow(260,318,110,0x46bda2,38);
  token(i,260,314,132);
- wrap(1,381,246,phase==KNOCK?"There is a door in the rug. I remember the watchman at the gate. The way he told his girl to let him in. Two knocks, a pause, then one.":phase==CONFIRM_LAW?terms[choice]:memoryText(i),584,32,MILK,1);
+ wrap(1,381,246,phase==KNOCK?"Something shifts under the hide. I remember the watchman's warning. Two knocks, a pause, then one. A spirit cannot bear the wait.":phase==CONFIRM_LAW?terms[choice]:memoryText(i),584,32,MILK,1);
  if(phase==KNOCK){
   for(int j=0;j<3;j++)petal(498+j*60+(j==2?35:0),425,15,j<played?MINT:0x635962);
   title(1,576,481,played==2&&now-knockAt<.62?"Wait...":"E    Knock",GOLD);
@@ -302,7 +316,7 @@ static void traceDraw(){
   }
  }else{
   rule(576,403,289);
-  title(1,576,453,phase==CONFIRM_LAW?"You cannot take this oath back.":*whisper?whisper:"A page from the Book of Lost Things",MINT);
+  title(1,576,453,phase==CONFIRM_LAW?"You cannot take this oath back.":*whisper?whisper:"A page from the Book of Souls",MINT);
   title(0,576,525,phase==CONFIRM_LAW?"E    Swear the oath         Esc    Think again":"E    Return",CREAM);
  }
 }

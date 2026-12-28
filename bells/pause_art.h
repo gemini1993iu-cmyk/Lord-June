@@ -139,10 +139,10 @@ static void keyCard(int x,int y,const char *keyName,const char *action,int art){
 }
 static void controlsArt(){
  const char *keys[]={"WASD","E","Shift","Space","F","B","Q","I","Tab","Esc","J","P"};
- const char *verbs[]={"Walk","Interact","Run / roll","Strike","Parry","Shoot","Heal","Inventory","Menu","Back","Secrets","Bells"};
+ const char *verbs[]={"Walk","Interact","Run / roll","Strike","Parry","Shoot","Heal","Inventory","Menu","Back","Journal","Organ"};
  int art[]={-1,54,-4,heldArt(),shieldArt()<0?2:shieldArt(),fitted(BOW)?stock[fitted(BOW)].art:33,0,71,-2,-3,71,54};
  if(g.zone>=34){
-  verbs[1]="Use / bell";verbs[10]="Chart";keys[11]="Hold R";verbs[11]="Retreat";art[11]=54;
+  verbs[1]="Use / soul";verbs[10]="Chart";keys[11]="Hold R";verbs[11]="Retreat";art[11]=54;
  }
  for(int j=0;j<12;j++)keyCard(643+(j%2)*247,222+j/2*39,keys[j],verbs[j],art[j]);
  beam(648,442,456);
@@ -176,7 +176,7 @@ static void details(){
  }else if(!r){
   const char *objective=g.zone>=34?"The Descent    /    J for cave chart":g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":jobGoal(&g);
   if(!g.mission&&g.zone<28){
-   char rank[104];sprintf(rank,"%d / 15    %s",g.jobs,g.jobs<15?warrants[g.jobs].title:"Royal audience");
+   char rank[104];sprintf(rank,"%s",g.jobs==15?"Royal audience":g.duty?warrants[g.jobs].title:g.leave?"Household work":"The summons");
    sideText(x,y,rank,GOLD);
   }else sideText(x,y,objective,GOLD);
   wrap(17,x,y+42,!g.mission&&g.zone<28?objective:goal(),432,27,MILK,1);
@@ -187,8 +187,6 @@ static void details(){
   each(i,errands)if(*errands[i]){
    sprintf(b,"%s    /    %s",giver[i],errands[i]);sideText(x,y+31*i,b,MILK);
   }
-  int count=0;for(int i=0;i<7;i++)count+=(g.secret>>i)&1;
-  sprintf(b,"Portraits  %d / 4      Secrets  %d / 9",portraitCount(),count+extraCount());sideText(x,y+163,b,GOLD);
  }else if(r>=3){
   int k=r-3,step=g.favour[k];
   sideText(x,y,errand[k].name,GOLD);
@@ -201,7 +199,7 @@ static void details(){
    sideText(x,y+165,b,GOLD);
   }
  }else{
-  const char *clues[]={g.bell==2?"Clover's bell returned":g.bell?"Clover's bell":"",g.witness?"Mara heard her own voice":"",g.tracks?"Sunken hoofprints":"",g.page==3?"The tunnel under the well":g.clue?"The empty cart":"",g.shrine?"Blessing of Omnia":"",g.judgment==3?"Left him to bleed":g.judgment==2?"A prisoner for the watch":g.toll==3?"The robber spared":g.toll?"Safe passage":""};
+  const char *clues[]={g.byreKey==2?"Clover's key returned":g.byreKey?"Clover's key":"",g.witness?"Mara heard her own voice":"",g.tracks?"Sunken hoofprints":"",g.page==3?"The tunnel under the well":g.clue?"The empty cart":"",g.shrine?"Blessing of Omnia":"",g.judgment==3?"Left him to bleed":g.judgment==2?"A prisoner for the watch":g.toll==3?"The robber spared":g.toll?"Safe passage":""};
   int k=0;each(i,clues)if(*clues[i])sideText(x,y+32*k++,clues[i],MILK);
   if(!k)sideText(x,y,"No clues gathered yet.",SILVER);
  }

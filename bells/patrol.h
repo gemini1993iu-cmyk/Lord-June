@@ -13,7 +13,7 @@ static int cacheNear(int i){
  return -1;
 }
 static const char *records[]={
- "He paid us to cut the bells from the herd. I kept one.",
+ "He paid us to steal the byre keys. I kept one.",
  "A child drew the cattle. Each beast has a man's face.",
  "We tied the red thread to the way home. It moved.",
  "A spool of gut. The last length is tied about a finger.",

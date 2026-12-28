@@ -64,7 +64,7 @@ static void commands(int i){
  Trial *a=&fight;
  int x=rowX(),y=rowY();
  const char *buttons[]={"Space","B","F","Shift","Q","E"};
- const char *names[]={"Strike","Loose arrow","Parry","Evade","Cordial","Bell of Amina"};
+ const char *names[]={"Strike","Loose arrow","Parry","Evade","Cordial","Soul of Amina"};
  int icons[]={heldArt(),fitted(BOW)?item(fitted(BOW)).art:33,shieldArt()<0?26:shieldArt(),50,0,48};
  float cool[]={post/.64f,fitted(BOW)?post/1.12f:1,lockout/.66f,roll/.97f,!g.potion,1-a->focus/3.f};
  // Fade the rows when a fighter crosses under the rail. Focus restores command contrast.
@@ -82,7 +82,7 @@ static void commands(int i){
   }
   enamel(x+4,v+2,28,27,0xb63137,250);
   if(j!=5)icon(icons[j],x+18,v+15,26);
-  else{Img b=exhibit[12];sprite(b,x+7,v+4,22,22,0,0,b.w,b.h,0,0);}
+  else{glow(x+18,v+15,15,0x86ffde,105);sparkle(x+18,v+15,9,MINT);}
   U c=cool[j]>0?0xb3b0b9:0xfffaf1;
   text(20,x+39,v+15,names[j],c);
   title(21,x+178,v+15,buttons[j],GOLD);
@@ -117,7 +117,7 @@ static void trialHUD(int i){
  else if(a->wind>0||a->fx>0)sprintf(t,"%s   /   %s",below[i].enemy,rites[a->kind]);
  else if(skillFlash>0)sprintf(t,"%s  /  Rank %d",schoolName[raisedSchool],gradeOf(raisedSchool));
  else if(a->command==1&&fitted(BOW))sprintf(t,"Loose an arrow with the %s.",item(fitted(BOW)).name);
- else if(a->command>=2)sprintf(t,"%s",(const char*[]){"","","Turn aside a blow.","Step out of reach.","Drink a cordial.","Sound the Bell of Amina."}[a->command]);
+ else if(a->command>=2)sprintf(t,"%s",(const char*[]){"","","Turn aside a blow.","Step out of reach.","Drink a cordial.","Call upon the souls of Amina."}[a->command]);
  else sprintf(t,"Attack with the %s.",item(blade>0&&!shooting?a->attackId:fitted(HAND)).name);
  text(23,58,32,t,0xfff8ef);
  sprintf(t,"%s    /    %s",below[i].roman,places[34+i]);

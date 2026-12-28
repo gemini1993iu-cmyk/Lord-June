@@ -2,8 +2,8 @@
 typedef struct {float t;int music,fx;const char *top,*bottom;} Cut;
 static const Cut cuts[]={
  {10,0,0,"",""},
- {3.8,0,66,"In Melior the homeward bell called the reapers from the wheat.","Even the cattle knew its song."},
- {4,38,69,"Deep in Hell, the demon Hagaraga heard it too.","\"A fair land,\" he whispered. \"I shall have it for my own.\""},
+ {3.8,0,66,"At dusk in Melior, the living left a lamp by the ford.","Its flame drew the spirits of the drowned to shore."},
+ {4,38,69,"Deep in Hell, the demon Hagaraga saw the light.","\"A fair land,\" he whispered. \"I shall have it for my own.\""},
  {3.5,38,62,"His host crossed the mountains before dawn.","By noon the sun was black with smoke."},
  {4.5,36,11,"At the ford, a ferryman brought seven souls to safety.","Then he went back alone to hold the bridge."},
  {4,37,0,"\"Omnia, our Goddess, bless us,\" prayed a mother on the bank.","\"Keep my lad safe. He went back for the others.\""},
@@ -16,9 +16,9 @@ static const Cut cuts[]={
  {3.5,37,44,"Hagaraga raised a hand to shield his eyes.","The light slipped through his fingers."},
  {3.8,38,53,"It wound about his wrists like golden chains","and drew him and his host back into Hell."},
  {4,4,58,"Omnia set her seal upon the earth.","For seven nights the living called their dead by name."},
- {4.6,37,0,"By the ford, the seven built a village called Mondu.","From broken swords they cast a bell for the ferryman."},
- {3.9,0,66,"For twelve generations it called the herd home.","Last night, eleven cows came to the gate."},
- {3.7,4,10,"The twelfth answered from beneath the hill.",""}
+ {4.6,37,0,"By the ford, the seven built a village called Mondu.","They bound the ferryman's spirit to the ford."},
+ {3.9,0,66,"For generations, his light guided the living home.","Last night, eleven cows came to the gate."},
+ {4.1,4,10,"The last answered from beneath the hill.","It spoke with the voice of a man long dead."}
 };
 static int stopped;
 static void cutTo(int i){

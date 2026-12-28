@@ -35,5 +35,5 @@ int main(){
  rect(0,0,W,H,0x786759);camx=camy=0;occlusion=(Img){0};
  for(int j=0;j<4;j++)for(int i=0;i<10;i++)figure(0,64+i*113,139+j*152,j,i,0);
  grab(716);
- fprintf(stderr,"PASS inventory, shield mitigation, dodge, heavy attack, all three judgments, bell score, four guest beds.\n");
+ fprintf(stderr,"PASS inventory, shield mitigation, dodge, heavy attack, all three judgments, organ score, four guest beds.\n");
 }

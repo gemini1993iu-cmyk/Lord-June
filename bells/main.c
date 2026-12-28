@@ -277,7 +277,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Bells of Melior",GOLD);text(0,32,606,"Build 5.6.0",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 5.7.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -292,7 +292,7 @@ static void film(){
 }
 typedef struct{
  int version,zone;float x,y;
- int face,hp,maxhp,mission,guard,shrine,bell,herb,potion,witness,tracks,thanks,cut,fallen,outcome,wind,scored;
+ int face,hp,maxhp,mission,guard,shrine,byreKey,herb,potion,witness,tracks,thanks,cut,fallen,outcome,wind,scored;
  int toll,oath,clue,news,watch,page,warningSent,song,pin,secret,pass,word,ballad,vigil,copper,gear;
  int stowed,notes,tempo,judgment;byte score[32];
  unsigned owned,runes;int fit[6],pattern,snacks[3];
@@ -300,7 +300,7 @@ typedef struct{
  unsigned lore;
  byte favour[4]; // 0 not taken, 1 active, 2 paid, 3 sworn
  unsigned finds[2];
- byte bellLaw,hollows,boon,moth;
+ byte soulLaw,hollows,boon,moth;
  unsigned glyphs,bones,hoard,slain,solved;
  int beastHP;
  byte finished,briefed,spoils,bounty;
@@ -308,10 +308,15 @@ typedef struct{
  unsigned cleared[6];byte practice[4];
  unsigned short cargo[8],parcel;byte drop,deliveries;
  byte jobs,duty;unsigned short judgements;
+ byte roomKey,leave;
 } Save;
 static Save g;
 static int foundTrace(int i){return (g.finds[i/32]>>(i%32))&1u;}
 static int sealed(int roomId){return foundTrace(27+4*roomId);}
+// Pip follows his own history, independently of unrelated discoveries.
+static int pipTrail(const Save *s){
+ return (s->finds[0]&0x1001u)==0x1001u&&(s->finds[1]&0x4001u)==0x4001u;
+}
 static int fullBook(){return g.finds[0]==0xffffffffu&&g.finds[1]==65535u;}
 #include "kit.h"
 #include "save.h"
@@ -320,7 +325,7 @@ static float guardtime,clockgame,walkTime,walkbeat,blade,inv,post,botx,boty,botb
 static float parry,lockout,roll,breakTime,blood[16][2];
 static int attackNo,attack,wounds;
 static char toast[160];
-static void say(char*s){snprintf(toast,sizeof toast,"%s",s);notice=2.7f;}
+static void say(const char*s){snprintf(toast,sizeof toast,"%s",s);notice=2.7f;}
 static void resetPack(void);
 static void greet(int id);
 static void talk(int j){resetPack();greet(j);speaker=j==90?16:j==205||j==202?3:j==707?3:j==706?6:j;dialog=j;choice=0;walking=0;flash=0;blade=0;notice=0;since=0;headtime=0;if(j==30||j==31||j==48||j==27||j==33||j==49)sound(15,.24);else sound(18,.044);}
@@ -333,7 +338,7 @@ static void zone(int z,int x,int y,int dir){
  notice=shooting=blade=botblade=flash=inv=since=post=stun=warning=0;duel=won=0;fade=.58f;headtime=2.3f;
  if(z>=34)resetDeep();
  save(1);}
-static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","Brass Hart   /   Attic","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Bell Inn","Oak & Iron","Castle infirmary","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Meluva Steps","Weir of Siora","Namaru Deep","Omina Grove","Vault of Kharun","Gate of Morada"};
+static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","Brass Hart   /   Attic","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Grey Mare","Oak & Iron","Castle infirmary","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Meluva Steps","Weir of Siora","Namaru Deep","Omina Grove","Vault of Kharun","Gate of Morada"};
 static const char*names[]={"June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
@@ -382,7 +387,7 @@ static NPC obj[]={
  {1,308,242,0,0,"Robin"},{3,470,262,0,0,"Crow"},{10,124,175,0,0,"Dove"},{10,1118,415,0,0,"Jay"},
  {13,101,204,0,0,"Buy animal feed"},{10,710,193,0,0,"Buy animal feed"},{2,126,804,0,0,"Buy animal feed"},
  {5,80,118,0,0,"King of the Ford"},{5,276,118,0,0,"Queen of Ash"},
- {5,616,118,0,0,"Knight of the Leat"},{5,816,118,0,0,"King of the Bells"},
+ {5,616,118,0,0,"Knight of the Leat"},{5,816,118,0,0,"King of the Tithe"},
  {6,252,195,0,0,"The four locks"},{7,497,205,0,0,"Play the lute"},
  {0,161,362,0,0,"The death roll"},{8,340,153,0,0,"The kitchen hearth"},
  {10,1301,250,0,0,"The spare wheel"},{13,668,406,0,0,"The royal coach"},
@@ -410,6 +415,26 @@ static int bookmarkZone=-1;
 static int solid(float,float);
 static int rankOf(const Save*);
 static int needSeal(int);
+static int palaceAllowed(const Save *s,int z);
+static int lodgingAllowed(const Save *s,int z){
+ switch(z){
+ case 17:return s->roomKey==4||s->roomKey==25;
+ case 22:return s->roomKey==26||s->roomKey==27;
+ case 4:case 25:case 26:case 27:return s->roomKey==z;
+ case 32:return s->roomKey==27;
+ default:return 1;
+ }
+}
+static void checkAccess(Save *s){
+ int z=s->zone;
+ if(!lodgingAllowed(s,z)){
+  int a=z==17||z==4||z==25;
+  s->zone=a?10:2;s->x=a?1370:902;s->y=782;s->face=2;
+ }else if(!palaceAllowed(s,z)){
+  s->zone=s->leave?13:10;s->x=s->leave?448:87;s->y=s->leave?361:323;s->face=0;
+ }
+ switch(s->zone){case 4:case 17:case 22:case 25:case 26:case 27:case 32:break;default:s->roomKey=0;}
+}
 static void play(int fresh){
  greet(0);
  bookmarkZone=-1;
@@ -418,9 +443,9 @@ static void play(int fresh){
  speaker=0;
  guardtime=0;obj[GUARD].x=fresh||g.guard!=2?389:425;
  mode=GAME;menu=dialog=choice=paused=practiced=0;
- if(fresh){g=(Save){.version=280,.tempo=96,.copper=3*DAY_PAY-HART_FEE,.hp=3,.maxhp=3};zone(4,287,255,3);soundAt(57,.42,.38);}
+ if(fresh){g=(Save){.version=280,.tempo=96,.roomKey=4,.copper=3*DAY_PAY-HART_FEE,.hp=3,.maxhp=3};zone(4,287,255,3);soundAt(57,.42,.38);}
  else{
-  if(needSeal(g.zone)>rankOf(&g)){g.zone=13;g.x=448;g.y=361;g.face=0;}
+  checkAccess(&g);
   // A 2.6 save can be standing where the new shop walls were built.
   if(solid(g.x,g.y)){
    float best=1e9;int a=g.x,b=g.y;
@@ -456,16 +481,16 @@ static Speech lines(int n){
 #include "tales.h"
  case WATCH:S(7,"She ran here all the way from Mondu. Would take a horse half a morning, that road.");
  case KING:
- if(g.bellLaw==1)S(1,"I can see the boats from here. Every light a family spared. Yet my boy asked me today which of the men at court was his father.");
- if(g.bellLaw==2)S(1,"The bell is still. I have sent every lantern in the palace to the ford. Even the one my boy sleeps by.");
- if(g.bellLaw==3)S(1,"I took my turn at the ford. An old woman took the rope from me at dawn. In all my years no one ever sent me to bed.");
+ if(g.soulLaw==1)S(1,"I can see the boats from here. Every light a family spared. Yet my boy asked me today which of the men at court was his father.");
+ if(g.soulLaw==2)S(1,"The spirits have gone. I have sent every lantern in the palace to the ford. Even the one my boy sleeps by.");
+ if(g.soulLaw==3)S(1,"I took my turn at the ford. An old woman took my thread at dawn. In all my years no one ever sent me to bed.");
  if(g.mission&&sealed(0))S(1,"So you found Talven's order. I left it in force. Would you have let those boats run on the rocks? I ask because I no longer know.");
  if(!g.mission&&(g.judgements&(1u<<14)))S(1,"Veyran brought me a coat. My guard put it on and remembered every street in Aster. Yet he could not find his own door.");
  if(g.mission)S(1,"Seek Chief Kirodu by the well in Mondu. Go south past Sir Alden and cross the capital.");
  S(1,"Loran came to me at dawn, June. He had the key to his house. He knew every street in Aster. Yet he could not find his door.");
- case 101:S(1,"Then the bells rang in Mondu. The guard said, 'There. That is my door.' Three nights now, cattle have followed that sound and been lost. Go to Mondu.");
+ case 101:S(1,"A dead man on my payroll. A dead man with your face. Now the herds in Mondu follow the voices of dead kin into the hills. Go there, June. Find out who is taking them.");
  case 102:S(0,"I shall go to Mondu, my liege.","I swear to guard the folk with my life.","Who brought you word?","Might I have provisions for the journey?");
- case 103:S(1,"Take my shield and my favour. May they give you heart.");
+ case 103:S(1,"Take my shield. If you meet a man wearing your face, do not let him draw first.");
  case 104:S(1,"A herder named Mara. Her calf was taken last night. She heard a voice she knew, yet dared not name it here.");
  case 105:S(1,"I gave her my word that you would hear her in private. Find her by the cattle shed.");
  case 106:S(1,"Take two flasks of the court physician's cordial. A sip will mend a cut. The east road has its share of thieves.");
@@ -481,13 +506,13 @@ static Speech lines(int n){
  case SHRINE:S(9,"Yellow flowers float upon the spring. Someone has carved a prayer into the stone.","Wash my hands in the spring.","Read the prayer.","Leave the flowers undisturbed.");
  case 301:S(9,g.shrine?"Cool water closes your cuts.":"The water is warm as sunlight. Your strength returns and a little of it stays with you.");
  case 302:S(9,"\"Good Omnia, bless us. Keep us safe till we find one another.\" Beneath it, two small hands are cut into the stone.");
- case CART:if(g.bell)S(10,"A rut leads east. Someone drove the wheel hard over a stone.");
- S(10,"A little brass bell lies under the axle. The name Clover is cut into its rim. A severed strap still clings to it.");
- case 303:S(0,"A farm bell on the King's Way? The leather was cut with a blade. I shall ask its owner.");
+ case CART:if(g.byreKey)S(10,"A rut leads east. Someone drove the wheel hard over a stone.");
+ S(10,"A brass key is wedged under the axle. The name Clover is cut into the bow. A tuft of white hair is snarled round its teeth.");
+ case 303:S(0,"A byre key. The hairs are stiff with blood. I need to find its owner before the trail goes cold.");
  case ROAD:S(13,"East to Mondu. A notice reads, \"Lost, one brown calf. Answers to Clover. Ask for Mara by the shed.\"");
  case TOLL:S(6,"Hold there, silks. The King may own this road, but I own the next ten paces. Hand over your purse.");
- case 701:S(0,"I have business in Mondu.",g.bell?"This bell lay under the cart. Explain.":"What would you buy with my purse?",g.potion?"Take a cordial. Fetch a fair price for it.":"By the King's seal, stand aside.","Draw your sword.");
- case 702:S(6,g.bell?"I swear I never touched a calf! That bell fell off a cart at dawn. The driver sat as stiff as a corpse. Even his horse wore cloth upon its hooves.":"Fever bark for my son. At dawn I hailed a carter for help. He passed so close I could smell the grave soil on his coat.");
+ case 701:S(0,"I have business in Mondu.",g.byreKey?"This key lay under the cart. Explain.":"What would you buy with my purse?",g.potion?"Take a cordial. Fetch a fair price for it.":"By the King's seal, stand aside.","Draw your sword.");
+ case 702:S(6,g.byreKey?"I swear I never touched a calf! That key fell off a cart at dawn. The driver sat as stiff as a corpse. Even his horse wore cloth upon its hooves.":"Fever bark for my son. At dawn I hailed a carter for help. He passed so close I could smell the grave soil on his coat.");
  case 703:S(6,"I heard lowing from the cart. When I lifted the cloth, there was nothing underneath. I ran till my boots split.");
  case 704:S(0,"Go to the castle. Tell Sir Alden I sent you. His surgeon keeps fever bark. Let the next traveller pass in peace.");
  case 705:S(6,g.potion?"My son needs that more than coin. Keep your purse. I shall go to him.":"The King's own seal? I know better than to cross the watch. Pass, June.");
@@ -498,14 +523,14 @@ static Speech lines(int n){
  case 711:S(0,"I walk on. For fifty paces I hear him call for his mother. Then I hear only my boots.");
  case 707:S(3,"Easy, June. The carter stitched your side with gut. He held you down while I drew the steel out. Take a breath.");
  case MARA:
- if(g.witness&&g.bellLaw==1)S(4,"I heard myself call from the hill again. For a moment I knew just where Clover was. Then I looked down and could not tell which boots were mine.");
- if(g.witness&&g.bellLaw==2)S(4,"I remember now. When I first found Clover she was asleep in a sack of flour. I had forgotten why we called her our little white cow.");
- if(g.witness&&g.bellLaw==3)S(4,"I took the second watch. I called the boats in. Then I stopped, and the voice stopped with me. Oh, June. It stopped.");
- if(g.bell==2)S(4,"When Clover comes home, she shall hear her little bell before she sees me.");
- if(g.bell==1)S(4,"Clover's bell! I know the nick in the rim. May I hold it, June?","Keep it, Mara. Tell me what happened.","I need it as proof. What did you hear?");
+ if(g.witness&&g.soulLaw==1)S(4,"I heard myself call from the hill again. For a moment I knew just where Clover was. Then I looked down and could not tell which boots were mine.");
+ if(g.witness&&g.soulLaw==2)S(4,"I remember now. When I first found Clover she was asleep in a sack of flour. I had forgotten why we called her our little white cow.");
+ if(g.witness&&g.soulLaw==3)S(4,"I took the second watch. I called the boats in. Then I stopped, and the voice stopped with me. Oh, June. It stopped.");
+ if(g.byreKey==2)S(4,"I locked the byre with this key. It was under my pillow when I woke. So tell me, June. How many of me are there?");
+ if(g.byreKey==1)S(4,"Clover's key! I know that split tooth. May I hold it, June?","Keep it, Mara. Tell me what happened.","I need it as proof. What did you hear?");
  if(g.witness)S(4,"I keep trying to call her. Since that night I can scarce bear to hear my own voice.");
  S(4,g.oath==2?"The King sent you to hear me? Then I may speak at last.":"Our calf Clover came running whenever I called. Last night she ran to someone else.","Tell me what you heard.","Where was Clover kept?");
- case 401:S(4,"Oh, I missed that sound. Here, take my cordial in thanks. There is something else you should know.");
+ case 401:S(4,"There is still blood on it. Here, take my cordial in thanks. There is something else you should know.");
  case 402:S(4,"I heard my own voice call her, soft as milk. Only I was in bed, June. And the voice came from under the ground.");
  case 404:S(4,"In the shed just east of me. Her hoofprints are still there. They stop in the middle of the straw.");
  case ELSA:if(g.thanks)S(5,"Old bones tell me when rain is coming. They tell me something else today. I would keep away from the hill.");
@@ -520,24 +545,24 @@ static Speech lines(int n){
  S(11,"Your cup scrapes stone. Far below, something scrapes in answer. The clear water restores your strength.");
  case SIGN:S(13,"North beyond the east fields lies the Cave of Lorkarada. By order of Chief Kirodu, no herds shall graze there.");
  case CHIEF:
- if(g.bellLaw==1)S(2,"The boats are in. All safe. My wife has put my name on our gate. I asked her why. She began to cry.");
- if(g.bellLaw==2)S(2,"We lit the river with rushes. One boat is still out. I am going to the bank with a rope. Go north to the cave, June.");
- if(g.bellLaw==3)S(2,"My mother used to sing while she rowed. I sang her song out there tonight. This time it was my voice. Go find that calf.");
+ if(g.soulLaw==1)S(2,"The boats are in. All safe. My wife has put my name on our gate. I asked her why. She began to cry.");
+ if(g.soulLaw==2)S(2,"We lit the river with rushes. One boat is still out. I am going to the bank with a rope. Go north to the cave, June.");
+ if(g.soulLaw==3)S(2,"My mother used to sing while she rowed. I sang her song out there tonight. This time it was my voice. Go find that calf.");
  if(g.mission==3)S(2,"East past the cattle shed, then north up the hill. Take care, June. The cave swallows sound.");
  if(g.news)S(2,"Have you found anything, June? My hands shake so that I can scarce hold the keys.");
  S(2,"J-June? Kirodu, chief of Mondu. Forgive me. I have dropped my keys again.");
  case 601:S(2,"We blamed the wolves. We barred the shed and set a watch. Two more cows were gone by dawn.");
  case 602:S(2,"My wife made me tie a string from our bed to the front door. I laughed. Come morning I was outside, holding the cut end.");
- case 603:S(0,"Steady now, Kirodu.",g.witness?"Mara heard a voice below the ground.":g.tracks?"The hoofprints end inside the shed.":g.page==3?"There is a road beneath the well.":g.clue?"A man on the road heard a hollow cart.":g.bell?"I found Clover's bell on the road.":"Tell me what you saw that night.","Gather your folk. I shall stand by you.","Let me speak with your people first.");
+ case 603:S(0,"Steady now, Kirodu.",g.witness?"Mara heard a voice below the ground.":g.tracks?"The hoofprints end inside the shed.":g.page==3?"There is a road beneath the well.":g.clue?"A man on the road heard a hollow cart.":g.byreKey?"I found Clover's key on the road.":"Tell me what you saw that night.","Gather your folk. I shall stand by you.","Let me speak with your people first.");
  case 604:S(2,"A voice? Then I heard it too. It called my name from the well. My own mother's voice, and she has been dead these twenty years.");
  case 605:S(2,"The old cattle road! It runs beneath the hillside. My father shut it when I was a boy.");
  case 606:S(2,"Aye, the earth sank beneath my feet there too. There are tunnels under the shed. Only one place leads down to them.");
  case 607:S(2,"I saw a light on the hillside. Then all the dogs crept under the tables. Even now, I see that light when I shut my eyes.");
  case 608:S(2,"I shall set a watch. I kept this to myself for fear they would think me mad. All this time my wife was afraid of the very same thing.");
  case 609:S(2,"Find Mara by the shed. Look at the straw while you are there. I shall wait by the well.");
- case 610:S(2,"Go east, then north to the cave. Look for six petals on the west side of the hill. Below them hangs the bell. It once led lost folk home.");
+ case 610:S(2,"Go east, then north to the cave. Look for six petals on the west side of the hill. Beneath them lies the ward. Our dead once kept the ford safe. Now they want something back.");
  case 611:S(0,"When I was six, I followed my father's voice into the fog. My father was asleep beside the fire. Keep your folk together, Kirodu.");
- case CAVE:S(14,g.moth?"The little moth goes first. My father's voice calls from the dark. This time I wait. Two knocks, a pause, then one. I knock back. 'I know the way, Father.'":fullBook()?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the rug in my room.":g.bellLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.bellLaw==2?"No bell. Just a calf pulling at a rope, and the sound of a man far out on the river calling for a light.":g.bellLaw==3?"Mara hands the rope to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.bell==2?"A small bell rings under the hill. Its twin lies safe in Mara's hands.":"A cowbell sounds beneath the stone. Somewhere inside, a hoof strikes rock.","Chapter II   /   Descend.","Return to the village.");
+ case CAVE:S(14,g.moth?"The little moth goes first. My father's voice calls from the dark. This time I wait. Two knocks, a pause, then one. I knock back. 'I know the way, Father.'":pipTrail(&g)?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the hide at the Hart.":g.soulLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.soulLaw==2?"The spirits have gone. Far out on the water a man begs for a light. Under the hill a calf drags its chain.":g.soulLaw==3?"Mara hands the thread to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.byreKey==2?"A key turns inside the rock. Its twin lies in Mara's hands.":"A dead man's voice seeps through the rock. He is calling the cattle by name. A hoof scrapes in the dark.","Chapter II   /   Descend.","Return to the village.");
  }
  S(0,"The path lies east.");
 }
@@ -561,15 +586,15 @@ static void next(){
  case 103:g.maxhp=lo(6,g.maxhp+1);g.hp=g.maxhp;dialog=107;return;
  case 105:dialog=107;return;
  case 106:g.potion=lo(3,g.potion+2);dialog=107;return;
- case 107:if(!g.mission)g.copper=lo(9999,g.copper+DAY_PAY);g.mission=1;say(g.oath==1?"King's favour    +1 health":g.oath==2?"A promise to Mara recorded in the journal":"Two cordials received");break;
+ case 107:if(!g.mission)g.copper=lo(9999,g.copper+DAY_PAY);g.mission=1;say(g.oath==1?"A sworn oath    +1 health":g.oath==2?"A promise to Mara recorded in the journal":"Two cordials received");break;
  case GUARD:if(g.mission&&g.guard!=2){dialog=201;return;}break;
  case 201:case 205:g.guard=1;practiced=0;sound(13,.41);break;
  case 202:dialog=203;return;
  case 203:trainOnce(&g);guardtime=.74;g.guard=2;practiced=0;sound(14,.36);say("Blades and Guard I    Leave by the south steps");break;
  case SHRINE:if(j!=2){dialog=301+j;return;}break;
  case 301:if(!g.shrine&&g.maxhp<6)g.maxhp++;g.shrine=1;g.hp=g.maxhp;sound(8,.12);say("Blessing of Omnia    Health restored");break;
- case CART:if(!g.bell){dialog=303;sound(10,.45);return;}break;
- case 303:g.bell=1;say("Clover's bell obtained");break;
+ case CART:if(!g.byreKey){dialog=303;sound(10,.45);return;}break;
+ case 303:g.byreKey=1;say("Clover's key obtained");break;
  case TOLL:dialog=701;return;
  case 701:
  if(j<2){dialog=j?705:702;return;}
@@ -584,9 +609,9 @@ static void next(){
  case 709:case 710:case 711:
   g.judgment=n-708;g.toll=3;if(n==709)g.clue=1;sound(n==709?14:10,.34);
   say(n==709?"A dead man's voice within the cart":n==710?"The watch has a prisoner":"Blood on the King's Way");break;
- case MARA:if((g.witness&&g.bellLaw)||g.bell==2||(!g.bell&&g.witness))break;
- if(g.bell==1){dialog=j?402:401;return;}dialog=j?404:402;return;
- case 401:g.bell=2;g.potion=lo(3,g.potion+1);sound(10,.23);dialog=402;return;
+ case MARA:if((g.witness&&g.soulLaw)||g.byreKey==2||(!g.byreKey&&g.witness))break;
+ if(g.byreKey==1){dialog=j?402:401;return;}dialog=j?404:402;return;
+ case 401:g.byreKey=2;g.potion=lo(3,g.potion+1);sound(10,.23);dialog=402;return;
  case 402:g.witness=1;say("Testimony recorded    Mara's voice");break;
  case ELSA:if(!g.thanks&&!j){dialog=501;return;}break;
  case 501:g.potion=lo(3,g.potion+1);g.thanks=1;sound(16,.23);say("Red cordial    Q to drink when wounded");break;
@@ -597,7 +622,7 @@ static void next(){
  case CHIEF:if(g.mission==3)break;dialog=g.news?603:601;return;
  case 601:case 602:case 610:dialog++;return;
  case 603:g.outcome=j==1?2:j==0?1:0;
- dialog=j==2?609:j==1?608:g.witness?604:g.tracks?606:g.clue||g.bell?605:607;return;
+ dialog=j==2?609:j==1?608:g.witness?604:g.tracks?606:g.clue||g.byreKey?605:607;return;
  case 604:case 605:case 606:case 607:case 608:dialog=610;return;
  case 609:g.news=1;break;
  case 611:g.mission=3;say("East from Mondu, then north to the cave");break;
@@ -698,7 +723,7 @@ static void update(){
    nextPlaceSound=now+4.8+3*rng((int)now);
    if(z==15||z==20||z==9||(z==13&&g.x>580))soundAt(12,z==9?.31:.13,z==9?-.12:.65);
    if(z==29)soundAt(12,.23,-.24);
-   if(z==2&&g.bellLaw!=2)soundAt(g.bellLaw==3?45:42,.13,.32);
+   if(z==2&&g.soulLaw!=2)soundAt(g.soulLaw==3?45:42,.13,.32);
    if(z==7)soundAt(66,.085,.36);
    if(z==1&&fabsf(g.x-467)<185)soundAt(63,.092,clamp((467-g.x)/300,-.62,.62));
  }
@@ -880,7 +905,8 @@ static void sky(int z){
  if(z==15||z==20||z==17||z==22){
   glow(X(z==15?165:z==20?468:z==22?281:231),Y(z==15||z==20?112:138),148,0xff7c21,26+11*sinf(14*now)+5*sinf(27*now));
  }else if(z==8||z==9||z==4){
- int u=z==4?566:z==9?335:148,v=z==4?166:z==9?124:132;
+ if(z==4){glow(X(520),Y(171),117,0xff9c35,24+9*sinf(21*now));glow(X(309),Y(91),185,0x639bd9,18+4*sinf(1.65*now));}
+ int u=z==4?406:z==9?335:148,v=z==4?86:z==9?124:132;
  glow(X(u),Y(v),z==4?110:158,0xff7320,28+7*sinf(14*now)+4*sinf(29*now));
  }else if(z==0){
  glow(X(352),Y(94),185,0xffc58a,26);
@@ -894,7 +920,7 @@ static void sky(int z){
  float v=fmodf(rng(k)*3+now*.32,1);
  int u=x+sin(now*.42+5*k)*v*65,w=y+58-v*153;
  glow(u,w,11,0x74fff5,77);box(u,w,3,3,0xc9fff1,253*(1-v));}
- if(!g.bell){sparkle(X(805),Y(226),4+3*sin(now*4),MILK);glow(X(805),Y(226),36,GOLD,72);}
+ if(!g.byreKey){sparkle(X(805),Y(226),4+3*sin(now*4),MILK);glow(X(805),Y(226),36,GOLD,72);}
  }else if(z==2){
  for(int i=0;i<2;i++){
  int x=X(i?570:190),y=Y(205);
@@ -921,7 +947,7 @@ static void sky(int z){
   glow(x,y,15,0x95ed47,85+72*sinf(now*2+i));box(x,y,3,3,0xfffc90,174+60*sinf(now+i));
  }
  if(z==33){
-  glow(X(320),Y(193),136,g.bellLaw==3?0x4fffb5:0xcf4168,58+23*sinf(now*2));
+  glow(X(320),Y(193),136,g.soulLaw==3?0x4fffb5:0xcf4168,58+23*sinf(now*2));
  }
  // warm shafts of sunlight and cold mist
 
@@ -1002,7 +1028,7 @@ static void world(){
   targetPixels=roomPixels;
  }
  if(townView()){rw=marketView()?1792:1536;rh=rw/2;targetPixels=roomPixels;}
- camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-(townView()?40:19)-(townView()?clamp((g.y-493)*.21,0,42):0)+(dialog?31:0),0,a.h-rh/2);
+ camx=clamp(g.x-rw/4,0,a.w-rw/2);camy=clamp(g.y-rh/4-(townView()?40:19)-(townView()?clamp((g.y-493)*.21,0,42):0),0,a.h-rh/2);
  // Give the trade road a longer sightline above June so the tops of
  // animals and stalls stay in view as he crosses between the two markets.
  if(marketView())camy=clamp(g.y-298+75*smooth((g.y-453)/235.f),0,a.h-rh/2);
@@ -1065,21 +1091,22 @@ static void world(){
 static const char*goal(){
  if(g.zone>=34)return deepGoal(g.zone-34);
  if(!g.mission&&g.zone<28&&g.watch){
-  if(g.zone==4)return fullBook()&&!g.moth?"The last knock    /    White rug in the attic":"Take the south stairs down to the taproom";
-  if(g.zone==17)return "South to Aster, then north and west to the lower court";
+  if(g.zone==4)return pipTrail(&g)&&!g.moth?"The last knock    /    White hide in the attic":"Take the south stairs down to the taproom";
+  if(g.zone==17)return "Leaving returns your key. Take the high road west to the keep.";
+  if(g.zone==10&&!g.leave)return "Take Perrin's writ west to the castle gate";
   if(g.zone==10&&(!g.duty||g.duty==2))return "Follow the main road west to the lower court";
-  if(g.zone==7&&workTarget()!=18&&workTarget()!=30)return "P   Play and arrange bells     E   Speak or read";
+  if(g.zone==7&&workTarget()!=18&&workTarget()!=30)return "P   Play the spirit organ     E   Speak or read";
   if(g.zone!=0)return jobGoal(&g);
  }
- if(g.zone==7)return "P   Play and arrange bells     E   Speak or read";
- if(fullBook()&&!g.moth&&g.zone<28)return "The last knock    /    White rug in the Brass Hart attic";
- if(g.zone>=28)return "Seek four marks    /    E at the south steps to return";
+ if(g.zone==7)return "P   Play the spirit organ     E   Speak or read";
+ if(pipTrail(&g)&&!g.moth&&g.zone<28)return "The last knock    /    White hide in the Brass Hart attic";
+ if(g.zone>=28)return "Listen for the dead    /    E at the south steps to return";
  if(g.zone==24)return "South to the High Gallery";
  if(g.zone>=25)return "E by the bed to rest    South to reception";
- if(g.zone==17)return !g.mission?"South to Aster. Go north, then west to court.":"Attic on the left    South to Aster";
- if(g.zone==22)return "Two guest rooms to the north    E at the door";
+ if(g.zone==17)return !g.mission?"South to Aster. Go north, then west to court.":"Your key admits one room    South to Aster";
+ if(g.zone==22)return "Your room lies to the north    E at the door";
  if(g.zone>=14)return "E to trade or inspect    South steps to leave";
- if(g.zone==4)return g.watch?"South stairs to the taproom":"Three days paid. Four copper for the room.";
+ if(g.zone==4)return g.watch?"South stairs to the taproom":"Three days' wages. Four copper paid for the attic.";
  if(g.zone==5)return portraitCount()<4?"E    Inspect a portrait      South    Crown landing":"Take the south stair to the Crown landing";
  if(g.zone==12)return !g.mission?"West door    Seek the King":g.guard!=2?"West door    See Sir Alden":"South stair    Descend to the lower court";
  if(g.zone==13)return g.guard==2?"South steps    Cross the capital":"North stairs    Return to the King's floor";
@@ -1105,7 +1132,7 @@ static void hud(){
  const char *s=goal();
  fog(0,128,0x08151e,208,1);
  text(2,35,34,places[g.zone],GOLD);
- text(0,35,66,s,CREAM);text(0,395,34,"J   Secrets    I   Gear    Tab   Menu",CREAM);
+ text(0,35,66,s,CREAM);text(0,395,34,"J   Journal    I   Gear    Tab   Menu",CREAM);
  if(g.zone==2||g.zone==10){
  each(i,doors)if(doors[i].from==g.zone&&doors[i].to>=14){
   int x=hudX(doors[i].x),y=hudY(573);
@@ -1139,7 +1166,7 @@ static void hud(){
   if(u>13&&u<W-13&&v>101&&v<H-15&&dist(u,v,hudX(g.x),hudY(g.y)-47)>47)sparkle(u,v,4+3*sinf(now*4),GOLD);
  }
  if(portal>=0&&g.guard!=1&&!duel){
-  char b[110];sprintf(b,"E    %s",doors[portal].label);int py=hudY(g.y)>525?hudY(g.y)-157:590;if(needSeal(doors[portal].to)>rankOf(&g))sprintf(b,"E    %s    /    %d of %d seals",doors[portal].label,g.jobs,needSeal(doors[portal].to));
+  char b[110];sprintf(b,"E    %s",doors[portal].label);int py=hudY(g.y)>525?hudY(g.y)-157:590;if((g.zone==17||g.zone==22)&&!lodgingAllowed(&g,doors[portal].to))sprintf(b,"E    %s    /    Locked",doors[portal].label);else if(!palaceAllowed(&g,doors[portal].to))sprintf(b,"E    %s    /    Request leave",doors[portal].label);
   mark(576,py,b);
   if(notice>0)mark(576,py==562?608:py-46,toast);
   return;
@@ -1175,7 +1202,7 @@ static void hud(){
  if(id){
  NPC a=obj[id];char b[96];int animal=petAt(id);
  if(id==focus&&id==CHAMBERLAIN)sprintf(b,"E    %s    /    %s",a.label,g.duty==2?"Report":g.duty?"Recall warrant":"Request work");
- else if(id==focus)sprintf(b,"E    %s    /    Warrant %d",a.label,g.jobs+1);
+ else if(id==focus)sprintf(b,"E    %s    /    Warrant",a.label);
  else if(id>=37&&id<=46&&g.drop==id-36)sprintf(b,"E    Deliver to %s",keepers[id-37].name);
  else if(id==65&&g.favour[2]>=2)sprintf(b,"E    Pack cheese for 1 copper");
  else if(id>=17&&id<=20&&befriended(id-17)&&g.favour[id-17]<2)sprintf(b,"E    %s   /   %s",a.label,!g.favour[id-17]?"New errand":fulfilled(id-17)?"Give report":"Errand");

@@ -47,7 +47,7 @@ static int reading(){
   wallet(46,51,78,24);return 1;
  }
  if(n==62||n==63){
-  ex=16;head=places[g.zone];body=n==62?"A sprig of wild rose lies between the sheets. For a few hours, no bells.":"Someone has scratched a name into the bedpost, then cut it away. Sleep comes late.";
+  ex=16;head=places[g.zone];body=n==62?"A sprig of wild rose lies between the sheets. For a few hours, no whispers.":"Someone has scratched a name into the bedpost, then cut it away. Sleep comes late.";
  }else if(n>=52&&n<=61){
   ex=13+(n-52)%5;
   head=places[g.zone];
@@ -59,21 +59,21 @@ static int reading(){
    "Crown marks on the blades. Every last one is bound for the east gate.",
    "A bitter brew of willow bark. Enough here for a dozen sleepless herders.",
    "Red clay clings to the horn of the anvil. The same clay lies on the forest road.",
-   "Coarse wool, spun twice. The shepherds sew little bells into the hem.",
+   "Coarse wool, spun twice. A shepherd has sewn a dead lamb's fleece into the hem.",
    "An empty bed. The last guest left his boots and went barefoot into the fields.",
    "The rack bears twelve hooks. The village has only two men at arms."
   })[n-52];
  }else switch(n){
  case SIGN:head="By order of Kirodu";body="Cave of Lorkarada, north beyond the fields.\nNo herd shall graze upon the hill.";break;
  case ROAD:head="East to Mondu";body="Lost, a brown calf called Clover.\nBring word to Mara at the cattle shed.";break;
- case 27:head="A warning";body="If I come to the door after midnight, ask which hand bears the scar.\n\n          June";break;
+ case 27:head="A warning";body="If I come back wet, keep the door barred. Ask me what Father called me.\n\n          June";break;
  case 33:head="Royal decree";body="Seal the ford at dusk. Record the missing. Bury no body without a name.\n\n          The King";break;
  case 49:head="The smith's order";body="One axle pin for Edrin. No charge.\nKeep a sample of the red clay on the wheel.";break;
- case 30:head="At the Ford";body="D     F sharp     A     E";margin="Press P in the chapel to play the bells. Try 1, 3, 5, 2.";break;
+ case 30:head="At the Ford";body="D     F sharp     A     E";margin="Press P in the chapel to play the organ. Try 1, 3, 5, 2.";break;
  case 31:head="Burial roll";body="Seven crossed alive. The eighth held the ford until the water took him.";margin="His silver token lies between two lamps in Aster market. Lower it into the well at Mondu.";break;
  case 48:head="Spring tally";body="Mondu paid no cattle tithe this week. The collector found the pens locked from within.";margin="Send no man alone. The dogs refuse the road after dusk.";break;
- case 47:head="The Brass Hart";body="June, hired tracker\nThree days at one silver a day.\nAttic and fire, four copper paid.\nBalance, two silver and eight copper.";break;
- case 895:head="The attic bed";ex=16;body="The floorboards creak below me. Ansel is setting the bolts. For a few hours, the city leaves me in peace.";break;
+ case 47:head="The Brass Hart";body="June, hired tracker\nThree days at one silver a day.\nAttic and oil, four copper paid.\nBalance, two silver and eight copper.";break;
+ case 895:head="The attic bed";ex=16;body="A straw tick, a blanket and one measure of lamp oil. The man below coughs in his sleep. Something in the rafters coughs back.";break;
  case 28:head="The charter leaf";ex=1;break;
  case 29:case 829:head="The ferryman's coin";item=6;break;
  case 32:head="A broken blade";item=22;break;
@@ -84,7 +84,7 @@ static int reading(){
  case 51:head="The hayrick";ex=7;body="Straw for twelve head. Eleven portions untouched.";break;
  case SHRINE:case 301:case 302:ex=5;head="Omnia's spring";break;
  case CART:ex=4;head="The abandoned wagon";break;
- case 303:ex=12;head="Clover's bell";break;
+ case 303:item=6;head="Clover's key";break;
  case WELL:case 840:case 841:ex=6;head="The well at Mondu";break;
  case TRACE:head="The cattle shed";ex=7;break;
  default:return 0;
@@ -114,7 +114,7 @@ static int reading(){
   center(10,575,194,head,0x722412);wrap(9,350,262,body,454,34,0x341b11,1);
  }else{
   glow(576,244,254,0xc3975a,54);
-  showArt(ex>=0?exhibit[ex]:icons[item],576,226,222);
+  if(n==303)token(5,576,226,196);else showArt(ex>=0?exhibit[ex]:icons[item],576,226,222);
   if(ex==0){
    int px=576+12*sin(now*3.14);
    line(576,210,px,282,0xbb8945,4);oval(px,282,8,9,GOLD,255);oval(px-2,280,3,3,MILK,255);

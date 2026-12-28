@@ -1,5 +1,5 @@
 // Exact change. The legacy purse field held small units, never floats.
-enum {SILVER_IN_COPPER=12, GOLD_IN_COPPER=240, DAY_PAY=12, HART_FEE=4, BELL_FEE=2};
+enum {SILVER_IN_COPPER=12, GOLD_IN_COPPER=240, DAY_PAY=12, HART_FEE=4, MARE_FEE=2};
 static const char *money(int n){
  static char fmt[8][40];static unsigned idx;
  char *s=fmt[idx++%8];int p=0;

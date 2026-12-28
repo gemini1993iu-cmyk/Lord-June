@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>The Soul Tithe • The Legend of Lord June</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 72% 25%,#192b36,transparent 60%),#090f16;color:#ebe6d6;margin:0;font:17px/1.5 Georgia,serif}main{max-width:1250px;padding:0 4.2% 32px;margin:auto}header,footer,.caption,nav{display:flex;justify-content:space-between;align-items:center;gap:12px}header{height:90px;border-bottom:1px solid #b59d6a54;color:#e9cf90;letter-spacing:.18em;font-size:.84rem;text-transform:uppercase}small,button,.meta,#status,footer,summary{font:14px/1.5 system-ui,sans-serif}small,footer,#status{color:#abbcc1}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:5%;align-items:center;padding:6vh 0}h1{font-size:clamp(50px,5.2vw,78px);line-height:1.01;font-weight:400;letter-spacing:-.035em;margin:14px 0 26px}p{color:#c9c8bf}.meta{font-size:.75rem;letter-spacing:.18em;color:#8ec5bf;text-transform:uppercase}.action{display:block;font:600 16px/1.2 Georgia,serif;padding:17px 20px;background:linear-gradient(160deg,#f4d79b,#dbb571);color:#181512;border:1px solid #fdeda5;width:100%;margin:29px 0 9px;box-shadow:inset 0 0 0 3px #cda665}button,summary{cursor:pointer}button:hover{filter:brightness(1.16)}button:focus-visible,summary:focus-visible{outline:2px solid #86fdd4;outline-offset:3px}button:disabled{opacity:.65;cursor:wait}progress{width:100%;accent-color:#a2cbbe;height:8px}figure{margin:0}#shot{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;box-shadow:0 18px 46px #0204099e;border:1px solid #b699635e}nav button{padding:0;width:19%;background:#0d161e;border:1px solid #3f5561}nav img{display:block;width:100%;opacity:.6}nav [aria-pressed=true]{outline:1px solid #f2d396;border-color:#f2d396}nav [aria-pressed=true] img,nav button:hover img{opacity:1}.caption{color:#dfc692;padding:16px 0;font-size:16px}.caption button{background:none;border:0;color:#fbd38c;font-size:21px;padding:0 8px}.details{border-top:1px solid #b59d6a54;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:32px 0 38px}.details p{font-size:16px;margin:10px 0 0}.details b{color:#f4d79b;font-weight:400;font-size:22px}footer{padding:22px 0;border-top:1px solid #b59d6a54;flex-wrap:wrap}code{font-size:12px;word-break:break-all}details{max-width:100%}a{color:#90d8ca}#pick{display:block;max-width:100%}@media(max-width:830px){.grid,.details{grid-template-columns:1fr;gap:25px}.grid{padding:28px 0}header{font-size:12px;letter-spacing:.08em;height:70px}nav{gap:5px}h1{margin:10px 0}main{padding:0 5%}#status{min-height:0}header small{font-size:12px}.action{margin-top:18px}}
+</style>
+<main>
+<header><span>The Legend of Lord June</span><small>Build 5.7.0</small></header>
+<section class="grid">
+<div><span class="meta">Chapters I &amp; II</span><h1>The Soul Tithe</h1>
+<p>A body has washed up in Aster. It has June’s face. At the Brass Hart, a messenger is waiting with a writ from the castle.</p>
+<button id="get" class="action">Download for Windows ↓</button>
+<div id="status" role="status" aria-live="polite">Windows x64 · 84 MB · Unsigned<br>Connect once to download. Play offline.</div>
+<progress id="bar" max="100" hidden></progress>
+<div id="fallback" hidden><p>Choose a local copy of the original 5.6.0 executable to assemble the new game offline.</p><input id="pick" type="file" accept=".exe"></div></div>
+<figure><img id="shot" alt="June’s rented attic"><div class="caption"><span id="label">At the Brass Hart</span><div><button aria-label="Previous scene" id="prev">←</button><button aria-label="Next scene" id="next">→</button></div></div>
+<nav aria-label="Game previews">
+<button aria-label="The attic"><img alt="June’s rented attic at the Brass Hart" src="data:image/webp;base64,@@0@@"></button>
+<button aria-label="The summons"><img alt="Perrin brings a writ to the attic" src="data:image/webp;base64,@@1@@"></button>
+<button aria-label="Lodging"><img alt="Nell offers a choice of rooms outside the Grey Mare" src="data:image/webp;base64,@@5@@"></button>
+<button aria-label="The castle gate"><img alt="Vasren asks for June’s writ in Aster" src="data:image/webp;base64,@@7@@"></button>
+<button aria-label="Journal"><img alt="A page from the Book of Souls" src="data:image/webp;base64,@@3@@"></button></nav></figure></section>
+<section class="details">
+<div><b>A room for the night</b><p>The first night is paid. On later visits, choose a room and pay at the door. Your key goes back when you leave the inn.</p></div>
+<div><b>Leave to enter</b><p>Take the high road west. Show Perrin’s writ to the guard, then seek Chamberlain Veyran for work inside the keep.</p></div>
+<div><b>The Book of Souls</b><p>Press J to read what June has learnt from the dead. In Lorkarada, the same key opens the cave chart.</p></div>
+</section>
+<footer><span>Move with WASD or the arrow keys. Press E to interact and Tab to pause.</span><details><summary>Verify the download</summary><code>SHA-256<br>@@sha@@</code></details></footer>
+</main>
+<script type="application/json" id="patch">@@meta@@</script>
+<script>
+const $=id=>document.getElementById(id), screens=Array.from(document.querySelectorAll('nav button'));
+let page=0;
+function view(i){
+ page=(i+screens.length)%screens.length;
+ const im=screens[page].firstElementChild;
+ $('shot').src=im.src;$('shot').alt=im.alt;
+ $('label').textContent=['At the Brass Hart','Perrin’s summons','A room at the Grey Mare','The castle watch','The Book of Souls'][page];
+ screens.forEach((s,k)=>s.setAttribute('aria-pressed',k===page));
+}
+screens.forEach((s,i)=>s.onclick=()=>view(i));$('prev').onclick=()=>view(page-1);$('next').onclick=()=>view(page+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')view(page-1);if(e.key==='ArrowRight')view(page+1)});view(0);
+const info=JSON.parse($('patch').textContent);
+async function checked(data,h,n){
+ if(data.byteLength!==n)throw Error('Length mismatch');
+ const test=await crypto.subtle.digest('SHA-256',data);
+ if(Array.from(new Uint8Array(test),i=>i.toString(16).padStart(2,'0')).join('')!==h)throw Error('Checksum mismatch');
+ return data;
+}
+async function assemble(old){
+ await checked(old,info.base.sha256,info.base.bytes);
+ const gz=Uint8Array.from(atob(info.data),v=>v.charCodeAt(0));
+ const raw=new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const game=new Uint8Array(info.size);
+ let at=0,extra=0;
+ for(const [i,n] of info.runs){
+  game.set(i<0?raw.subarray(extra,extra+n):old.subarray(i,i+n),at);
+  at+=n;if(i<0)extra+=n;
+ }
+ return checked(game,info.sha256,info.size);
+}
+async function build(file){
+ if($('get').disabled)return;
+ $('get').disabled=$('pick').disabled=true;$('bar').hidden=false;$('bar').value=0;
+ const status=$('status');
+ try{
+  if(!window.crypto?.subtle||!window.DecompressionStream)throw Error('Use current Edge or Chrome');
+  const old=new Uint8Array(info.base.bytes);
+  if(file){if(file.size!==old.length)throw Error('Incorrect base file');old.set(new Uint8Array(await file.arrayBuffer()));}
+  else{
+   let p=0;
+   for(const part of info.base.parts){
+    status.textContent='Fetching game files from GitHub… '+Math.floor(100*p/old.length)+'%';
+    let bytes;
+    for(let t=0;t<3;t++)try{
+     const res=await fetch(info.url+part.file,{signal:AbortSignal.timeout(120000)});
+     if(!res.ok)throw Error('Download failed');
+     bytes=await checked(new Uint8Array(await res.arrayBuffer()),part.sha256,part.bytes);break;
+    }catch(err){if(t===2)throw err;}
+    old.set(bytes,p);p+=part.bytes;$('bar').value=92*p/old.length;
+   }
+  }
+  status.textContent='Verifying The Soul Tithe…';
+  const game=await assemble(old);
+  const url=URL.createObjectURL(new Blob([game],{type:'application/octet-stream'})),a=document.createElement('a');
+  a.href=url;a.download=info.file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('bar').value=100;status.textContent='Verified. Look for '+info.file+' in your downloads.';
+ }catch(err){
+  $('fallback').hidden=false;status.textContent=err.message+'. No file was saved. Open this HTML locally in a current browser and retry.';
+ }finally{$('get').disabled=$('pick').disabled=false;$('pick').value='';}
+}
+$('get').onclick=()=>build();$('pick').onchange=()=>{if($('pick').files[0])build($('pick').files[0]);};
+</script>
+</html>

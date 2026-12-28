@@ -19,7 +19,7 @@ static const Passage doors[]={
  {13,720,132,9,320,345,0,"The forge"},
  {9,320,421,13,720,217,2,"Leave for the lower court"},
  {13,448,453,10,87,323,3,"Market steps to Aster"},
- {10,18,323,13,448,361,0,"Back to the lower court"},
+ {10,18,323,13,448,361,0,"Castle gate"},
  {10,1774,323,11,83,349,3,"East gate"},
  {11,18,349,10,1705,318,1,"Aster market"},
  {11,814,349,1,86,306,3,"The King's Way"},
@@ -34,7 +34,7 @@ static const Passage doors[]={
  {15,320,422,10,529,782,2,"Return to Aster"},
  {10,874,701,16,320,333,0,"Enter Silk House"},
  {16,320,422,10,874,782,2,"Return to Aster"},
- {10,1370,701,17,320,333,0,"Brass Hart   /   4 copper"},
+ {10,1370,701,17,320,333,0,"Brass Hart   /   From 4 copper"},
  {17,320,422,10,1370,782,2,"Return to Aster"},
  {10,1644,701,18,320,333,0,"Enter West Armoury"},
  {18,320,422,10,1644,782,2,"Return to Aster"},
@@ -44,7 +44,7 @@ static const Passage doors[]={
  {20,320,422,2,481,782,2,"Return to Mondu"},
  {2,630,701,21,320,333,0,"Enter Wool & Linen"},
  {21,320,422,2,630,782,2,"Return to Mondu"},
- {2,902,701,22,320,333,0,"Bell Inn   /   2 copper"},
+ {2,902,701,22,320,333,0,"Grey Mare   /   From 2 copper"},
  {22,320,422,2,902,782,2,"Return to Mondu"},
  {2,1072,701,23,320,333,0,"Enter Oak & Iron"},
  {23,320,422,2,1072,782,2,"Return to Mondu"},
@@ -54,8 +54,8 @@ static const Passage doors[]={
  {22,515,132,27,320,333,0,"Pilgrim chamber"},
  {24,320,422,5,160,209,2,"High gallery"},
  {25,320,422,17,515,210,2,"Brass Hart reception"},
- {26,320,422,22,123,210,2,"Bell Inn reception"},
- {27,320,422,22,515,210,2,"Bell Inn reception"}
+ {26,320,422,22,123,210,2,"Grey Mare reception"},
+ {27,320,422,22,515,210,2,"Grey Mare reception"}
 };
 static int gateNear(){
  each(i,doors){
@@ -68,8 +68,11 @@ static int gateNear(){
 static int travel(int z){
  int i=gateNear();if(i<0||!key[ACT]||blade>0)return 0;
  Passage a=doors[i];
- if(needSeal(a.to)>rankOf(&g)){refuse(a.to);return 1;}
+ if(z==10&&a.to==13&&!g.leave){courtTalk(AT_PORTCULLIS,98);return 1;}
+ if(!palaceAllowed(&g,a.to)){refuse(a.to);return 1;}
  if((z==10&&a.to==17)||(z==2&&a.to==22)){talk(a.to==17?930:931);return 1;}
+ if(!lodgingAllowed(&g,a.to)){say("Locked. Your key does not fit this door.");return 1;}
+ if((z==17&&a.to==10)||(z==22&&a.to==2))g.roomKey=0;
  if(z==0&&g.guard==1){say("Finish the lesson with Sir Alden");return 1;}
  if(z==11&&a.to==1&&(!g.mission||g.guard!=2||g.pass!=3)){say(g.pass==1?"Speak with Hugh by the gate":"Show your writ to Captain Brann");return 1;}
  if(z==2&&a.to==3&&g.mission<3){say("Hear Chief Kirodu by the village well first");return 1;}

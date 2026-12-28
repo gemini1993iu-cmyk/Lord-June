@@ -16,11 +16,11 @@ static void atmosphere(int z){
  static int last=-1,law=-1;
  static float nextCall,nearMark;
  Landscape a=scenes[z];
- if(z==33&&g.bellLaw==2)a=(Landscape){133,0,.13};
- if(z==33&&g.bellLaw==3)a=(Landscape){132,140,.26,.136,27};
- if(z==2&&g.bellLaw==2)a.call=0;
- if(last!=z||law!=g.bellLaw){
-  last=z;law=g.bellLaw;
+ if(z==33&&g.soulLaw==2)a=(Landscape){133,0,.13};
+ if(z==33&&g.soulLaw==3)a=(Landscape){132,140,.26,.136,27};
+ if(z==2&&g.soulLaw==2)a.call=0;
+ if(last!=z||law!=g.soulLaw){
+  last=z;law=g.soulLaw;
   nextCall=now+(z>=28||z==3?2.3f:9+6*rng(z));
   nearMark=now+.7f;
   for(int i=5;i<countof(voices);i++)if(voices[i].id>=139)voices[i].target=0;

@@ -89,18 +89,20 @@ static void hills(){
   if(page==10)object3(57,3.65,-.2,-6,.72,2.1);
  }
 }
-static void belfry(float x,float y,float z,float sc,float yaw,float rock){
- Mat root=matrix(vec(x,y,z),0,yaw,0,sc);
- renderModel(55,root,NULL,0);
- Mat bell=matrix(vec(0,2.77,0),0,0,0,1);
- renderModel(54,mul(root,mul(pivot(vec(0,3.49,0),rock,0,.4*rock),bell)),NULL,0);
+static void wanderingSouls(float hurt){
+ for(int k=0;k<7;k++){
+  float t=now*.67f+2.4f*k;
+  Vec p=vec(-3.4f+1.6f*sinf(t*.57f),1.7f+.72f*sinf(t)-4.7f*hurt,-5.3f+.8f*cosf(t));
+  firelight(p,.48f,0x31799d,.55f);
+  firelight(p,.082f,0xa6fff0,.77f);
+ }
 }
 static void town(float hurt){
  hills();
  int rebuilt=page>=25;
  if(!rebuilt)object3(35,6,-9*hurt,-24,2.05,.18);
  else object3(34,6,-4*hurt,-12,3.2,-.67);
- belfry(-3.35,-4.7*hurt,-5.31,1.22,.29,.59*sinf(now*4.45));
+ wanderingSouls(hurt);
  object3(34,4.28,-4.4*hurt,-4.71,3.35,-.55);
  object3(33,-4.9,-2.54*hurt,-1.53,3.29,.52);
  if(page==17){

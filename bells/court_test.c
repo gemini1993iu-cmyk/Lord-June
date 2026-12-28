@@ -21,7 +21,7 @@ static void layout(){
 }
 int main(){
  init();dt=1.f/24;play(1);g.watch=1;
- Save clean=g;
+ g.leave=1;Save clean=g;
  // Every threshold. Refusals are reversible and must not move June.
  each(i,doors){
   Passage p=doors[i];int rank=needSeal(p.to);if(!rank)continue;
@@ -32,7 +32,7 @@ int main(){
   assert(!dialog&&g.zone==p.to&&!solid(g.x,g.y));
  }
  g=clean;g.zone=0;g.x=352;g.y=509;g.version=5500;
- assert(decodeRecord(&g,600));play(0);assert(g.zone==13&&!g.jobs);
+ assert(decodeRecord(&g,600));play(0);assert(g.zone==10&&!g.jobs&&!g.leave);
  g=clean;g.zone=0;g.mission=1;g.x=352;g.y=509;g.version=5500;
  assert(decodeRecord(&g,600));play(0);assert(g.zone==0&&g.mission==1&&rankOf(&g)==15);
  g=clean;g.jobs=16;assert(!validRecord(&g));g.jobs=15;g.duty=2;assert(!validRecord(&g));

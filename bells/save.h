@@ -5,6 +5,7 @@ static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
+ if(s->leave>1||(s->roomKey&&s->roomKey!=4&&(s->roomKey<25||s->roomKey>27)))return 0;
  if(s->jobs>15||s->duty>3||(s->jobs==15&&s->duty))return 0;
  if(s->judgements>>(s->jobs+(s->duty==2)))return 0;
  if(s->duty&&(s->mission||s->guard))return 0;
@@ -15,7 +16,7 @@ static int validRecord(const Save *s){
  each(i,s->practice)if(s->practice[i]>54)return 0;
  for(int i=0;i<5;i++)if(s->cleared[i]>>(17+3*i))return 0;
  if(s->zone>=34&&s->zone<40&&s->hunted!=s->cleared[s->zone-34])return 0;
- if((s->finds[1]&0xffff0000u)||s->bellLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&(s->finds[0]!=0xffffffffu||s->finds[1]!=65535u)))return 0;
+ if((s->finds[1]&0xffff0000u)||s->soulLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&!pipTrail(s)))return 0;
  if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||s->finished>1||s->briefed>1||(unsigned)s->beastHP>120)return 0;
  if(s->spoils>6||s->bounty>12||(s->spoils&&(s->zone!=33+s->spoils||s->beastHP||!(s->slain&(1u<<(s->spoils-1))))))return 0;
  if(s->zone>=34&&s->zone<40&&s->beastHP>(int[]){26,38,54,70,91,120}[s->zone-34])return 0;
@@ -56,7 +57,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5600;
+ Save disk=*state;disk.version=5700;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -64,11 +65,11 @@ static int storeRecord(int slot,const Save *state){
 #endif
  return 1;
 }
-static int decodeRecord(Save *s,size_t bytes){
+static int decodePrevious(Save *s,size_t bytes){
  _Static_assert(offsetof(Save,cleared)==552,"5.3 save prefix");
  _Static_assert(offsetof(Save,cargo)==580,"5.4 save prefix");
  _Static_assert(offsetof(Save,jobs)==600,"5.5 save prefix");
- if(s->version==5600){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ if(s->version==5600){if(bytes!=604)return 0;s->version=280;return 1;}
  if(s->version==5500){
   if(bytes!=600)return 0;
   s->jobs=s->duty=s->judgements=0;s->version=280;return 1;
@@ -107,6 +108,23 @@ static int decodeRecord(Save *s,size_t bytes){
  s->version=280;return 1;
 }
 // 1 = readable, 0 = empty, -1 = unreadable.
+static int decodeRecord(Save *s,size_t bytes){
+ _Static_assert(offsetof(Save,roomKey)==604,"Keep 5.6 saves readable");
+ if(s->version==5700){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ int previouslyPaid=s->version>=5500;
+ if(!decodePrevious(s,bytes))return 0;
+ // Only a resident can have saved inside an inn on the old build.
+ s->roomKey=0;
+ if(previouslyPaid)switch(s->zone){
+ case 4:case 17:s->roomKey=4;break;
+ case 22:case 26:s->roomKey=26;break;
+ case 25:s->roomKey=25;break;
+ case 27:case 32:s->roomKey=27;break;
+ }
+ if(!previouslyPaid&&!s->watch)s->watch=1;
+ s->leave=!!(s->jobs||s->duty||s->mission||s->guard);
+ return 1;
+}
 static int readRecord(int slot,Save *dest){
  if((unsigned)slot>=4)return -1;
  Save s={0};

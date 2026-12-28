@@ -72,15 +72,15 @@ static void ledgerGrid(){
 static void drawCounter(){
  if(sheet==STOCK||sheet==TRADE_BAG||viewCargo()){ledgerGrid();return;}
  int job=sheet==JOB,inn=sheet==OUTSIDE,street=sheet==PRODUCE,k=dialog-64;
- int n=sheet==HELLO?5:2;
+ int n=sheet==HELLO?5:inn?3:2;
  char request[176],label[128];
  const char *host=street?streetName[k]:keepers[storeId].name;
  const char *line=street?streetLine[k]:keepers[storeId].greeting;
  const char *first=keepers[storeId].service;
 
  if(inn){
-  line=dialog==930?"Four copper for the attic, June. Fresh water, a fire and both bolts on the door. Leave the Hart and I'll let the room again.":"Two copper for a bed behind a barred door. Stay as long as you like, but once you walk out I need the key back.";
-  sprintf(label,"Pay %d copper and enter",rent());first=label;
+  line=dialog==930?"Pay in advance, June. One key, one room. Hand it back when you go out into Aster.":"Payment first. The key stays here when you go back out. If you hear a child crying under the floor, let it cry.";
+  first=dialog==930?"Attic   /   4 copper":"Loft   /   2 copper";
  }else if(street){
   sprintf(label,"Buy for %d copper",portionCost(k));first=label;
  }else if(job){
@@ -98,6 +98,7 @@ static void drawCounter(){
  }
 
  const char *opts[]={first,n==2?"Decline":"Browse trade goods","Sell or return goods",g.parcel?"Discuss the parcel":"Ask for paid work","Leave"};
+ if(inn){opts[1]=dialog==930?"Rose chamber   /   6 copper":"Pilgrim chamber   /   3 copper";opts[2]="Leave";}
  const char *item=job?goods[consignment()].name:NULL;
  conversation(street?((int[]){8,19,34})[k]:merchantFace(),host,line,opts,n,reply[0]?reply:item);
  wallet(46,51,78,24);

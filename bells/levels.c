@@ -4,10 +4,10 @@ static int step[4]={-512,512,-1,1};
 static unsigned char seen[512*240];
 static int q[512*240];
 int main(){
- init();play(1);g.watch=1;g.toll=0;g.guard=2;g.mission=3;g.pass=3;
+ init();play(1);g.watch=1;g.leave=1;g.toll=0;g.guard=2;g.mission=3;g.pass=3;
  unsigned terrain=0;
  each(i,doors){
-  Passage a=doors[i];zone(a.to,a.u,a.v,a.dir);
+  Passage a=doors[i];if(a.from==17||a.from==22)g.roomKey=a.to;else if(a.to==17||a.to==22)g.roomKey=a.from;zone(a.to,a.u,a.v,a.dir);
   if(solid(g.x,g.y)||gateNear()>=0){fprintf(stderr,"Unsafe arrival %d at %d,%d solid=%d exit=%d\n",a.to,a.u,a.v,solid(g.x,g.y),gateNear());return 1;}
   int z=g.zone,first=0,last=1,lead=a.u/4+512*(a.v/4);
   memset(seen,0,sizeof seen);q[0]=lead;seen[lead]=1;

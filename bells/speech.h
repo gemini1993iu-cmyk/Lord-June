@@ -7,19 +7,6 @@ static void bubbleRound(int x,int y,int w,int h,int rad,U c,int a){
 // Camera positions are independent of the walking sprites. The middle ground
 // uses an eye-level portrait. The near edge is the other side of the exchange.
 static int speechTop=648;
-static int locationView(){
- switch(g.zone){
- case 4:case 17:case 22:case 25:case 26:case 27:return 0;
- case 0:case 5:case 6:case 12:case 24:return 2;
- case 7:return 3;
- case 8:case 9:case 15:case 20:return 4;
- case 1:case 2:return 5;
- case 10:case 11:return 7;
- case 13:return 1;
- case 3:return 8;
- default:return 6;
- }
-}
 static int actorFace(int id){
  if(id==104)return 41;
  if(id>=CHAMBERLAIN&&id<countof(obj))return 27+id-CHAMBERLAIN;
@@ -54,21 +41,11 @@ static void actor(int id,int mid,int top,int tall,int reverse,float light){
  }
 }
 static void composeShot(int npc,int reverse){
- static U still[W*H];static int last=-1;
- int z=g.zone,id=(z*64+npc)*2+reverse;
- if(last==id){memcpy(pix,still,sizeof still);return;}
- last=id;
- Img scene=scenery[locationView()];
+ // world() has already drawn this frame, with the interaction camera and lighting.
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){
-  float a=(.85f-.36f*(sq((x-523)/644.f)+sq((y-254)/593.f)));
-  U c=scene.p[(int)(y*scene.h/H)*scene.w+x*scene.w/W];
-  pix[y*W+x]=mix(0x0b1219,tint(c,1.02,.94,.88),clamp(a*256,36,253));
+  int fade=clamp(212-48*(sq((x-W*.50f)/(W*.5f))+sq((y-H*.33f)/(H*.6f))),96,214);
+  pix[y*W+x]=mix(0x060a10,pix[y*W+x],fade);
  }
- if(z==13){actor(npc==28?27:28,93,134,424,0,.70f);actor(30,794,99,449,1,.60f);}
- if(z==0){actor(npc==7?3:7,108,137,430,0,.74f);actor(32,751,120,444,1,.65f);}
- if(z==11)actor(npc==22?23:22,110,150,422,0,.72f);
- if(z==12||z==5)actor(npc==30?32:30,105,141,431,0,.71f);
- if(z==8)actor(npc==19?29:19,98,153,399,0,.72f);
  if(npc&&reverse){
   actor(0,392,47,451,0,1.07f);
   actor(npc,1118,-52,843,1,.54f);
@@ -78,7 +55,7 @@ static void composeShot(int npc,int reverse){
  }else actor(0,389,62,450,0,1.04f);
  fog(373,275,0x040508,239,0);
  fog(0,90,0x0b0b0f,98,1);
- memcpy(still,pix,sizeof still);
+
 }
 static void subtitle(int f,int x,int y,const char*s,U c){
  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)if(i||j)text(f,x+i,y+j,s,0x0b0705);
@@ -156,9 +133,12 @@ static void speech(){
  }
  char rank[152];const char *tag=NULL;
  if(dialog>=OFFER_WORK&&dialog!=FREE_TALK){
-  if(dialog==CHECK_SEAL||g.jobs==15)sprintf(rank,"Royal favour    %d / 15",g.jobs);
-  else if(dialog==REPORT_WORK)sprintf(rank,"Warrant %d    /    %s        +%d copper",g.jobs+1,warrants[g.jobs].title,3+g.jobs/5+(g.judgements>>g.jobs&1));
-  else sprintf(rank,"Warrant %d    /    %s        Favour %d / 15",g.jobs+1,warrants[g.jobs].title,g.jobs);
+  if(dialog==CHECK_SEAL||dialog==AT_PORTCULLIS)strcpy(rank,"Castle watch");
+  else if(dialog==OFFER_WORK&&!g.jobs)strcpy(rank,"The chamberlain's warrant");
+  else if(dialog==NEXT_WORK&&clearance(g.jobs))strcpy(rank,clearance(g.jobs));
+  else if(g.jobs>=15)strcpy(rank,"Royal audience");
+  else if(dialog==REPORT_WORK)sprintf(rank,"%s        +%d copper",warrants[g.jobs].title,3+g.jobs/5+(g.judgements>>g.jobs&1));
+  else strcpy(rank,warrants[g.jobs].title);
   tag=rank;
  }
  const char *options[]={s.a,s.b,s.c};

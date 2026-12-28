@@ -1,6 +1,6 @@
 // The household investigation is separate from the guild parcel, four friendships
 // and the royal writ. Advancement happens only at the chamberlain's desk.
-enum { OFFER_WORK=960, REMIND_WORK, WEIGH_PROOF, REPORT_WORK, NEXT_WORK, FREE_TALK, CHECK_SEAL, READ_PROOF };
+enum { OFFER_WORK=960, REMIND_WORK, WEIGH_PROOF, REPORT_WORK, NEXT_WORK, FREE_TALK, CHECK_SEAL, READ_PROOF, AT_PORTCULLIS };
 typedef struct {
  const char *title,*brief; int witness,proof;
  const char *clue,*question,*a,*b,*result[2];
@@ -23,8 +23,8 @@ static const Warrant warrants[]={
  {"An absent watch","Ask Tarn on the Crown landing who stood the night watch. A man cannot lie in his grave and earn a wage.",100,0,0,
  "I saw him take his post. I swear it. But when I asked his name he gave me mine.",
  "Pair each guard with a friend.","Change the watchword every hour.",
- {"Two by two, then. I grant you the chapel key. Find out why the bell rang.","We changed it twice. He knew both words. The chapel is open to you."}},
- {"The fifth note","The chapel bell rang after the rope broke. Read the music by the altar, then see Sister Linnet.",18,30,
+ {"Two by two, then. I grant you the chapel key. Find out who sang.","We changed it twice. He knew both words. The chapel is open to you."}},
+ {"The fifth note","A dead woman sang in the chapel. Read the music by the altar, then see Sister Linnet.",18,30,
  "Four notes in brown ink. A fifth has been pressed into the page with a wet thumb. Under it, a single word. Home.",
  "Our prayer ends in silence. Last night something sang into that silence. I knew my mother's voice.",
  "Let the choir rest tonight.","Have them sing with the doors open.",
@@ -58,14 +58,14 @@ static const Warrant warrants[]={
  "Copy the true price for the market.","Seal the page for the King.",
  {"A carter read your copy. He knows where the coins went.","A carter has sent a petition with that very seal."}},
  {"The ferryman's due","In Aster market, find Edrin by the last cart. Learn what he carried from the ford.",21,0,0,
- "A sack of coppers. They rang like little bells. Then I found teeth among them. Would you have driven on?",
+ "A sack of coppers. They rattled like bones. Then I found teeth among them. Would you have driven on?",
  "I'll take the sack off your hands.","Keep it under guard at the gate.",
  {"Every tooth is sound. Some poor soul gave up the very memory of pain.","The guards found a child's tooth. The boy who lost it still has it in his mouth."}},
  {"Where the water runs","Taste the fountain water in Aster. Ask Sabine beside the stalls what the children sing there.",24,50,
  "The water tastes of pennies. A small voice under the rim counts cattle. At twelve the voice starts over.",
- "Twelve to the hill and eleven come down. The last wears a bell and the bell wears a crown. The children taught me that.",
+ "Twelve to the hill and eleven come down. One sold his soul and the buyer wore a crown. The children taught me that.",
  "Write down the verse.","Ask her to sing it at court.",
- {"Our porter wept when I read it. He remembered a field and a broken fence.","When she sang, every bell in the keep answered her. Even the one without a tongue."}},
+ {"Our porter wept when I read it. He remembered a field and a broken fence.","When she sang, a hundred dead men answered from beneath the floor."}},
  {"A road with no tracks","Visit Captain Brann at the east gate. Find out how many cattle passed him last night.",22,0,0,
  "I heard a herd cross the road. The dust lay smooth. Then a woman walked out of the wood with her shoes torn through.",
  "Give her my place by the fire.","Put a watch on the wood.",
@@ -73,25 +73,44 @@ static const Warrant warrants[]={
  {"His own name","Maid Ivara keeps the linen in the high gallery. Find the porter's name on his coat before I send you to the King.",104,0,0,
  "Under the collar. See? His mother stitched it there when he was small. Loran. Shall I tell him before the King hears?",
  "Let him hear his name first.","Take the coat to the throne.",
- {"He said it back. Loran. For a moment the bells fell silent. The west hall is open to you.","I brought him the coat. He remembered the road to Mondu. The King will hear you in the west hall."}}
+ {"He said it back. Loran. For a moment the spirits fell silent. The west hall is open to you.","I brought him the coat. He remembered the road to Mondu. The King will hear you in the west hall."}}
 };
 _Static_assert(countof(warrants)==15,"one seal per household warrant");
 static int needSeal(int z){
  return z==9?2:z==7?4:z==5?6:z==24?8:z==6?10:z==0?15:0;
 }
 static int rankOf(const Save *s){return s->mission||s->guard?15:s->jobs;}
+static int palaceAllowed(const Save *s,int z){
+ if(z==28)z=6;
+ if(z==29)z=9;
+ if(z==13)return s->leave;
+ if(z==8||z==12)return s->leave&&(s->duty||rankOf(s));
+ return !needSeal(z)||(s->leave&&rankOf(s)>=needSeal(z));
+}
+static const char *clearance(int r){
+ switch(r){
+ case 2:return "You have leave to enter the castle forge.";
+ case 4:return "You have leave to enter the chapel.";
+ case 6:return "You have leave to enter the high gallery.";
+ case 8:return "You have leave to enter the infirmary.";
+ case 10:return "You have leave to enter the archives.";
+ case 15:return "The King grants you an audience in his hall.";
+ default:return NULL;
+ }
+}
 static int workTarget(){
  if(rankOf(&g)>=15)return 0;
  Warrant w=warrants[g.jobs];
  return g.duty==1?(w.proof?w.proof:w.witness):g.duty==3?w.witness:CHAMBERLAIN;
 }
 static const char *jobGoal(const Save *s){
+ if(!s->leave)return s->watch?"Present Perrin's writ at the castle gate in western Aster.":"Speak to Perrin at the Brass Hart.";
  static char b[180];int r=rankOf(s);
  if(r==15)return "Audience granted    /    Crown landing, west door";
  Warrant w=warrants[r];int id=s->duty==1&&w.proof?w.proof:w.witness;
  if(!s->duty||s->duty==2)
-  snprintf(b,sizeof b,"Favour %d/15    /    %s the chamberlain in the lower court",r,s->duty?"Report to":"Find");
- else snprintf(b,sizeof b,"Favour %d/15    /    %s    /    %s",r,obj[id].label,places[obj[id].z]);
+  snprintf(b,sizeof b,"%s the chamberlain in the lower court",s->duty?"Report to":"Find");
+ else snprintf(b,sizeof b,"%s    /    %s",obj[id].label,places[obj[id].z]);
  return b;
 }
 static int deniedRoom;
@@ -108,7 +127,10 @@ static const char *houseTalk[]={
 static Speech workLine(int n){
  static char b[380];Warrant w=warrants[g.jobs<15?g.jobs:14];
  switch(n){
- case OFFER_WORK:S(CHAMBERLAIN,w.brief,"I'll take the work.","Give me a little time.");
+ case AT_PORTCULLIS:
+  if(!g.watch)S(98,"The keep is shut. Come back with a writ from the household.");
+  S(98,"Perrin sent you? Let me see his writ. It admits you to the lower court alone. Veyran grants leave for the rooms beyond.","Present the writ.","Step back.");
+ case OFFER_WORK:S(CHAMBERLAIN,g.jobs?w.brief:"Take this warrant and you may use the kitchen and the Crown stair. Bess sends up a bowl too many each night. Learn who eats it.","I'll take the work.","Give me a little time.");
  case REMIND_WORK:S(CHAMBERLAIN,w.brief);
  case READ_PROOF:S(0,w.clue?w.clue:w.brief);
  case WEIGH_PROOF:S(w.witness,w.question,w.a,w.b);
@@ -120,7 +142,7 @@ static Speech workLine(int n){
   }
   S(CHAMBERLAIN,w.brief,"I'll take the next warrant.","That will do for now.");
  case CHECK_SEAL:
-  snprintf(b,sizeof b,"%s is closed to you. You have %d of the %d seals required. The chamberlain in the lower court can give you work.",places[deniedRoom],g.jobs,needSeal(deniedRoom));
+  snprintf(b,sizeof b,"%s is closed to you. You need the chamberlain's leave. Speak to Veyran in the lower court.",places[deniedRoom]);
   S(speaker,b);
  default:S(speaker,houseTalk[speaker-CHAMBERLAIN]);
  }
@@ -139,8 +161,15 @@ static int serve(int id){
  return 0;
 }
 static void signWork(int n,int j){
+ if(n==AT_PORTCULLIS){
+  closeTalk();
+  if(!j&&g.watch&&g.zone==10&&g.x<62&&fabsf(g.y-323)<183){
+   g.leave=1;zone(13,448,361,0);sound(96,.29);say("Vasren grants entry to the lower court.");
+  }
+  return;
+ }
  if(g.jobs<15){
-  if((n==OFFER_WORK||n==NEXT_WORK)&&!g.duty&&!j){g.duty=1;sound(15,.38);}
+  if((n==OFFER_WORK||n==NEXT_WORK)&&!g.duty&&!j){g.duty=1;sound(15,.38);if(!g.jobs)say("Leave granted for the kitchen and Crown stair.");}
   if(n==READ_PROOF&&g.duty==1)g.duty=3;
   if(n==WEIGH_PROOF&&(g.duty==1||g.duty==3)){
    g.judgements|=j<<g.jobs;g.duty=2;
@@ -148,6 +177,7 @@ static void signWork(int n,int j){
   if(n==REPORT_WORK&&g.duty==2&&!j){
    int pay=3+g.jobs/5+(g.judgements>>g.jobs&1);
    g.copper=lo(9999,g.copper+pay);g.jobs++;g.duty=0;
+   if(clearance(g.jobs))say(clearance(g.jobs));
    dialog=NEXT_WORK;sound(39,.47);save(1);return;
   }
  }

@@ -86,7 +86,7 @@ static void openRelic(int k){
 }
 static Speech relicLines(int n){
  if(n==READ_RELIC+LOCK&&!known(LOCK)&&portraitCount()==4)
-  S(0,"","Mercy before the crown.","The crown shall serve.","A bell for every king.");
+  S(0,"","Mercy before the crown.","The crown shall serve.","A soul for every king.");
  if(n==READ_RELIC+AIR&&!known(AIR))S(0,"","Play the answer.","Leave the strings.");
  if(n==READ_RELIC+GAMEBOARD&&!known(GAMEBOARD))S(0,"","Take the coins.","Let the pawn cross.");
  if(n==READ_RELIC+SIGNET&&!known(SIGNET))S(0,"","Lift the false bottom.","Leave it be.");

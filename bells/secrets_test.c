@@ -77,22 +77,22 @@ static void verify(){
   moveTo(g.zone,exitCell[k]);frame(-1);assert(atSteps());
   frame(ACT);assert(g.zone==thresholds[k].z&&!solid(g.x,g.y)&&gateNear()<0);
  }
- arrive(47);frame(UP);frame(ACT);assert(phase==TRIAL&&!g.bellLaw);frame(ESC);
+ arrive(47);frame(UP);frame(ACT);assert(phase==TRIAL&&!g.soulLaw);frame(ESC);
  for(int i=0;i<48;i++){
   arrive(i);if(menu!=5||readingId!=i)fprintf(stderr,"failed at %d menu %d id %d dialog %d nearby %d\n",i,menu,readingId,dialog,nearest());assert(menu==5&&readingId==i);
   if(phase==TRIAL){
    int k=groupId(i);
    if(k==4){
     frame(NOTE+3);assert(!played&&phase==TRIAL);
-    frame(NOTE);frame(NOTE+2);frame(NOTE+1);frame(NOTE);
+    frame(NOTE+1);frame(NOTE+3);frame(NOTE);frame(NOTE+2);
    }else if(k==5){
     Save before=g;
     for(int j=0;j<3;j++){
      g=before;arrive(i);
      for(int p=0;p<j;p++)frame(DOWN);
-     frame(ACT);assert(phase==CONFIRM_LAW);frame(ESC);assert(phase==TRIAL&&!g.bellLaw);
-     frame(ACT);frame(ACT);assert(g.bellLaw==j+1&&fullBook());
-     Save check;assert(readRecord(0,&check)==1&&check.bellLaw==j+1);
+     frame(ACT);assert(phase==CONFIRM_LAW);frame(ESC);assert(phase==TRIAL&&!g.soulLaw);
+     frame(ACT);frame(ACT);assert(g.soulLaw==j+1&&fullBook());
+     Save check;assert(readRecord(0,&check)==1&&check.soulLaw==j+1);
      assert(strstr(lines(CAVE).s,"Pip"));
      g.finds[0]^=1;assert(!strstr(lines(CAVE).s,"Pip"));g.finds[0]^=1;
     }
@@ -111,10 +111,10 @@ static void verify(){
  frame(ACT);frame(ACT);hold(17);frame(ACT);assert(g.moth&&strstr(lines(CAVE).s,"moth"));frame(ESC);
  assert(g.copper==gold+8*6+12*6+48);
  frame(JOURNAL);assert(menu==6);frame(LEFT);frame(DOWN);frame(JOURNAL);assert(!menu);
- assert(storeRecord(2,&g));Save state;assert(readRecord(2,&state)==1&&state.bellLaw==3);
- state.bellLaw=4;assert(!validRecord(&state));
+ assert(storeRecord(2,&g));Save state;assert(readRecord(2,&state)==1&&state.soulLaw==3);
+ state.soulLaw=4;assert(!validRecord(&state));
  state=g;state.version=2110;assert(decodeRecord(&state,offsetof(Save,finds)));
- assert(!state.bellLaw&&!state.finds[0]&&!state.finds[1]&&state.copper==g.copper);
+ assert(!state.soulLaw&&!state.finds[0]&&!state.finds[1]&&state.copper==g.copper);
  if(!getenv("NO_STILLS")&&!music){moveTo(4,pick[0]);draw();grab(918);}
  g=initial;
  fprintf(stderr,"PASS 6 hidden round trips, 48 reachable finds, gifts, failed trials, 3 laws, hidden ending, save migration and no duplicate rewards.\n");
@@ -132,7 +132,7 @@ static void tour(){
  arrive(33);hold(116);shot(909);frame(ACT);
  moveTo(1,pick[51]);hold(20);frame(ACT);hold(34);walk(16,UP);hold(29);shot(910);
  moveTo(27,pick[52]);hold(18);frame(ACT);hold(28);walk(30,UP);hold(15);shot(911);
- arrive(43);hold(57);shot(912);frame(NOTE);hold(10);frame(NOTE+2);hold(10);frame(NOTE+1);hold(10);frame(NOTE);hold(82);shot(913);frame(ACT);
+ arrive(43);hold(57);shot(912);frame(NOTE+1);hold(10);frame(NOTE+3);hold(10);frame(NOTE);hold(10);frame(NOTE+2);hold(82);shot(913);frame(ACT);
  moveTo(3,pick[53]);hold(26);frame(ACT);hold(37);walk(20,UP);hold(32);shot(914);
  arrive(47);hold(119);shot(915);frame(ESC);
 }
@@ -163,14 +163,14 @@ static void check411(){
  titlepage();draw();assert(cover.p==art);shot(949);
  play(1);g=original;moveTo(10,pick[54]);frame(ACT);assert(menu==7);clickAt(561,528);assert(!menu);
  arrive(7);frame(ESC);frame(JOURNAL);assert(indexInBook(leaf,row)==7);
- clickAt(251,290);assert(row==2);int book=leaf;clickAt(560,572);assert(leaf==(book+1)%6);
+ clickAt(251,290);assert(row==3);int book=leaf;clickAt(560,572);assert(leaf==book);
  clickAt(244,576);assert(leaf==book);clickAt(875,579);assert(!menu);
  arrive(43);
- int notes[]={0,2,1,0};each(i,notes)clickAt(432+notes[i]*96,432);
+ int notes[]={1,3,0,2};each(i,notes)clickAt(432+notes[i]*96,432);
  assert(sealed(4)&&cordialStrength()==3);frame(ACT);
  g.favour[1]=2;assert(cordialStrength()==4);
  arrive(47);clickAt(511,442);assert(phase==CONFIRM_LAW);
- clickAt(511,442);assert(!g.bellLaw);clickAt(669,525);assert(phase==TRIAL&&!g.bellLaw);
+ clickAt(511,442);assert(!g.soulLaw);clickAt(669,525);assert(phase==TRIAL&&!g.soulLaw);
  frame(ESC);
  zone(7,305,249,0);frame(PLAY);assert(menu==3);
  clickAt(198,382);clickAt(954,415);assert(g.notes==2&&g.score[1]==9);
@@ -198,14 +198,14 @@ static void chapter411(){
  moveTo(1,pick[51]);hold(23);frame(ACT);hold(23);walk(18,UP);hold(64);shot(936);
  moveTo(27,pick[52]);hold(20);frame(ACT);hold(19);walk(26,UP);hold(35);shot(937);
  arrive(43);hold(35);shot(938);
- int notes[]={0,2,1,0};each(i,notes){clickAt(432+notes[i]*96,432);hold(13);}
+ int notes[]={1,3,0,2};each(i,notes){clickAt(432+notes[i]*96,432);hold(13);}
  hold(54);frame(ESC);frame(JOURNAL);hold(78);shot(939);frame(JOURNAL);
  moveTo(3,pick[53]);hold(33);frame(ACT);hold(15);walk(17,UP);hold(57);shot(940);
  moveTo(33,pick[61]);g.face=0;hold(25);frame(ACT);hold(148);shot(941);frame(ESC);
  moveTo(33,pick[62]);g.face=0;hold(18);shot(942);frame(ACT);hold(121);shot(943);
 }
 int main(int argc,char**argv){
- init();dt=1.f/24;play(1);g.watch=1;g.guard=2;g.pass=3;g.mission=3;g.toll=1;
+ init();dt=1.f/24;play(1);g.watch=1;g.leave=1;g.roomKey=27;g.guard=2;g.pass=3;g.mission=3;g.toll=1;
  assert(tokens.w==384&&tokens.h==512);
  int bad=paths(argc>1&&!strcmp(argv[1],"paths"));if(bad)return 1;
  verify();
