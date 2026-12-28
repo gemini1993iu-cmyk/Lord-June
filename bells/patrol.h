@@ -33,7 +33,7 @@ static void searchStore(int i,int j){
  if(!(g.coffers>>n&1)){
   g.coffers|=1u<<n;
   if(cacheArm(n))g.owned|=1u<<cacheArm(n);
-  g.gold=lo(9999,g.gold+7+i);g.potion=lo(3,g.potion+1);g.hp=lo(g.maxhp,g.hp+1);
+  g.copper=lo(9999,g.copper+7+i);g.potion=lo(3,g.potion+1);g.hp=lo(g.maxhp,g.hp+1);
   sound(39,.34);save(1);
  }
  pit.view=n;menu=RECORD;
@@ -57,7 +57,7 @@ static void harmScout(int i,int j,int damage){
  p->hp=hi(0,p->hp-damage);p->hurt=.22;p->wind=0;p->cool=.72;p->memory=2;
  hit(p->x,p->y-22);
  if(!p->hp){
-  p->dead=.88;g.hunted|=1u<<j;g.cleared[i]=g.hunted;g.gold=lo(9999,g.gold+2+i/2);
+  p->dead=.88;g.hunted|=1u<<j;g.cleared[i]=g.hunted;g.copper=lo(9999,g.copper+2+i/2);
   if((j+2*i)%4==1&&g.potion<3)g.potion++;
   soundAt(39,.18,clamp((p->x-g.x)/200,-.6,.6));
  }

@@ -10,25 +10,25 @@ static const Favour errand[4]={
   "I shall read the frames.",
   "A ferry tally! It names my own house among the seven. All these years I thought us strangers to Mondu.",
   "I have set my father's name beside the ferryman's. Come, read the new page whenever you wish.",
-  "12 gold   /   Ferry tally",12},
+  "1 silver   /   Ferry tally",12},
  {"The Returning Air","Learn the four notes of the chapel prayer.",
   "That prayer had an answer once. My mother played it on the chapel lute, from the last note to the first. My hands shake now. Will you try?",
   "Let me try the strings.",
   "There it is. Her little tune for bringing the boats home. I had forgotten the sound of it.",
   "When I hear your step I set a second cup by the fire. Take my blessing with you.",
-  "8 gold   /   Cordials heal 1 extra HP",8},
+  "8 copper   /   Cordials heal 1 extra HP",8},
  {"The False Muster","Take the sealed warning to Captain Brann at the east gate.",
   "Brann sent word. Look for the death roll on the west table in the King's Hall. I kept a scrap from the fire. Compare the seals.",
   "I shall check the seal.",
   "A split crown. That seal was buried with my husband. Whoever signed the roll had to open his grave.",
   "The boys are safe for tonight. You have a place at our hearth, June. Pay half the usual price.",
-  "7 gold   /   Half-price kitchen cheese",7},
+  "7 copper   /   Half-price kitchen cheese",7},
  {"The Crooked Mile","Take Hobb's pin to Edrin in Aster market.",
   "Edrin sent word the pin holds. Yet three have snapped this month. Compare his spare wheel in Aster with the coach in the lower court.",
   "I shall compare the axles.",
   "A square bore on a round axle. My apprentice used the old gauge. I owe Edrin three pins and an apology.",
   "I keep that square peg above my bench. One mistake like that can cost a driver his life.",
-  "10 gold   /   Commissions cost 3 less",10}
+  "10 copper   /   Commissions cost 3 less",10}
 };
 enum {LOCK=4,AIR,DEATH_ROLL,HEARTH,HUB,AXLE,GAMEBOARD,SIGNET,ROLL};
 enum {LUTE_KEYS=920,WRONG_NOTE,RIGHT_NOTE,WRONG_LOCK,OPEN_LOCK,BOARD_WIN,BOARD_LOSS,FOUND_SIGNET,FOUND_ROLL};
@@ -64,9 +64,9 @@ static void doFavour(int k,int j){
   if(!j){g.favour[k]=1;sound(15,.33);say((char*)errand[k].name);}
  }else if(g.favour[k]==1&&fulfilled(k)){
   int amount=j?(errand[k].pay+1)/2:errand[k].pay;
-  amount=lo(amount,9999-g.gold);
-  g.gold+=amount;g.favour[k]=j?3:2;
-  char b[128];sprintf(b,"%s    %s    +%d gold",names[k+17],j?"Sworn friend":"Trusted friend",amount);
+  amount=lo(amount,9999-g.copper);
+  g.copper+=amount;g.favour[k]=j?3:2;
+  char b[128];sprintf(b,"%s    %s    +%d copper",names[k+17],j?"Sworn friend":"Trusted friend",amount);
   sound(39,.41);say(b);
  }
 }
@@ -88,7 +88,7 @@ static Speech relicLines(int n){
  if(n==READ_RELIC+LOCK&&!known(LOCK)&&portraitCount()==4)
   S(0,"","Mercy before the crown.","The crown shall serve.","A bell for every king.");
  if(n==READ_RELIC+AIR&&!known(AIR))S(0,"","Play the answer.","Leave the strings.");
- if(n==READ_RELIC+GAMEBOARD&&!known(GAMEBOARD))S(0,"","Take the gold.","Let the pawn cross.");
+ if(n==READ_RELIC+GAMEBOARD&&!known(GAMEBOARD))S(0,"","Take the coins.","Let the pawn cross.");
  if(n==READ_RELIC+SIGNET&&!known(SIGNET))S(0,"","Lift the false bottom.","Leave it be.");
  S(0,"");
 }
@@ -99,7 +99,7 @@ static void relicAction(int n,int j){
  }
  if(n==READ_RELIC+AIR&&!known(AIR)&&!j){dialog=LUTE_KEYS;melody=0;return;}
  if(n==READ_RELIC+GAMEBOARD&&!known(GAMEBOARD)){
-  if(j){g.lore|=1u<<GAMEBOARD;g.gold=lo(9999,g.gold+4);dialog=BOARD_WIN;sound(39,.3);}
+  if(j){g.lore|=1u<<GAMEBOARD;g.copper=lo(9999,g.copper+4);dialog=BOARD_WIN;sound(39,.3);}
   else dialog=BOARD_LOSS;
   return;
  }

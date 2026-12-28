@@ -69,8 +69,8 @@ static void verify(){
   assert(len(0,site(i).hint)<562&&len(3,site(i).title)<562);
   frame(ESC);assert(!menu);
  }
- assert(initial.gold==g.gold&&!traceCount());
- int gold=g.gold;
+ assert(initial.copper==g.copper&&!traceCount());
+ int gold=g.copper;
  for(int k=0;k<6;k++){
   arrive(48+k);assert(g.zone==28+k&&!menu&&!solid(g.x,g.y));
   Save read;assert(readRecord(0,&read)==1&&read.zone==g.zone);
@@ -104,17 +104,17 @@ static void verify(){
    assert(phase==MEMORY&&sealed(k));
   }
   assert(foundTrace(i));frame(ACT);assert(!menu);
-  int money=g.gold;arrive(i);assert(phase==MEMORY&&money==g.gold);frame(ESC);
+  int money=g.copper;arrive(i);assert(phase==MEMORY&&money==g.copper);frame(ESC);
   assert(!menu&&traceCount()==i+1);
  }
  arrive(0);assert(phase==KNOCK);frame(ACT);frame(ACT);frame(ACT);assert(!g.moth&&!played);
  frame(ACT);frame(ACT);hold(17);frame(ACT);assert(g.moth&&strstr(lines(CAVE).s,"moth"));frame(ESC);
- assert(g.gold==gold+8*6+12*6+48);
+ assert(g.copper==gold+8*6+12*6+48);
  frame(JOURNAL);assert(menu==6);frame(LEFT);frame(DOWN);frame(JOURNAL);assert(!menu);
  assert(storeRecord(2,&g));Save state;assert(readRecord(2,&state)==1&&state.bellLaw==3);
  state.bellLaw=4;assert(!validRecord(&state));
  state=g;state.version=2110;assert(decodeRecord(&state,offsetof(Save,finds)));
- assert(!state.bellLaw&&!state.finds[0]&&!state.finds[1]&&state.gold==g.gold);
+ assert(!state.bellLaw&&!state.finds[0]&&!state.finds[1]&&state.copper==g.copper);
  if(!getenv("NO_STILLS")&&!music){moveTo(4,pick[0]);draw();grab(918);}
  g=initial;
  fprintf(stderr,"PASS 6 hidden round trips, 48 reachable finds, gifts, failed trials, 3 laws, hidden ending, save migration and no duplicate rewards.\n");
@@ -177,7 +177,7 @@ static void check411(){
  clickAt(812,538);assert(menu==0);
  talk(819);melody=0;draw();for(int j=0;j<4;j++)clickAt(408+j*112,539);
  assert(dialog==820);closeTalk();
- talk(37);draw();assert(answerCount==2);clickAt(468,431);assert(!dialog);
+ talk(37);draw();assert(atCounter());clickAt(460,340);assert(!atCounter());draw();assert(answerCount==2);clickAt(468,431);assert(!dialog);
  talk(KING);dialog=102;since=.2;draw();assert(answerCount==3);
  AnswerRect a=answers[1];pointControl(a.x+9,a.y+11,1);assert(choice==1&&key[ACT]);clearControls();closeTalk();
  frame(PACK);assert(menu==2);clickAt(514,156);assert(!key[ACT]&&sel==0&&menu==2);

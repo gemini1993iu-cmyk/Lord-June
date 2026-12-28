@@ -1,0 +1,640 @@
+000	14	Artichokes	fruits-veggies 3,5
+001	14	Lavender	fruits-veggies 5,5
+002	14	Feverfew	fruits-veggies 7,5
+003	14	Red cabbage	fruits-veggies 10,5
+004	14	Cauliflower	fruits-veggies 14,5
+005	14	Parsley	fruits-veggies 17,5
+006	14	Turnips	fruits-veggies 20,5
+007	14	Swedes	fruits-veggies 21,5
+008	14	Spinach	fruits-veggies 22,5
+009	14	Sorrel	fruits-veggies 23,5
+010	14	Sprout	fruits-veggies 26,5
+011	14	Courgette	fruits-veggies 27,5
+012	14	Black tonic	potion/black_new.png
+013	14	Hart black tonic	potion/black_old.png
+014	14	Brilliant blue tonic	potion/brilliant_blue_new.png
+015	14	Hart brilliant blue tonic	potion/brilliant_blue_old.png
+016	14	Brown tonic	potion/brown_new.png
+017	14	Hart brown tonic	potion/brown_old.png
+018	14	Bubbly tonic	potion/bubbly.png
+019	14	Clear tonic	potion/clear.png
+020	14	Cloudy tonic	potion/cloudy.png
+021	14	Cyan tonic	potion/cyan_new.png
+022	14	Hart cyan tonic	potion/cyan_old.png
+023	14	Dark tonic	potion/dark.png
+024	14	Effervescent tonic	potion/effervescent.png
+025	14	Emerald tonic	potion/emerald.png
+026	14	Fizzy tonic	potion/fizzy.png
+027	14	Golden tonic	potion/golden.png
+028	14	Magenta tonic	potion/magenta_new.png
+029	14	Hart magenta tonic	potion/magenta_old.png
+030	14	Murky tonic	potion/murky.png
+031	14	Bone wand	wand/gem_bone_new.png
+032	14	Hart bone wand	wand/gem_bone_old.png
+033	14	Brass wand	wand/gem_brass_new.png
+034	14	Hart brass wand	wand/gem_brass_old.png
+035	14	Bronze wand	wand/gem_bronze_new.png
+036	14	Hart bronze wand	wand/gem_bronze_old.png
+037	14	Copper wand	wand/gem_copper_new.png
+038	14	Hart copper wand	wand/gem_copper_old.png
+039	14	Glass wand	wand/gem_glass_new.png
+040	14	Hart glass wand	wand/gem_glass_old.png
+041	14	Healing rod	rod/rod_0_new.png
+042	14	Hart healing rod	rod/rod_0_old.png
+043	14	Cairn healing rod	rod/rod_1_new.png
+044	14	Fen healing rod	rod/rod_1_old.png
+045	14	Reed healing rod	rod/rod_2_new.png
+046	14	Gale healing rod	rod/rod_2_old.png
+047	14	Crow healing rod	rod/rod_3_new.png
+048	14	Mire healing rod	rod/rod_3_old.png
+049	14	Tarn healing rod	rod/rod_4_new.png
+050	14	Herbal roll	scroll/blank_paper.png
+051	14	Hart herbal roll	scroll/scroll-blue.png
+052	14	Cairn herbal roll	scroll/scroll-brown.png
+053	14	Fen herbal roll	scroll/scroll-cyan.png
+054	14	Dog eared folio	book/book_dog_eared.png
+055	14	Gray folio	book/book_gray.png
+056	14	Indigo folio	book/book_indigo.png
+057	14	Funeral folio	book/book_of_the_dead_new.png
+058	14	Hart funeral folio	book/book_of_the_dead_old.png
+059	14	Orange folio	book/book_orange.png
+060	14	Bronze folio	book/bronze.png
+061	14	Cloth folio	book/cloth_new.png
+062	14	Hart cloth folio	book/cloth_old.png
+063	14	Copper folio	book/copper.png
+064	15	Engagement ring	ring/ring_engagement.png
+065	15	Gold cyan ring	ring/ring_gold_cyan.png
+066	15	Gold magenta ring	ring/ring_gold_magenta.png
+067	15	Gold white ring	ring/ring_gold_white.png
+068	15	Gold yellow ring	ring/ring_gold_yellow.png
+069	15	Ivory ring	ring/ring_ivory.png
+070	15	Plain blue ring	ring/ring_plain_blue.png
+071	15	Plain green ring	ring/ring_plain_green.png
+072	15	Ritual staff	staff/staff_0.png
+073	15	Hart ritual staff	staff/staff_1.png
+074	15	Cairn ritual staff	staff/staff_2.png
+075	15	Fen ritual staff	staff/staff_4.png
+076	15	Glittering folio	book/glittering.png
+077	15	Gilded folio	book/gold.png
+078	15	Leather folio	book/leather_old.png
+079	15	Light blue folio	book/light_blue_new.png
+080	15	Hart light blue folio	book/light_blue_old.png
+081	15	Light brown folio	book/light_brown_new.png
+082	15	Hart light brown folio	book/light_brown_old.png
+083	15	Light gray folio	book/light_gray_new.png
+084	15	Hart light gray folio	book/light_gray_old.png
+085	15	Light green folio	book/light_green_new.png
+086	15	Executioner axe	weapon/executioner_axe_2_new.png
+087	15	Hart executioner axe	weapon/executioner_axe_2_old.png
+088	15	Cairn executioner axe	weapon/executioner_axe_4.png
+089	15	Fen executioner axe	weapon/executioner_axe_5.png
+090	15	Reed executioner axe	weapon/executioner_axe_6.png
+091	15	Gale executioner axe	weapon/executioner_axe_7.png
+092	15	Falchion	weapon/falchion_1_new.png
+093	15	Hart falchion	weapon/falchion_1_old.png
+094	15	Cairn falchion	weapon/falchion_2_old.png
+095	15	Fen falchion	weapon/falchion_3.png
+096	15	Reed falchion	weapon/falchion_4.png
+097	15	Gale falchion	weapon/falchion_5.png
+098	15	Crow falchion	weapon/falchion_6.png
+099	15	Mire falchion	weapon/falchion_7.png
+100	15	Flail	weapon/flail_1_new.png
+101	15	Hart flail	weapon/flail_1_old.png
+102	15	Cairn flail	weapon/flail_2_new.png
+103	15	Fen flail	weapon/flail_2_old.png
+104	15	Reed flail	weapon/flail_3.png
+105	15	Gale flail	weapon/flail_6.png
+106	15	Crow flail	weapon/flail_7.png
+107	15	Glaive	weapon/glaive_1.png
+108	15	Hart glaive	weapon/glaive_2.png
+109	15	Golden sword	weapon/golden_sword.png
+110	15	Great flail	weapon/great_flail_1.png
+111	15	Hart great flail	weapon/great_flail_2.png
+112	15	Greatsword	weapon/greatsword_1_new.png
+113	15	Hart greatsword	weapon/greatsword_1_old.png
+114	15	Cairn greatsword	weapon/greatsword_2.png
+115	15	Fen greatsword	weapon/greatsword_3_new.png
+116	15	Reed greatsword	weapon/greatsword_3_old.png
+117	15	Gale greatsword	weapon/greatsword_4.png
+118	15	Halberd	weapon/halberd_1.png
+119	15	Hart halberd	weapon/halberd_2.png
+120	15	Cairn halberd	weapon/halberd_4.png
+121	15	Fen halberd	weapon/halberd_5.png
+122	15	Hammer	weapon/hammer_1_new.png
+123	15	Hart hammer	weapon/hammer_1_old.png
+124	15	Cairn hammer	weapon/hammer_2_old.png
+125	15	Hand axe	weapon/hand_axe_1_new.png
+126	15	Hart hand axe	weapon/hand_axe_1_old.png
+127	15	Cairn hand axe	weapon/hand_axe_2_new.png
+128	16	Animal skin	armor/torso/animal_skin_1_new.png
+129	16	Hart animal skin	armor/torso/animal_skin_1_old.png
+130	16	Cairn animal skin	armor/torso/animal_skin_2_new.png
+131	16	Fen animal skin	armor/torso/animal_skin_2_old.png
+132	16	Reed animal skin	armor/torso/animal_skin_3.png
+133	16	Banded mail	armor/torso/banded_mail_1.png
+134	16	Hart banded mail	armor/torso/banded_mail_2.png
+135	16	Blue wyrm scale mail	armor/torso/blue_dragon_scale_mail_new.png
+136	16	Hart blue wyrm scale mail	armor/torso/blue_dragon_scale_mail_old.png
+137	16	Blue wyrm scales	armor/torso/blue_dragon_scales_new.png
+138	16	Hart blue wyrm scales	armor/torso/blue_dragon_scales_old.png
+139	16	Chain mail	armor/torso/chain_mail_1.png
+140	16	Hart chain mail	armor/torso/chain_mail_2.png
+141	16	Cairn chain mail	armor/torso/chain_mail_3.png
+142	16	Crystal plate mail	armor/torso/crystal_plate_mail.png
+143	16	Gold wyrm armour	armor/torso/gold_dragon_armor_new.png
+144	16	Hart gold wyrm armour	armor/torso/gold_dragon_armor_old.png
+145	16	Gold wyrm hide	armor/torso/gold_dragon_hide_new.png
+146	16	Hart gold wyrm hide	armor/torso/gold_dragon_hide_old.png
+147	16	Green wyrm scale mail	armor/torso/green_dragon_scale_mail.png
+148	16	Green wyrm scales	armor/torso/green_dragon_scales.png
+149	16	Ice wyrm armour	armor/torso/ice_dragon_armor_new.png
+150	16	Hart ice wyrm armour	armor/torso/ice_dragon_armor_old.png
+151	16	Ice wyrm hide	armor/torso/ice_dragon_hide_new.png
+152	16	Hart ice wyrm hide	armor/torso/ice_dragon_hide_old.png
+153	16	Leather armour	armor/torso/leather_armor_1.png
+154	16	Hart leather armour	armor/torso/leather_armor_2.png
+155	16	Cairn leather armour	armor/torso/leather_armor_3.png
+156	16	Mottled wyrm armour	armor/torso/mottled_dragon_armor_new.png
+157	16	Hart mottled wyrm armour	armor/torso/mottled_dragon_armor_old.png
+158	16	Gauntlet	armor/hands/gauntlet_1.png
+159	16	Glove	armor/hands/glove_1_new.png
+160	16	Hart glove	armor/hands/glove_1_old.png
+161	16	Cairn glove	armor/hands/glove_2_new.png
+162	16	Fen glove	armor/hands/glove_2_old.png
+163	16	Boots brown	armor/feet/boots_1_brown_new.png
+164	16	Boots jackboots	armor/feet/boots_2_jackboots.png
+165	16	Boots stripe	armor/feet/boots_3_stripe_new.png
+166	16	Cloak	armor/back/cloak_2.png
+167	16	Cameo blue pendant	amulet/cameo_blue.png
+168	16	Cameo orange pendant	amulet/cameo_orange.png
+169	16	Celtic blue pendant	amulet/celtic_blue.png
+170	16	Celtic red pendant	amulet/celtic_red.png
+171	16	Celtic yellow pendant	amulet/celtic_yellow.png
+172	16	Crystal green pendant	amulet/crystal_green.png
+173	16	Crystal red pendant	amulet/crystal_red.png
+174	16	Crystal white pendant	amulet/crystal_white.png
+175	16	Cylinder gray pendant	amulet/cylinder_gray.png
+176	16	Eye cyan pendant	amulet/eye_cyan.png
+177	16	Eye green pendant	amulet/eye_green.png
+178	16	Eye magenta pendant	amulet/eye_magenta.png
+179	16	Gilded face pendant	amulet/face_1_gold.png
+180	16	Face pendant	amulet/face_2.png
+181	16	Agate ring	ring/agate.png
+182	16	Brass ring	ring/brass.png
+183	16	Bronze ring	ring/bronze.png
+184	16	Clay ring	ring/clay.png
+185	16	Copper ring	ring/copper.png
+186	16	Coral ring	ring/coral.png
+187	16	Diamond ring	ring/diamond.png
+188	16	Emerald ring	ring/emerald.png
+189	16	Glass ring	ring/glass.png
+190	16	Gilded ring	ring/gold.png
+191	16	Gold blue ring	ring/gold_blue.png
+192	17	Milk rolls	bread-pastry 0,1
+193	17	White loaf	bread-pastry 1,1
+194	17	Brown loaf	bread-pastry 2,1
+195	17	Long loaf	bread-pastry 3,0
+196	17	Rye tin	bread-pastry 4,1
+197	17	Cross loaf	bread-pastry 5,0
+198	17	Oat round	bread-pastry 6,0
+199	17	Country boule	bread-pastry 7,0
+200	17	Barley twist	bread-pastry 8,1
+201	17	Salt bread	bread-pastry 9,1
+202	17	Malt braid	bread-pastry 10,1
+203	17	Sesame loaf	bread-pastry 11,1
+204	17	Seed cake	bread-pastry 12,1
+205	17	Wheat braid	bread-pastry 13,1
+206	17	Breadsticks	bread-pastry 14,1
+207	17	Honey cake	bread-pastry 15,1
+208	17	Goat cheese	animal-products 0,1
+209	17	Red rind	animal-products 1,1
+210	17	Blue cheese	animal-products 2,1
+211	17	Smoked wedge	animal-products 3,1
+212	17	Curds	animal-products 4,1
+213	17	Aged cheese	animal-products 5,1
+214	17	Pepper cheese	animal-products 6,1
+215	17	Soft rind	animal-products 7,1
+216	17	Feta	animal-products 8,1
+217	17	Butter balls	animal-products 9,1
+218	17	Ash rind	animal-products 10,1
+219	17	Walnut cheese	animal-products 11,1
+220	17	Cave cheese	animal-products 12,1
+221	17	White eggs	animal-products 13,1
+222	17	Brown eggs	animal-products 14,1
+223	17	Poached eggs	animal-products 15,1
+224	17	Fried eggs	animal-products 16,1
+225	17	Egg mash	animal-products 17,1
+226	17	Churned butter	animal-products 18,1
+227	17	Earth apples	fruits-veggies 0,1
+228	17	Amber roots	fruits-veggies 1,1
+229	17	Violet roots	fruits-veggies 2,1
+230	17	Red carrots	fruits-veggies 3,1
+231	17	Crab apples	fruits-veggies 4,1
+232	17	Red apples	fruits-veggies 5,1
+233	17	Plum tomatoes	fruits-veggies 6,1
+234	17	Peaches	fruits-veggies 7,1
+235	17	Gooseberries	fruits-veggies 8,1
+236	17	Aubergines	fruits-veggies 9,1
+237	17	Forest greens	fruits-veggies 10,1
+238	17	Cayenne	fruits-veggies 11,1
+239	17	Green peppers	fruits-veggies 12,1
+240	17	Red peppers	fruits-veggies 13,1
+241	17	Orange peppers	fruits-veggies 14,1
+242	17	Summer peppers	fruits-veggies 15,1
+243	17	Green chillies	fruits-veggies 16,1
+244	17	Fire peppers	fruits-veggies 17,1
+245	17	Long chillies	fruits-veggies 18,1
+246	17	Wax peppers	fruits-veggies 19,1
+247	17	Thin peppers	fruits-veggies 20,1
+248	17	Melon	fruits-veggies 21,1
+249	17	Winter melon	fruits-veggies 23,1
+250	17	Muskmelon	fruits-veggies 24,1
+251	17	Treacle cake	bread-pastry 0,5
+252	17	Cherry cake	bread-pastry 1,5
+253	17	Dark cake	bread-pastry 2,5
+254	17	Spice cake	bread-pastry 3,5
+255	17	Almond biscuit	bread-pastry 4,5
+256	18	Arbalest	weapon/ranged/arbalest_1.png
+257	18	Hart arbalest	weapon/ranged/arbalest_2.png
+258	18	Cairn arbalest	weapon/ranged/arbalest_3.png
+259	18	Blowgun	weapon/ranged/blowgun_1.png
+260	18	Hart blowgun	weapon/ranged/blowgun_2.png
+261	18	Bow	weapon/ranged/bow_1.png
+262	18	Hart bow	weapon/ranged/bow_2.png
+263	18	Crossbow	weapon/ranged/crossbow_1.png
+264	18	Hart crossbow	weapon/ranged/crossbow_2.png
+265	18	Greatsling	weapon/ranged/greatsling.png
+266	18	Hart greatsling	weapon/ranged/greatsling_2.png
+267	18	Hand crossbow	weapon/ranged/hand_crossbow.png
+268	18	Hart hand crossbow	weapon/ranged/hand_crossbow_2.png
+269	18	Buckler	armor/shields/buckler_1_old.png
+270	18	Hart buckler	armor/shields/buckler_2_old.png
+271	18	Cairn buckler	armor/shields/buckler_3_new.png
+272	18	Fen buckler	armor/shields/buckler_3_old.png
+273	18	Large shield	armor/shields/large_shield_1_new.png
+274	18	Hart large shield	armor/shields/large_shield_1_old.png
+275	18	Cairn large shield	armor/shields/large_shield_2_new.png
+276	18	Fen large shield	armor/shields/large_shield_2_old.png
+277	18	Cap	armor/headgear/cap_1.png
+278	18	Hart cap	armor/headgear/cap_2.png
+279	18	Cornuthaum	armor/headgear/cornuthaum.png
+280	18	Crested helmet	armor/headgear/crested_helmet.png
+281	18	Green mask	armor/headgear/green_mask.png
+282	18	Hat	armor/headgear/hat_1.png
+283	18	Hart hat	armor/headgear/hat_2.png
+284	18	Cairn hat	armor/headgear/hat_3.png
+285	18	Helmet	armor/headgear/helmet_1.png
+286	18	Helmet visored	armor/headgear/helmet_1_visored.png
+287	18	Helmet etched	armor/headgear/helmet_2_etched.png
+288	18	Axe	weapon/axe.png
+289	18	Bardiche	weapon/bardiche_1.png
+290	18	Hart bardiche	weapon/bardiche_2.png
+291	18	Cairn bardiche	weapon/bardiche_4.png
+292	18	Fen bardiche	weapon/bardiche_5.png
+293	18	Battle axe	weapon/battle_axe_1.png
+294	18	Hart battle axe	weapon/battle_axe_2.png
+295	18	Cairn battle axe	weapon/battle_axe_3.png
+296	18	Fen battle axe	weapon/battle_axe_4.png
+297	18	Reed battle axe	weapon/battle_axe_5.png
+298	18	Gale battle axe	weapon/battle_axe_6.png
+299	18	Crow battle axe	weapon/battle_axe_7.png
+300	18	Blessed blade	weapon/blessed_blade.png
+301	18	Broad axe	weapon/broad_axe_1.png
+302	18	Hart broad axe	weapon/broad_axe_2.png
+303	18	Cairn broad axe	weapon/broad_axe_3.png
+304	18	Fen broad axe	weapon/broad_axe_4.png
+305	18	Reed broad axe	weapon/broad_axe_5.png
+306	18	Gale broad axe	weapon/broad_axe_6.png
+307	18	Crow broad axe	weapon/broad_axe_7.png
+308	18	Bullwhip	weapon/bullwhip_2.png
+309	18	Hart bullwhip	weapon/bullwhip_3.png
+310	18	Cairn bullwhip	weapon/bullwhip_new.png
+311	18	Fen bullwhip	weapon/bullwhip_old.png
+312	18	Claymore	weapon/claymore.png
+313	18	Hart claymore	weapon/claymore_2.png
+314	18	Cairn claymore	weapon/claymore_3.png
+315	18	Claymore blessed	weapon/claymore_blessed.png
+316	18	Club	weapon/club_2.png
+317	18	Hart club	weapon/club_new.png
+318	18	Cairn club	weapon/club_old.png
+319	18	Cutlass	weapon/cutlass_1.png
+320	19	Radicchio	fruits-veggies 2,7
+321	19	Chives	fruits-veggies 4,7
+322	19	Kale	fruits-veggies 8,5
+323	19	Romaine	fruits-veggies 9,5
+324	19	Green cabbage	fruits-veggies 11,7
+325	19	Leeks	fruits-veggies 12,5
+326	19	Green peas	fruits-veggies 13,7
+327	19	Cress	fruits-veggies 16,7
+328	19	Radish	fruits-veggies 18,7
+329	19	Basil	fruits-veggies 25,5
+330	19	Hart sprout	fruits-veggies 26,7
+331	19	Bitter pods	fruits-veggies 0,10
+332	19	Orange tonic	potion/orange_new.png
+333	19	Hart orange tonic	potion/orange_old.png
+334	19	Pink tonic	potion/pink.png
+335	19	Hart bubbly tonic	potion/potion_bubbly.png
+336	19	Hart cloudy tonic	potion/potion_cloudy.png
+337	19	Hart effervescent tonic	potion/potion_effervescent.png
+338	19	Hart fizzy tonic	potion/potion_fizzy.png
+339	19	Hart golden tonic	potion/potion_golden.png
+340	19	Hart murky tonic	potion/potion_murky.png
+341	19	Puce tonic	potion/potion_puce.png
+342	19	Purple red tonic	potion/potion_purple_red.png
+343	19	Sky blue tonic	potion/potion_sky_blue.png
+344	19	Hart puce tonic	potion/puce.png
+345	19	Hart purple red tonic	potion/purple_red.png
+346	19	Ruby tonic	potion/ruby_old.png
+347	19	Silver tonic	potion/silver.png
+348	19	Hart sky blue tonic	potion/sky_blue.png
+349	19	White tonic	potion/white_new.png
+350	19	Hart white tonic	potion/white_old.png
+351	19	Gilded wand	wand/gem_gold_new.png
+352	19	Hart gilded wand	wand/gem_gold_old.png
+353	19	Iron wand	wand/gem_iron_new.png
+354	19	Hart iron wand	wand/gem_iron_old.png
+355	19	Ivory wand	wand/gem_ivory_new.png
+356	19	Hart ivory wand	wand/gem_ivory_old.png
+357	19	Lead wand	wand/gem_lead_new.png
+358	19	Hart lead wand	wand/gem_lead_old.png
+359	19	Silver wand	wand/gem_silver_new.png
+360	19	Hart silver wand	wand/gem_silver_old.png
+361	19	Ash healing rod	rod/rod_4_old.png
+362	19	Lea healing rod	rod/rod_5_new.png
+363	19	Wolf healing rod	rod/rod_5_old.png
+364	19	Gull healing rod	rod/rod_6_new.png
+365	19	Mill healing rod	rod/rod_6_old.png
+366	19	Wren healing rod	rod/rod_7_new.png
+367	19	Hill healing rod	rod/rod_7_old.png
+368	19	Grey healing rod	rod/rod_8_new.png
+369	19	Moor healing rod	rod/rod_8_old.png
+370	19	Reed herbal roll	scroll/scroll-green.png
+371	19	Gale herbal roll	scroll/scroll-grey.png
+372	19	Crow herbal roll	scroll/scroll-purple.png
+373	19	Mire herbal roll	scroll/scroll-red.png
+374	19	Cyan folio	book/cyan_new.png
+375	19	Hart cyan folio	book/cyan_old.png
+376	19	Dark blue folio	book/dark_blue_new.png
+377	19	Hart dark blue folio	book/dark_blue_old.png
+378	19	Dark brown folio	book/dark_brown_new.png
+379	19	Hart dark brown folio	book/dark_brown_old.png
+380	19	Dark gray folio	book/dark_gray_new.png
+381	19	Hart dark gray folio	book/dark_gray_old.png
+382	19	Dark green folio	book/dark_green_new.png
+383	19	Hart dark green folio	book/dark_green_old.png
+384	20	Plain magenta ring	ring/ring_plain_magenta.png
+385	20	Ruby ring	ring/ring_ruby.png
+386	20	Sapphire ring	ring/ring_sapphire.png
+387	20	Shiny ring	ring/ring_shiny.png
+388	20	Topaz ring	ring/ring_topaz.png
+389	20	Twisted ring	ring/ring_twisted.png
+390	20	Hart ruby ring	ring/ruby.png
+391	20	Silver ring	ring/silver.png
+392	20	Reed ritual staff	staff/staff_5.png
+393	20	Gale ritual staff	staff/staff_6.png
+394	20	Crow ritual staff	staff/staff_7.png
+395	20	Mire ritual staff	staff/staff_8.png
+396	20	Hart light green folio	book/light_green_old.png
+397	20	Magenta folio	book/magenta_new.png
+398	20	Hart magenta folio	book/magenta_old.png
+399	20	Manual folio	book/manual_1.png
+400	20	Hart manual folio	book/manual_2.png
+401	20	Metal blue folio	book/metal_blue_new.png
+402	20	Hart metal blue folio	book/metal_blue_old.png
+403	20	Metal cyan folio	book/metal_cyan_new.png
+404	20	Hart metal cyan folio	book/metal_cyan_old.png
+405	20	Metal green folio	book/metal_green_new.png
+406	20	Fen hand axe	weapon/hand_axe_2_old.png
+407	20	Reed hand axe	weapon/hand_axe_3.png
+408	20	Cairn hand crossbow	weapon/hand_crossbow.png
+409	20	Fen hand crossbow	weapon/hand_crossbow_2.png
+410	20	Holy scourge	weapon/holy_scourge.png
+411	20	Katana	weapon/katana.png
+412	20	Hart katana	weapon/katana_1.png
+413	20	Cairn katana	weapon/katana_2.png
+414	20	Knife	weapon/knife.png
+415	20	Lajatang	weapon/lajatang_1.png
+416	20	Hart lajatang	weapon/lajatang_2.png
+417	20	Long sword	weapon/long_sword_1_old.png
+418	20	Hart long sword	weapon/long_sword_2.png
+419	20	Cairn long sword	weapon/long_sword_3.png
+420	20	Fen long sword	weapon/long_sword_5.png
+421	20	Reed long sword	weapon/long_sword_6.png
+422	20	Gale long sword	weapon/long_sword_7.png
+423	20	Lucern hammer	weapon/lucern_hammer.png
+424	20	Mace	weapon/mace_1_old.png
+425	20	Hart mace	weapon/mace_2_new.png
+426	20	Cairn mace	weapon/mace_2_old.png
+427	20	Fen mace	weapon/mace_3_new.png
+428	20	Reed mace	weapon/mace_3_old.png
+429	20	Gale mace	weapon/mace_7.png
+430	20	Mace large	weapon/mace_large_1_new.png
+431	20	Hart mace large	weapon/mace_large_1_old.png
+432	20	Cairn mace large	weapon/mace_large_2_new.png
+433	20	Fen mace large	weapon/mace_large_2_old.png
+434	20	Morningstar	weapon/morningstar_1_new.png
+435	20	Hart morningstar	weapon/morningstar_1_old.png
+436	20	Cairn morningstar	weapon/morningstar_2_new.png
+437	20	Fen morningstar	weapon/morningstar_2_old.png
+438	20	Reed morningstar	weapon/morningstar_3.png
+439	20	Gale morningstar	weapon/morningstar_4.png
+440	20	Crow morningstar	weapon/morningstar_5.png
+441	20	Mire morningstar	weapon/morningstar_6.png
+442	20	Tarn morningstar	weapon/morningstar_7.png
+443	20	Quarterstaff	weapon/quarterstaff_2.png
+444	20	Hart quarterstaff	weapon/quarterstaff_3.png
+445	20	Cairn quarterstaff	weapon/quarterstaff_new.png
+446	20	Fen quarterstaff	weapon/quarterstaff_old.png
+447	20	Quickblade	weapon/quickblade.png
+448	21	Mottled wyrm hide	armor/torso/mottled_dragon_hide_new.png
+449	21	Hart mottled wyrm hide	armor/torso/mottled_dragon_hide_old.png
+450	21	Pearl wyrm armour	armor/torso/pearl_dragon_armor.png
+451	21	Pearl wyrm hide	armor/torso/pearl_dragon_hide.png
+452	21	Plate	armor/torso/plate_1.png
+453	21	Plate mail	armor/torso/plate_mail_1.png
+454	21	Hart plate mail	armor/torso/plate_mail_2.png
+455	21	Quicksilver wyrm scale mail	armor/torso/quicksilver_dragon_scale_mail.png
+456	21	Quicksilver wyrm scales	armor/torso/quicksilver_dragon_scales.png
+457	21	Mail	armor/torso/ring_mail_1_new.png
+458	21	Hart mail	armor/torso/ring_mail_1_old.png
+459	21	Cairn mail	armor/torso/ring_mail_2_new.png
+460	21	Fen mail	armor/torso/ring_mail_2_old.png
+461	21	Reed mail	armor/torso/ring_mail_3.png
+462	21	Robe	armor/torso/robe_1_old.png
+463	21	Hart robe	armor/torso/robe_2_new.png
+464	21	Cairn robe	armor/torso/robe_2_old.png
+465	21	Fen robe	armor/torso/robe_3.png
+466	21	Reed robe	armor/torso/robe_art_1.png
+467	21	Gale robe	armor/torso/robe_art_2.png
+468	21	Crow robe	armor/torso/robe_ego_1.png
+469	21	Mire robe	armor/torso/robe_ego_2.png
+470	21	Scale mail	armor/torso/scale_mail_1_new.png
+471	21	Hart scale mail	armor/torso/scale_mail_1_old.png
+472	21	Cairn scale mail	armor/torso/scale_mail_2_new.png
+473	21	Fen scale mail	armor/torso/scale_mail_2_old.png
+474	21	Reed scale mail	armor/torso/scale_mail_3.png
+475	21	Shadow wyrm scale mail	armor/torso/shadow_dragon_scale_mail.png
+476	21	Shadow wyrm scales	armor/torso/shadow_dragon_scales.png
+477	21	Shimmewyrm scales	armor/torso/shimmering_dragon_scales.png
+478	21	Reed glove	armor/hands/glove_3_new.png
+479	21	Gale glove	armor/hands/glove_3_old.png
+480	21	Glove gauntlets	armor/hands/glove_4_gauntlets.png
+481	21	Crow glove	armor/hands/glove_4_new.png
+482	21	Mire glove	armor/hands/glove_4_old.png
+483	21	Boots green	armor/feet/boots_4_green.png
+484	21	Boots iron	armor/feet/boots_iron_2.png
+485	21	Low boots	armor/feet/low_boots.png
+486	21	Hart cloak	armor/back/cloak_3.png
+487	21	Penta green pendant	amulet/penta_green.png
+488	21	Penta orange pendant	amulet/penta_orange.png
+489	21	Cyan pendant	amulet/ring_cyan.png
+490	21	Green pendant	amulet/ring_green.png
+491	21	Red pendant	amulet/ring_red.png
+492	21	Stone cyan pendant	amulet/stone_1_cyan.png
+493	21	Stone green pendant	amulet/stone_1_green.png
+494	21	Stone pink pendant	amulet/stone_1_pink.png
+495	21	Stone blue pendant	amulet/stone_2_blue.png
+496	21	Hart stone green pendant	amulet/stone_2_green.png
+497	21	Stone red pendant	amulet/stone_2_red.png
+498	21	Hart stone blue pendant	amulet/stone_3_blue.png
+499	21	Cairn stone green pendant	amulet/stone_3_green.png
+500	21	Stone magenta pendant	amulet/stone_3_magenta.png
+501	21	Gold green ring	ring/gold_green.png
+502	21	Gold red ring	ring/gold_red.png
+503	21	Granite ring	ring/granite.png
+504	21	Iron ring	ring/iron.png
+505	21	Jade ring	ring/jade.png
+506	21	Opal ring	ring/opal.png
+507	21	Pearl ring	ring/pearl.png
+508	21	Plain black ring	ring/plain_black.png
+509	21	Plain red ring	ring/plain_red.png
+510	21	Plain yellow ring	ring/plain_yellow.png
+511	21	Black onyx ring	ring/ring_black_onyx.png
+512	22	Wood pigeon	animal-products 0,6
+513	22	Drumstick	animal-products 1,6
+514	22	Roast bird	animal-products 2,5
+515	22	Smoked leg	animal-products 3,6
+516	22	Cured beef	animal-products 5,6
+517	22	Venison	animal-products 6,6
+518	22	Boar loin	animal-products 7,6
+519	22	Rolled veal	animal-products 8,6
+520	22	Sausage	animal-products 9,6
+521	22	Ox steak	animal-products 10,5
+522	22	Tenderloin	animal-products 11,6
+523	22	Pork chop	animal-products 12,6
+524	22	Lamb chop	animal-products 14,6
+525	22	Cured ham	animal-products 16,5
+526	22	Hock	animal-products 17,6
+527	22	Links	animal-products 18,6
+528	22	Bacon	animal-products 19,6
+529	22	Salt pork	animal-products 20,6
+530	22	Smoked links	animal-products 21,5
+531	22	Currants	animal-products 22,6
+532	22	Hearts of lettuce	fruits-veggies 0,6
+533	22	Butter lettuce	fruits-veggies 1,6
+534	22	Hart radicchio	fruits-veggies 2,6
+535	22	Hart artichokes	fruits-veggies 3,6
+536	22	Hart chives	fruits-veggies 4,6
+537	22	Hart lavender	fruits-veggies 5,6
+538	22	Burdock	fruits-veggies 6,6
+539	22	Hart feverfew	fruits-veggies 7,6
+540	22	Hart kale	fruits-veggies 8,6
+541	22	Hart romaine	fruits-veggies 9,6
+542	22	Hart red cabbage	fruits-veggies 10,6
+543	22	Hart green cabbage	fruits-veggies 11,6
+544	22	Hart leeks	fruits-veggies 12,6
+545	22	Hart cauliflower	fruits-veggies 14,6
+546	22	Broccoli	fruits-veggies 15,6
+547	22	Hart cress	fruits-veggies 16,6
+548	22	Hart parsley	fruits-veggies 17,6
+549	22	Hart radish	fruits-veggies 18,6
+550	22	Hart turnips	fruits-veggies 20,6
+551	22	Hart swedes	fruits-veggies 21,6
+552	22	Hart spinach	fruits-veggies 22,6
+553	22	Hart sorrel	fruits-veggies 23,6
+554	22	Dill	fruits-veggies 24,6
+555	22	Hart basil	fruits-veggies 25,6
+556	22	Cairn sprout	fruits-veggies 26,6
+557	22	Hart courgette	fruits-veggies 27,6
+558	22	Yellow squash	fruits-veggies 28,6
+559	22	Marrow	fruits-veggies 29,6
+560	22	Blossoms	fruits-veggies 30,6
+561	22	Bulbs	fruits-veggies 31,5
+562	22	Hart muskmelon	fruits-veggies 24,0
+563	22	Maize	fruits-veggies 25,2
+564	22	Acorn squash	fruits-veggies 26,2
+565	22	Pumpkin	fruits-veggies 27,2
+566	22	Pale squash	fruits-veggies 28,0
+567	22	Pear gourd	fruits-veggies 29,2
+568	22	Bottle gourd	fruits-veggies 30,2
+569	22	Green squash	fruits-veggies 31,0
+570	22	Cheese wheel	animal-products 0,2
+571	22	Red wax wheel	animal-products 1,2
+572	22	Marbled wheel	animal-products 2,2
+573	22	Mild wheel	animal-products 3,2
+574	22	Sheep cheese	animal-products 4,2
+575	22	Malt brick	animal-products 5,2
+576	23	Reed hand crossbow	weapon/ranged/hand_crossbow_3.png
+577	23	Longbow	weapon/ranged/longbow.png
+578	23	Hart longbow	weapon/ranged/longbow_1.png
+579	23	Cairn longbow	weapon/ranged/longbow_2.png
+580	23	Shortbow	weapon/ranged/shortbow_2.png
+581	23	Hart shortbow	weapon/ranged/shortbow_3.png
+582	23	Silver tomahawk	weapon/ranged/silver_tomahawk.png
+583	23	Sling	weapon/ranged/sling_1.png
+584	23	Hart sling	weapon/ranged/sling_2.png
+585	23	Steel tomahawk	weapon/ranged/steel_tomahawk.png
+586	23	Stone	weapon/ranged/stone_new.png
+587	23	Hart stone	weapon/ranged/stone_old.png
+588	23	Throwing net	weapon/ranged/throwing_net.png
+589	23	Reed large shield	armor/shields/large_shield_3_new.png
+590	23	Gale large shield	armor/shields/large_shield_3_old.png
+591	23	Shield kite	armor/shields/shield_2_kite.png
+592	23	Shield	armor/shields/shield_2_new.png
+593	23	Hart shield	armor/shields/shield_2_old.png
+594	23	Cairn shield	armor/shields/shield_3.png
+595	23	Shield round	armor/shields/shield_3_round.png
+596	23	Shield spriggan	armor/shields/shield_4_spriggan.png
+597	23	Hart helmet	armor/headgear/helmet_3_new.png
+598	23	Cairn helmet	armor/headgear/helmet_3_old.png
+599	23	Fen helmet	armor/headgear/helmet_4.png
+600	23	Helmet visor	armor/headgear/helmet_4_visor.png
+601	23	Reed helmet	armor/headgear/helmet_5.png
+602	23	Gale helmet	armor/headgear/helmet_art_1.png
+603	23	Crow helmet	armor/headgear/helmet_art_2.png
+604	23	Mire helmet	armor/headgear/helmet_art_3.png
+605	23	Tarn helmet	armor/headgear/helmet_ego_1.png
+606	23	Ash helmet	armor/headgear/helmet_ego_2.png
+607	23	Lea helmet	armor/headgear/helmet_ego_3.png
+608	23	Hart cutlass	weapon/cutlass_3.png
+609	23	Cairn cutlass	weapon/cutlass_4.png
+610	23	Fen cutlass	weapon/cutlass_5.png
+611	23	Reed cutlass	weapon/cutlass_6.png
+612	23	Gale cutlass	weapon/cutlass_7.png
+613	23	Crow cutlass	weapon/cutlass_8.png
+614	23	Mire cutlass	weapon/cutlass_9.png
+615	23	Dagger	weapon/dagger_3.png
+616	23	Hart dagger	weapon/dagger_6.png
+617	23	Cairn dagger	weapon/dagger_7.png
+618	23	Fen dagger	weapon/dagger_new.png
+619	23	Reed dagger	weapon/dagger_old.png
+620	23	Thorn blade	weapon/demon_blade.png
+621	23	Thorn trident	weapon/demon_trident.png
+622	23	Thorn whip	weapon/demon_whip.png
+623	23	Dire flail	weapon/dire_flail_1.png
+624	23	Hart dire flail	weapon/dire_flail_2.png
+625	23	Cairn dire flail	weapon/dire_flail_3.png
+626	23	Double sword	weapon/double_sword_3.png
+627	23	Hart double sword	weapon/double_sword_new.png
+628	23	Cairn double sword	weapon/double_sword_old.png
+629	23	Eveningstar	weapon/eveningstar_1_new.png
+630	23	Hart eveningstar	weapon/eveningstar_1_old.png
+631	23	Cairn eveningstar	weapon/eveningstar_2_new.png
+632	23	Fen eveningstar	weapon/eveningstar_2_old.png
+633	23	Reed eveningstar	weapon/eveningstar_3.png
+634	23	Gale eveningstar	weapon/eveningstar_4.png
+635	23	Crow eveningstar	weapon/eveningstar_5.png
+636	23	Mire eveningstar	weapon/eveningstar_6.png
+637	23	Tarn eveningstar	weapon/eveningstar_7.png
+638	23	Crow executioner axe	weapon/executioner_axe.png
+639	23	Mire executioner axe	weapon/executioner_axe_1.png

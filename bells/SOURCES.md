@@ -1,4 +1,7 @@
 # The Legend of Lord June
+
+[Build 5.5.0 stock, lodging and coin sources](notes/BUILD550.md) · [Per-item source table](pipeline/goods.tsv)
+
 ## Chapter I · Original Bells 2.0 asset sources
 
 For the current 2.5 prologue, score, portraits and expanded world see [the media and research notes](notes/RESEARCH.md). This inventory documents the preserved three-part archive.

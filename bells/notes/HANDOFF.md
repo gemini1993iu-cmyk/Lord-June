@@ -1,4 +1,4 @@
-Current release · [Build 5.4.0 combat, chart, research and QA](BUILD540.md) · [Previous release](BUILD530.md)
+Current release · [A Day’s Pay, Build 5.5.0](BUILD550.md) · [Previous release](BUILD540.md)
 
 The older notes below document Build 2.5.
 

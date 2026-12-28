@@ -44,7 +44,7 @@ static Item customItem(int pattern){
  static char name[48];
  int form=pattern%3,ore=pattern/3%3,mark=pattern/9;
  sprintf(name,"%s %s",ores[ore],forms[form]);
- return (Item){(int[]){59,35,46,62,60,61,64,47,42}[ore*3+form],HAND,14+ore*4+form,
+ return (Item){(int[]){59,35,46,62,60,61,64,47,42}[ore*3+form],HAND,18+ore*7+form*2,
    3+(form==1)+(ore==2)+(mark==0),3+(form==2)-(form==1)+(mark==1)*2+(ore==1),
    3+(form==0)+(mark==2)*2,name,(const char*[]){"Flame adds one damage. The smith cuts a coal-red groove into the haft.","Gale hastens recovery. Fine wire winds about a lighter grip.","Tide adds reach. A longer haft bears a curling silver wave."}[mark]};
 }

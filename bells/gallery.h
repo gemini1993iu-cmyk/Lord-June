@@ -15,7 +15,7 @@ static const char *relicBody(int n){
  case WRONG_NOTE:return "One string hums alone. Try the prayer from the end back to the beginning.";
  case WRONG_LOCK:return "The wards catch. Read the four frames from the west door towards the archives.";
  case BOARD_LOSS:return "The King takes the coin. The river takes the pawn. A small voice beneath the board cries, 'Again!'";
- case FOUND_ROLL:return "The coin fits a notch in the frame. Four seals part. Under the paint the ferryman stands with seven travellers. His name is Iven. The four households have put twenty gold aside for you.";
+ case FOUND_ROLL:return "The coin fits a notch in the frame. Four seals part. Under the paint the ferryman stands with seven travellers. His name is Iven. The four households have put one silver and eight copper aside for you.";
  }
  switch(relicId(n)){
  case LOCK:return known(LOCK)?"Four wards fall. The ferry tally names seven households. A salt stain hides the eighth name, but the seal of Orin's house is clear.":portraitCount()<4?"Four brass locks, each in the shape of a picture frame. A line is cut in the lid. 'Read the four faces in the high gallery, from west to east.'":"Four locks. Four words. Which oath did the royal household swear?";
@@ -24,7 +24,7 @@ static const char *relicBody(int n){
  case HEARTH:return known(DEATH_ROLL)?"A charred scrap lies under a loose stone. The same split crown. On the back, in a clerk's hand, two words remain. WAGES CLAIMED.":"A strip of black wax is wedged beneath a stone. Check the death roll in the King's Hall before disturbing it.";
  case HUB:return "The hole is square. Someone filed the corners bright where the wheel rattled. A broken pin still lies inside the hub.";
  case AXLE:return "The royal coach rides on a round axle. A brass gauge hangs from the shaft. Even the smallest square peg would rock in it.";
- case GAMEBOARD:return known(GAMEBOARD)?"The pawn reaches the far bank. The King tips over and four gold roll from his hollow crown. Under his feet, a tiny ferry.":"One turn remains. A pawn stands at the ford. The King offers a gold piece to leave it there.";
+ case GAMEBOARD:return known(GAMEBOARD)?"The pawn reaches the far bank. The King tips over and four coppers roll from his hollow crown. Under his feet, a tiny ferry.":"One turn remains. A pawn stands at the ford. The King offers a copper to leave it there.";
  case SIGNET:return known(SIGNET)?"A signet ring rolls free. Inside the band is the name of the drowned prince. The tapping stops as I close my hand.":"The chest smells of sea salt. Something taps beneath the boards in time with the forbidden verse.";
  default:return "";
  }

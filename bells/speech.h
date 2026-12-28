@@ -83,7 +83,7 @@ static void speech(){
  portrait(0,1,right);
  if(dialog==818||dialog==819){
  bubble(314,392,524,212,right);
- center(2,576,428,dialog==818?"Sister Linnet":"Lord June",GOLD);
+ center(2,576,428,dialog==818?"Sister Linnet":"June",GOLD);
  center(8,576,470,dialog==818?"Listen to the four notes":"Answer with the arrow keys or WASD",CREAM);
  for(int i=0;i<4;i++){
  int xx=408+i*112;int active=melody>i;

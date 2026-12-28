@@ -60,10 +60,10 @@ int main(int argc,char **argv){
  g.page=3;g.song=g.pin=g.warningSent=2;
  for(int k=0;k<4;k++){visit(k);choose(1);assert(!g.favour[k]);}
  if(argc>1){music=fopen("lore.pcm","wb");assert(music);}
- int start=g.gold;tour();
+ int start=g.copper;tour();
  if(music){fclose(music);fprintf(stderr,"%d frames\n",frames);return 0;}
- assert(g.gold==start+12);
- visit(0);choose(0);assert(g.gold==start+12);
+ assert(g.copper==start+12);
+ visit(0);choose(0);assert(g.copper==start+12);
  for(int k=1;k<4;k++){
   visit(k);choose(0);visit(k);choose(0);assert(g.favour[k]==1&&!fulfilled(k));
  }
@@ -75,16 +75,16 @@ int main(int argc,char **argv){
  inspect(93,10,1300,295);inspect(94,13,668,421);
  for(int k=1;k<4;k++){
   assert(fulfilled(k));visit(k);choose(k==1);assert(g.favour[k]==(k==1?3:2));
-  int gold=g.gold;visit(k);choose(0);assert(gold==g.gold);
+  int gold=g.copper;visit(k);choose(0);assert(gold==g.copper);
  }
- assert(g.gold==start+12+4+7+10&&allFriends());
+ assert(g.copper==start+12+4+7+10&&allFriends());
  g.maxhp=5;g.hp=1;g.potion=1;drink();assert(g.hp==4);
- go(8,538,208);int gold=g.gold;assert(nearest()==65);frame(ACT);assert(g.gold==gold-1&&g.snacks[1]==1);
- go(15,320,268);enter(38);gold=g.gold;int price=customItem(design()).cost;frame(ACT);assert(g.gold==gold-price+3);
+ go(8,538,208);int gold=g.copper;assert(nearest()==65);frame(ACT);assert(dialog==65);frame(ACT);assert(g.copper==gold-1&&g.snacks[1]==1);
+ go(15,320,268);enter(38);frame(ACT);gold=g.copper;int price=customItem(design()).cost;frame(ACT);assert(g.copper==gold-price+3);
  go(0,554,425);enter(95);choose(0);assert(dialog==BOARD_LOSS);choose(0);choose(1);assert(dialog==BOARD_WIN);choose(0);
  go(4,125,313);enter(96);choose(0);assert(dialog==FOUND_SIGNET);choose(0);
- go(5,450,202);gold=g.gold;
- for(int i=0;i<2;i++){enter(29);choose(1);choose(0);assert(dialog==FOUND_ROLL);shot(876);choose(0);assert(g.gold==gold+20);}
+ go(5,450,202);gold=g.copper;
+ for(int i=0;i<2;i++){enter(29);choose(1);choose(0);assert(dialog==FOUND_ROLL);shot(876);choose(0);assert(g.copper==gold+20);}
  assert(extraCount()==4);
  Save restored={0};assert(readRecord(0,&restored)==1&&restored.lore==g.lore);
  assert(storeRecord(2,&g)&&readRecord(2,&restored)==1&&!memcmp(&restored,&g,sizeof g));

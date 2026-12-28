@@ -39,9 +39,9 @@ static void takeSpoils(int i){
  if(g.spoils!=i+1)return;
  int id=spoilsAt(i),duplicate=owns(id),coins=g.bounty+4+i+(duplicate?item(id).cost:0);
  int potion=g.potion<3;
- g.gold=lo(9999,g.gold+coins);g.potion+=potion;
+ g.copper=lo(9999,g.copper+coins);g.potion+=potion;
  g.owned|=1u<<id;
  g.spoils=g.bounty=0;
- snprintf(toast,sizeof toast,"+%d gold%s%s%s",coins,potion?"    Cordial":"",duplicate?"":"    ",duplicate?"":item(id).name);
+ snprintf(toast,sizeof toast,"+%d copper%s%s%s",coins,potion?"    Cordial":"",duplicate?"":"    ",duplicate?"":item(id).name);
  notice=3.4;sound(39,.34);save(1);
 }

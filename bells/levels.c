@@ -31,7 +31,7 @@ int main(){
   zone(a.from,a.x,a.y,2);g.toll=i==22;assert(gateNear()==i);
   fade=0;dt=1.f/24;down[ACT]=1;down[DOWN]=1;update();down[ACT]=down[DOWN]=0;
   assert(g.zone==a.from);g.x=a.x;g.y=a.y;
-  key[ACT]=1;update();key[ACT]=0;if(g.zone!=a.to)fprintf(stderr,"at %d z=%d to=%d dialog=%d\n",i,g.zone,a.to,dialog);assert(g.zone==a.to);dialog=0;
+  key[ACT]=1;update();key[ACT]=0;if(dialog==930||dialog==931){assert(g.zone==a.from);key[ACT]=1;update();key[ACT]=0;}if(g.zone!=a.to)fprintf(stderr,"at %d z=%d to=%d dialog=%d\n",i,g.zone,a.to,dialog);assert(g.zone==a.to);dialog=0;
  }
  assert(terrain==126);
  zone(10,300,325,2);

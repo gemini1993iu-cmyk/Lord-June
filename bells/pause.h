@@ -16,7 +16,7 @@ static const char *goal(void);
 static void titlepage(void);
 static const char *areaName(int z){
  switch(z){
- case 4:return "June's Quarters";
+ case 4:return "Brass Hart Attic";
  case 5:return "High Gallery";
  case 6:return "Royal Archives";
  case 7:return "The Chapel";
@@ -26,7 +26,7 @@ static const char *areaName(int z){
  case 11:return "The East Gate";
  case 12:return "Crown Landing";
  case 13:return "Lower Court";
- case 24:return "Stag Chamber";
+ case 24:return "Castle Infirmary";
  case 25:return "Rose Chamber";
  case 26:return "Loft Chamber";
  case 27:return "Pilgrim Chamber";

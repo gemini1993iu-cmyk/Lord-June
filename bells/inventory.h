@@ -31,7 +31,9 @@ static void scrollTo(int n){
 static void cycle(int f){tabFilter=f;sel=topRow=replaceAsk=0;response=NULL;}
 static int design(){return recipe[0]+3*recipe[1]+9*recipe[2];}
 static void returnFromPack(int journal);
+static void openCargo(void);
 static void packInput(){
+ if(key[PLAY]&&menu==2&&!packHelp){openCargo();return;}
  if(key[ESC]||key[PACK]){
   if(packHelp){packHelp=0;return;}
   if(trading())closeTalk();else returnFromPack(0);
@@ -47,9 +49,9 @@ static void packInput(){
   if(!key[ACT])return;
   int cost=customItem(design()).cost-(g.favour[3]>=2?3:0);
   if(owns(CUSTOM)&&design()==g.pattern){response="Already forged";return;}
-  if(g.gold<cost){response="Too little gold";return;}
+  if(g.copper<cost){response="Too little coin";return;}
   if(owns(CUSTOM)&&!replaceAsk){replaceAsk=1;response="E again to reforge your weapon";return;}
-  g.gold-=cost;g.pattern=design();g.owned|=1u<<CUSTOM;
+  g.copper-=cost;g.pattern=design();g.owned|=1u<<CUSTOM;
   if(!readyItem(CUSTOM))equipItem(CUSTOM);
   sound(12,.56);sound(39,.32);closeTalk();say("Weapon forged and equipped");return;
  }
@@ -67,14 +69,14 @@ static void packInput(){
  if(trading()){
   if(!key[ACT])return;
   if(owns(id)){response="Already in your keeping";return;}
-  if(g.gold<a.cost){response="Too little gold";return;}
-  g.gold-=a.cost;
+  if(g.copper<a.cost){response="Too little coin";return;}
+  g.copper-=a.cost;
   if(id==OAK)g.stowed|=4;else g.owned|=1u<<id;
   equipItem(id);sound(39,.22);response="Bought and equipped";
  }else if(key[HIT]){
   if(id<CUSTOM||id>=STAFF||(a.slot!=HAND&&a.slot!=BOW)||(g.runes&(1u<<id)))return;
-  if(g.gold<6){response="A rune costs 6 gold";return;}
-  g.gold-=6;g.runes|=1u<<id;response="Edge rune set";sound(39,.29);
+  if(g.copper<6){response="A rune costs 6 copper";return;}
+  g.copper-=6;g.runes|=1u<<id;response="Edge rune set";sound(39,.29);
  }else if(id>=APPLE){response="Press E beside an animal";return;
  }else if(id>=PEAR){
   if(g.hp==g.maxhp){response="Already at full health";return;}
@@ -91,6 +93,7 @@ static void packClick(int x,int y){
  if(packHelp){packHelp=0;return;}
  if(x>=1083&&x<1130&&y>=18&&y<65){key[ESC]=1;return;}
  if(x>=1026&&x<1073&&y>=18&&y<65){packHelp=1;return;}
+ if(menu==2&&x>=852&&x<=978&&y<63){key[PLAY]=1;return;}
  if(x>=788&&x<1113&&y>=541&&y<583){key[ACT]=1;return;}
  if(x>=788&&x<1113&&y>=456&&y<=488&&!trading()){key[HIT]=1;return;}
  if(forge()){
@@ -157,8 +160,10 @@ static void inventory(){
  }
  glow(734,0,590,0xb8431c,78);glow(190,376,210,0x996543,58);
  glow(998,512,246,0x723486,48);
- icon(6,40,40,33);sprintf(t,"%d",g.gold);text(12,64,40,t,MILK);
- icon(5,148,40,26);sprintf(t,"June    %d / %d health",g.hp,g.maxhp);text(11,171,40,t,MILK);
+ wallet(39,40,62,24);
+ icon(5,240,40,26);sprintf(t,"%d / %d",g.hp,g.maxhp);text(11,261,40,t,MILK);
+ if(store){center(11,891,40,((const char*[]){"Torr   /   Name your steel.","Bryn   /   Try the balance.","Cedric   /   Iron or steel?","Corin   /   Mind that edge."})[(dialog>=43)*2+!smith],GOLD);}
+ if(menu==2){ribbon(851,22,128,36,199);center(11,915,40,"P   Trade bag",GOLD);}
  title(12,575,37,store?places[g.zone]:"June's inventory",CREAM);
  for(int j=0;j<2;j++){rim(1032+j*57,24,34,j?SILVER:GOLD);center(12,1049+j*57,40,j?"x":"?",MILK);}
  const char *slot[]={"Hand","Armour","Bow","Shield","Mantle","Charm"};
@@ -192,7 +197,7 @@ static void inventory(){
   for(int j=0;j<12;j++){
    int k=j+3*topRow,v=k<n?list[k]:0;
    if(v){
-    if(store)sprintf(t,owns(v)?"Owned":"%d g",item(v).cost);
+    if(store)strcpy(t,owns(v)?"Owned":money(item(v).cost));
     else if(v>=PEAR||v==CORDIAL)sprintf(t,"x%d",v==CORDIAL?g.potion:v>=APPLE?g.feed[v-APPLE]:g.snacks[v-PEAR]);
     else if(stock[v].slot==HAND||stock[v].slot==BOW)sprintf(t,"%d",attackPower(v));
     else t[0]=0;
@@ -219,12 +224,12 @@ static void inventory(){
   else if(a.slot==PROVISION)sprintf(t,"%d of 3",id==CORDIAL?g.potion:g.snacks[id-PEAR]);
   else sprintf(t,"%s",readyItem(id)?"On June":owns(id)?"In pack":"In stock");
   diamond(799,216,8,grade);text(12,820,216,t,MILK);
-  if(store)sprintf(u,"%d gold",a.cost);
+  if(store)strcpy(u,money(a.cost));
   else if(atk)sprintf(u,id==CUSTOM?"%s rune":readyItem(id)?"On June":"In pack",marks[g.pattern/9]);
   else if(id>=APPLE)sprintf(u,"Animal feed");
   else if(id>=PEAR)sprintf(u,"+%d health",a.power);
   else if(id==CORDIAL)sprintf(u,"June   +%d HP",cordialStrength());
-  else sprintf(u,"%s",id==LOGBOOK?"E to read":"Lord June");
+  else sprintf(u,"%s",id==LOGBOOK?"E to read":"June");
   text(11,820,254,u,GOLD);
   if(!store&&(atk||a.slot==GUARDIAN)){
    int k=school(id),r=gradeOf(k);
@@ -239,7 +244,7 @@ static void inventory(){
     for(int j=0;j<3;j++)rect(790+j*112+92*stats[j]/(j?6:7)-1,421,3,16,MINT);
    }
    int can=id>=CUSTOM&&id<STAFF;
-   if(!store&&can&&!enchanted)center(11,949,471,"Space   Set edge rune   /   6 gold",0xe2c2ff);
+   if(!store&&can&&!enchanted)center(11,949,471,"Space   Set edge rune   /   6 copper",0xe2c2ff);
    else center(11,949,471,smith?marks[recipe[2]]:enchanted?"Edge rune   +1":"Enchantments",0xe2c2ff);
    for(int j=0;j<3;j++){
     int x=892+j*57;diamond(x,506,24,0x917695);diamond(x,506,21,0x17131e);
@@ -253,10 +258,10 @@ static void inventory(){
   center(response?11:12,950,562,response?response:action,response?MINT:CREAM);
  }else center(12,946,280,"No items here",SILVER);
  rect(0,604,W,44,0x121218);
- center(11,576,625,smith?"Up / Down    Step          Left / Right    Design          E    Commission          Esc    Leave":"Arrows    Select          Tab    Filter          E    Confirm          B    Shoot in battle          Esc    Close",SILVER);
+ center(11,576,625,smith?"Up / Down    Step          Left / Right    Design          E    Commission          Esc    Leave":store?"Arrows    Select          Tab    Filter          E    Buy and equip          Esc    Leave":"Arrows    Select          Tab    Filter          E    Confirm          P    Trade bag          Esc    Close",SILVER);
  if(packHelp){
   box(0,0,W,H,0x0c0b12,198);rect(240,184,672,280,0x94806b);rect(244,188,664,272,0x221c24);
-  center(13,576,236,smith?"The smith's craft":"Outfit Lord June",GOLD);
+  center(13,576,236,smith?"The smith's craft":"Outfit June",GOLD);
   wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to your name. Reforging replaces it and keeps its edge rune.":"Use the arrows or click an item. Press E or click again to confirm. A green diamond means equipped. Green ticks compare your gear. Use B after a parry or dodge.",585,30,CREAM,1);
   center(11,576,426,"E    Return",GOLD);
  }

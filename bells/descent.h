@@ -147,7 +147,7 @@ static void deepInspect(int i,int j){
  if(j==1)g.glyphs|=bit;
  if(j==2)g.bones|=bit;
  if(j==3&&!(g.hoard&bit)){
-  g.hoard|=bit;g.gold=lo(9999,g.gold+5+i);g.potion=lo(3,g.potion+1);
+  g.hoard|=bit;g.copper=lo(9999,g.copper+5+i);g.potion=lo(3,g.potion+1);
   if(g.hoard==63)g.maxhp=lo(6,g.maxhp+1);
   g.hp=g.maxhp;
  }
@@ -189,7 +189,7 @@ static int clearShot(float x,float y,float a,float b){
 static void deepStep(int i){
  cavernMix(i);
  if(menu==1){pauseInput();return;}
- if(menu==2){packInput();return;}
+ if(menu==2){if(viewCargo())counterKeys();else packInput();return;}
  if(menu){deepRead(i);return;}
  if(key[TAB]||key[ESC]){pauseOpen(0);return;}
  if(key[PACK]){toPack(0);return;}

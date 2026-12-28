@@ -28,9 +28,9 @@ int main(){
  go(18,369,331);shot(842);
  go(13,247,249);shot(843);
  go(10,714,221);assert(nearest()==83);frame(ACT);assert(menu==4&&tending<0);
- int gold=g.gold;
+ int gold=g.copper;
  for(int k=0;k<3;k++){tendClick(696,250+k*67);frame(-1);assert(g.feed[k]==1&&owns(APPLE+k));}
- assert(g.gold==gold-3);shot(844);frame(ESC);
+ assert(g.copper==gold-3);shot(844);frame(ESC);
  go(13,221,264);frame(ACT);assert(menu==4&&tending==0&&!strcmp(petTitle(0),"Thistle"));shot(845);
  frame(ACT);assert(!g.feed[0]&&g.meals[0]==1&&!menu);
  go(10,330,426);frame(ACT);assert(menu==4&&tending==5&&!g.petName[5][0]);
@@ -50,7 +50,7 @@ int main(){
  }
  record.version=5200;
  assert(!decodeRecord(&record,551)&&decodeRecord(&record,552));
- record.version=5400;
+ record.version=5400;assert(!decodeRecord(&record,579)&&decodeRecord(&record,580));record.version=5500;
  assert(!decodeRecord(&record,sizeof record-1)&&decodeRecord(&record,sizeof record));
  go(10,1015,324);shot(847);go(2,592,331);shot(848);
  go(10,483,793);shot(849);

@@ -16,10 +16,11 @@ Path("out",manifest["file"]).write_bytes(exe)
 Path("assets").mkdir(exist_ok=True)
 # Compare prior release bytes before updating a locally restored asset.
 previous={}
-if not Path('assets/hunt11.png').exists() and Path('assets/zone13.png').exists():
+if not Path('assets/good639.png').exists() and Path('assets/zone13.png').exists():
     version,expected,off=('2.6.1','1d91c516c3aa08f7dc500872008171f1042c59d630ac23c6f0744e61714b7820',326976) if Path('assets/zone23.png').exists() else ('2.6','f998130f53f97d05b7496519762502aff3d33b2fe47485b644e05cfc4972e4bd',326464)
     if Path('assets/zone27.png').exists():version,expected,off='2.7.0','27c8144af4c0f0a6e83dd0dccea2aaab9c74695476937c7bd6f01c69c4a22229',341312
-    if Path('assets/chart0.png').exists():version,expected,off='5.3.0','c9459a1ead4271c2dc86023dbf137c795f0722b6e07bbcbb7adf20798208d7c3',657216
+    if Path('assets/hunt11.png').exists():version,expected,off='5.4.0','d7d36362fd62aca04f36f0443134d0f75fa50d86cc181f5da2048625a7fd8d72',682816
+    elif Path('assets/chart0.png').exists():version,expected,off='5.3.0','c9459a1ead4271c2dc86023dbf137c795f0722b6e07bbcbb7adf20798208d7c3',657216
     elif Path('assets/hunt0.png').exists():version,expected,off='5.2.0','bb1bc04304001502cb674a035d1e22fabe9e87bcd765f23404f5107fbcb3d4a0',649536
     elif Path('assets/ring5.png').exists():version,expected,off='5.1.2','961b460a1ede4cec69633e88495b61cf4ea07599321062da1c52464e7aa10ca8',614208
     elif Path('assets/fiends.png').exists():version,expected,off='5.0.0','3e42fd97fc9edd9dd0b54689a93d9e3faa851778560210f97b7576b454fb2bb3',550208

@@ -5,6 +5,9 @@ static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
+ each(i,s->cargo)if(s->cargo[i]>countof(goods))return 0;
+ if(s->parcel>countof(goods)||s->drop>10||!!s->drop!=!!s->parcel)return 0;
+ if(s->parcel&&s->drop-1==(s->parcel-1)/64)return 0;
  if(s->coffers>>12)return 0;
  each(i,s->practice)if(s->practice[i]>54)return 0;
  for(int i=0;i<5;i++)if(s->cleared[i]>>(17+3*i))return 0;
@@ -27,7 +30,7 @@ static int validRecord(const Save *s){
  each(i,s->fit)if(s->fit[i]&&((unsigned)s->fit[i]>=STAFF||stock[s->fit[i]].slot!=i||!(s->owned&(1u<<s->fit[i]))))return 0;
  if(s->tempo<48||s->tempo>180||(unsigned)s->notes>32||(unsigned)s->stowed>=16||(s->stowed&s->gear))return 0;
  for(int i=0;i<s->notes;i++)if(s->score[i]>10)return 0;
- return s->version==280&&(unsigned)s->gold<=9999&&(unsigned)s->gear<16&&(unsigned)s->zone<countof(maps)
+ return s->version==280&&(unsigned)s->copper<=9999&&(unsigned)s->gear<16&&(unsigned)s->zone<countof(maps)
   &&s->x>=0&&s->y>=0&&s->x<maps[s->zone].w&&s->y<maps[s->zone].h&&(unsigned)s->face<4
   &&s->maxhp>=3&&s->maxhp<=6&&s->hp>0&&s->hp<=s->maxhp&&(unsigned)s->mission<=3&&(unsigned)s->outcome<=3
   &&(unsigned)s->potion<=3&&(unsigned)s->scored<=300&&(unsigned)s->guard<=2&&(unsigned)s->judgment<=3;
@@ -50,7 +53,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5400;
+ Save disk=*state;disk.version=5500;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -60,7 +63,13 @@ static int storeRecord(int slot,const Save *state){
 }
 static int decodeRecord(Save *s,size_t bytes){
  _Static_assert(offsetof(Save,cleared)==552,"5.3 save prefix");
- if(s->version==5400){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ _Static_assert(offsetof(Save,cargo)==580,"5.4 save prefix");
+ if(s->version==5500){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ if(s->version==5400){
+  if(bytes!=580)return 0;
+  memset(s->cargo,0,sizeof *s-580);
+  s->version=280;return 1;
+ }
  if(bytes>552)return 0;
  memset(s->cleared,0,sizeof *s-552);
  if(s->guard==2)trainOnce(s);

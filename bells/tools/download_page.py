@@ -12,11 +12,21 @@ out.mkdir(exist_ok=True)
 manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
-    ('Ember.mp4','Under the broken arch','chain540','1:25','See the new cutaway chart, the ambush at the weir and the five-escort formation. Watch Goramad surface, then see the full battle with Agaroth. This guided recording cuts between encounters.'),
+    ('Guild.mp4','A day’s pay','counter550','1:00','See June’s first morning at the Brass Hart. Watch the inn charge for a room, then follow a delivery across Aster. Recorded in the game with cuts between shops.'),
     ('Inscriptions.mp4','The names in stone','iven','1:08','Read the names by the fountain and hear the foundry, the sluice and the Hollow Choir. Recorded in Build 4.1.1.'),
     ('Build3-Prologue.mp4','The war of Melior','battle','1:08','Listen for the bell beneath the hill in the remixed prologue.'),
 ]
 scenes = [
+    ('tavern550', 'The Brass Hart'),
+    ('counter550', 'Maelin at the counter'),
+    ('draught550', 'The apothecary’s stock'),
+    ('door550', 'Lodging at the door'),
+    ('wages550', 'Three days of wages'),
+    ('shield550', 'Trading between towns'),
+    ('hedge550', 'Hedge Remedies'),
+    ('smith550', 'A commission for Torr'),
+    ('supper550', 'Bread and cheese'),
+    ('village550', 'Oak and Iron'),
     ('chain540', 'June and Agaroth'),
     ('silk540', 'Nimora'),
     ('chart540', 'The Meluva Steps'),
@@ -76,7 +86,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/horncover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 5.4.0</button>','Download Build 5.4.0</a>')
+    html = html.replace('Download Build 5.5.0</button>','Download Build 5.5.0</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

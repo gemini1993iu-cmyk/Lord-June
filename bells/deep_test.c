@@ -154,7 +154,7 @@ static void tour(){
   frame(ACT);assert(menu==EXAMINE&&pit.view==1);shot(981+i);
   if(i==1)hold(55);frame(ESC);
   at(i,3,-38,18);hold(5);frame(ACT);assert(menu==EXAMINE&&pit.view==3);
-  int old=g.gold;shot(991+i);frame(ACT);frame(ACT);frame(ACT);assert(g.gold==old);
+  int old=g.copper;shot(991+i);frame(ACT);frame(ACT);frame(ACT);assert(g.copper==old);
   if(!music){
    assert(storeRecord(1,&g));Save rec;
    assert(readRecord(1,&rec)==1&&rec.hoard==g.hoard&&rec.zone==g.zone);
@@ -166,9 +166,9 @@ static void tour(){
   frame(TAB);assert(menu==1);float t=fight.wind;hold(3);assert(fight.wind==t);frame(ESC);
   frame(PACK);assert(menu==2);frame(ESC);
   tactics(i,2400);hold(45);shot(1061+i);
-  assert(validRecord(&g));int cash=g.gold;assert(deepNear(i)==4);
-  frame(ACT);assert(!g.spoils&&g.gold>cash&&owns(spoilsAt(i)));cash=g.gold;
-  takeSpoils(i);assert(cash==g.gold);
+  assert(validRecord(&g));int cash=g.copper;assert(deepNear(i)==4);
+  frame(ACT);assert(!g.spoils&&g.copper>cash&&owns(spoilsAt(i)));cash=g.copper;
+  takeSpoils(i);assert(cash==g.copper);
   at(i,5,0,i==5?3:40);hold(i==5?39:9);shot(1021+i);
   frame(ACT);assert(menu==DECIPHER);
   if(!music){
@@ -239,9 +239,9 @@ static void scoutChecks(){
    for(int k=0;k<patrolCount(i);k++)assert(!solid(scouts[k].x,scouts[k].y));
   }
   for(int j=0;j<2;j++){
-   g.x=stores[i][j][0];g.y=stores[i][j][1]+20;int gold=g.gold;
-   frame(ACT);assert(menu==RECORD&&g.gold>gold);frame(ESC);
-   gold=g.gold;frame(ACT);assert(menu==RECORD&&g.gold==gold);frame(ESC);
+   g.x=stores[i][j][0];g.y=stores[i][j][1]+20;int gold=g.copper;
+   frame(ACT);assert(menu==RECORD&&g.copper>gold);frame(ESC);
+   gold=g.copper;frame(ACT);assert(menu==RECORD&&g.copper==gold);frame(ESC);
   }
   enterDeep(i,0);hold(24);
   g.x=scouts[0].x;g.y=scouts[0].y+43;assert(!solid(g.x,g.y));

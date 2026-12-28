@@ -2,8 +2,8 @@
 // map to the same rising edge. No position check can cause travel by itself.
 typedef struct {int from,x,y,to,u,v,dir;const char *label;} Passage;
 static const Passage doors[]={
- {4,320,421,5,160,209,2,"Leave for the high gallery"},
- {5,160,132,4,320,346,0,"June's quarters"},
+ {4,320,421,17,123,210,2,"Down to the Brass Hart"},
+ {5,160,132,24,320,333,0,"Castle infirmary"},
  {5,736,132,6,336,383,0,"Royal archives"},
  {6,336,453,5,736,211,2,"Leave for the high gallery"},
  {5,448,404,12,448,231,2,"Descend to the Crown landing"},
@@ -34,7 +34,7 @@ static const Passage doors[]={
  {15,320,422,10,529,782,2,"Return to Aster"},
  {10,874,701,16,320,333,0,"Enter Silk House"},
  {16,320,422,10,874,782,2,"Return to Aster"},
- {10,1370,701,17,320,333,0,"Enter The Brass Hart Inn"},
+ {10,1370,701,17,320,333,0,"Brass Hart   /   4 copper"},
  {17,320,422,10,1370,782,2,"Return to Aster"},
  {10,1644,701,18,320,333,0,"Enter West Armoury"},
  {18,320,422,10,1644,782,2,"Return to Aster"},
@@ -44,15 +44,15 @@ static const Passage doors[]={
  {20,320,422,2,481,782,2,"Return to Mondu"},
  {2,630,701,21,320,333,0,"Enter Wool & Linen"},
  {21,320,422,2,630,782,2,"Return to Mondu"},
- {2,902,701,22,320,333,0,"Enter The Bell Inn"},
+ {2,902,701,22,320,333,0,"Bell Inn   /   2 copper"},
  {22,320,422,2,902,782,2,"Return to Mondu"},
  {2,1072,701,23,320,333,0,"Enter Oak & Iron"},
  {23,320,422,2,1072,782,2,"Return to Mondu"},
- {17,123,132,24,320,333,0,"Stag chamber"},
+ {17,123,132,4,320,346,0,"Rented attic"},
  {17,515,132,25,320,333,0,"Rose chamber"},
  {22,123,132,26,320,333,0,"Loft chamber"},
  {22,515,132,27,320,333,0,"Pilgrim chamber"},
- {24,320,422,17,123,210,2,"Brass Hart reception"},
+ {24,320,422,5,160,209,2,"High gallery"},
  {25,320,422,17,515,210,2,"Brass Hart reception"},
  {26,320,422,22,123,210,2,"Bell Inn reception"},
  {27,320,422,22,515,210,2,"Bell Inn reception"}
@@ -68,6 +68,7 @@ static int gateNear(){
 static int travel(int z){
  int i=gateNear();if(i<0||!key[ACT]||blade>0)return 0;
  Passage a=doors[i];
+ if((z==10&&a.to==17)||(z==2&&a.to==22)){talk(a.to==17?930:931);return 1;}
  if(z==0&&g.guard==1){say("Finish the lesson with Sir Alden");return 1;}
  if(z==11&&a.to==1&&g.pass!=3){say(g.pass==1?"Speak with Hugh by the gate":"Show your writ to Captain Brann");return 1;}
  if(z==2&&a.to==3&&g.mission<3){say("Hear Chief Kirodu by the village well first");return 1;}

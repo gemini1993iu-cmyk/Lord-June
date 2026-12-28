@@ -3,7 +3,7 @@ static int tending,naming;
 static char draft[16],answer[96];
 static void tendOpen(int id){
  tending=petAt(id);menu=4;choice=naming=walking=0;answer[0]=0;
- if(tending<0)sound(15,.2);
+ if(tending<0){strcpy(answer,g.zone==13?"I feed the watch horses. A copper buys a scoop.":g.zone==10?"Let them smell the apples on your hand. One copper.":"A scoop for a copper. Keep the grain dry.");sound(15,.2);}
  else animalCall(tending,APPROACH);
  if(id==67&&g.pin==2)strcpy(answer,"The pin holds fast. The bay is ready.");
 }
@@ -36,9 +36,9 @@ static void tendInput(){
  if(i<0){
   Item a=item(APPLE+choice);
   if(g.feed[choice]>=9)strcpy(answer,"Nine portions will fill your pouch.");
-  else if(g.gold<a.cost)strcpy(answer,"You have too little gold.");
+  else if(g.copper<a.cost)strcpy(answer,"You have too little coin.");
   else{
-   g.gold-=a.cost;g.feed[choice]++;save(1);sound(39,.24);
+   g.copper-=a.cost;g.feed[choice]++;save(1);sound(39,.24);
    sprintf(answer,"Packed %s    /    %d in your pouch",a.name,g.feed[choice]);
   }
  }else if(choice==0){
@@ -74,8 +74,8 @@ static void tendDraw(){
  }
  if(shop){
   icon(stock[APPLE+choice].art,373,288,95);
-  sprintf(b,"%d gold",g.gold);center(2,373,373,b,GOLD);
-  center(11,373,406,"1 gold per portion",SILVER);
+  sprintf(b,"%s",money(g.copper));center(2,373,373,b,GOLD);
+  center(11,373,406,"1 copper per portion",SILVER);
  }else{
   Img a=animals[i];int fw=a.w/life[i][3],w=154*fw/hi(fw,a.h),h=154*a.h/hi(fw,a.h);
   oval(372,350,w*.4,9,INK,161);

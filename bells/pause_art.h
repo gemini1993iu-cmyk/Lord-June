@@ -169,7 +169,7 @@ static void details(){
   if(pm.status[slot]!=1){sideText(x,y,pm.status[slot]?"The record cannot be read.":"This page is still blank.",MILK);return;}
   Save s=pm.record[slot];
   sprintf(b,"Chapter %s    /    %s",s.zone>=34?"II":"I",areaName(s.zone));sideText(x,y,b,MILK);
-  sprintf(b,"June    %d / %d health        Gold    %d",s.hp,s.maxhp,s.gold);sideText(x,y+42,b,GOLD);
+  sprintf(b,"June    %d / %d health        %s",s.hp,s.maxhp,money(s.copper));sideText(x,y+42,b,GOLD);
   wrap(17,x,y+92,s.zone>=34?s.finished?"The Gate of Morada remains shut.":"Follow the herd into the depths.":s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":"Answer the King's summons.",410,27,MILK,1);
  }else if(p==P_SETTINGS){
   controlsArt();
@@ -177,7 +177,7 @@ static void details(){
   const char *objective=g.zone>=34?"The Descent    /    J for cave chart":g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":"Answer the King's summons.";
   sideText(x,y,objective,GOLD);
   wrap(17,x,y+42,goal(),432,27,MILK,1);
-  sprintf(b,"June   %d/%d HP   /   %d cordials   /   %d gold",g.hp,g.maxhp,g.potion,g.gold);sideText(x,y+122,b,MILK);
+  sprintf(b,"June   %d/%d HP   /   %d cordials   /   %s",g.hp,g.maxhp,g.potion,money(g.copper));sideText(x,y+122,b,MILK);
  }else if(r==1){
   const char *errands[]={g.page==3?"Charter restored":g.page==2?"Return the leaf to the archivist":g.page?"Seek the leaf in the kitchen":"Visit the archivist",g.warningSent==2?"Captain warned":g.warningSent?"Warn Brann at the gate":"Speak to the cook",g.pin==2?"Wheel repaired":g.pin?"Bring the pin to Edrin in the market":"Seek the castle smith",g.song==2?"The silver reed":g.song?"Play the chapel prayer":"Visit the chapel",g.vigil==2?"Vigil kept at the well":g.vigil?"Bring the token to Mondu well":""};
   const char *giver[]={"Orin","Bess","Hobb","Linnet","Iven"};

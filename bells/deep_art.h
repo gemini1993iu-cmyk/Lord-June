@@ -148,7 +148,7 @@ static void deepHud(int i){
   text(2,572,200,j==1?"Unknown script":j==2?b->find:b->secret,GOLD);
   wrap(1,572,253,j==1?b->etching:j==2?b->body:b->hidden,477,30,MILK,1);
   if(j==1&&(g.solved>>i&1))text(1,572,456,b->word,hue[i]);
-  if(j==3)text(0,572,452,g.hoard==63?"All six recovered   /   Vitality restored":"Cache found   /   Gold and healing",MINT);
+  if(j==3)text(0,572,452,g.hoard==63?"All six recovered   /   Vitality restored":"Cache found   /   Copper and healing",MINT);
   text(0,572,496,"E    Close        J    Chart after closing",SILVER);return;
  }
  if(menu==DECIPHER){

@@ -29,6 +29,7 @@ static void pointControl(int x,int y,int click){
   key[ACT]=1;return;
  }
  if(mode!=GAME)return;
+ if(atCounter()||viewCargo()){if(click)counterPoint(x,y);return;}
  if(menu>=8&&click){deepClick(x,y);return;}
  if(menu==1){if(!key[ACT])pausePoint(x,y,click);return;}
  if(!click)return;

@@ -57,8 +57,8 @@ static void remember(int i){
  int k=groupId(i),award=i<24&&unlocked(k)?8:0;
  if(i>=24&&i%4==3)award=12;
  if(fullBook()){award+=48;g.hp=g.maxhp;g.potion=3;}
- g.gold=lo(9999,g.gold+award);
- if(award)sprintf(whisper,"+%d gold     /     %s",award,fullBook()?"The eighth voice    /    Try the white rug":i<24?"Four outer secrets found":gifts[k]);
+ g.copper=lo(9999,g.copper+award);
+ if(award)sprintf(whisper,"+%d copper     /     %s",award,fullBook()?"The eighth voice    /    Try the white rug":i<24?"Four outer secrets found":gifts[k]);
  else sprintf(whisper,"Kept in the book     /     %d of 48",traceCount());
  sound(award?46:15,award?.36:.19);save(1);
 }
@@ -269,7 +269,7 @@ static void traceDraw(){
   const char *laws[]={"Awaiting a choice","Keep the bell","Cut the rope","Share the watch"};
   if(leaf==5&&sealed(leaf))sprintf(b,"The ford    /    %s",laws[g.bellLaw]);
   else if(sealed(leaf))sprintf(b,"June    /    %s",gifts[leaf]);
-  else strcpy(b,unlocked(leaf)?"June earned 8 gold for this door":"Four outer finds earn June 8 gold");
+  else strcpy(b,unlocked(leaf)?"June earned 8 copper for this door":"Four outer finds earn June 8 copper");
   title(0,790,514,b,GOLD);
   rule(576,543,435);
   title(0,240,576,"Left    Previous door",CREAM);

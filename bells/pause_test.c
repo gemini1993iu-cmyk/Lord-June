@@ -43,13 +43,13 @@ static void checkPause(){
  frame(TAB);point(SETTINGS);frame(LEFT);assert(volume[0]==3);
  point(3);assert(muted);point(3);point(4);assert(!muted&&requestScreen);requestScreen=0;
  point(6);assert(pm.panel==P_HOME);point(WRITE);
- for(int i=0;i<3;i++){g.gold=23+i;point(i);assert(pm.status[i+1]==1&&pm.record[i+1].gold==23+i);}
- g.gold=87;point(0);assert(pm.panel==P_CONFIRM);frame(ACT);assert(pm.panel==P_WRITE&&pm.record[1].gold==23);
- point(0);point(1);assert(pm.record[1].gold==87);
- frame(ESC);point(READ);point(2);assert(pm.panel==P_CONFIRM);frame(ESC);assert(pm.panel==P_READ&&g.gold==87);
- point(2);point(1);assert(!menu&&g.gold==24&&g.zone==1);
- Save check;assert(readRecord(0,&check)==1&&check.gold==24);
- testRecords[3].zone=400;frame(TAB);point(READ);point(3);assert(pm.panel==P_READ&&pm.status[3]<0&&g.gold==24);
+ for(int i=0;i<3;i++){g.copper=23+i;point(i);assert(pm.status[i+1]==1&&pm.record[i+1].copper==23+i);}
+ g.copper=87;point(0);assert(pm.panel==P_CONFIRM);frame(ACT);assert(pm.panel==P_WRITE&&pm.record[1].copper==23);
+ point(0);point(1);assert(pm.record[1].copper==87);
+ frame(ESC);point(READ);point(2);assert(pm.panel==P_CONFIRM);frame(ESC);assert(pm.panel==P_READ&&g.copper==87);
+ point(2);point(1);assert(!menu&&g.copper==24&&g.zone==1);
+ Save check;assert(readRecord(0,&check)==1&&check.copper==24);
+ testRecords[3].zone=400;frame(TAB);point(READ);point(3);assert(pm.panel==P_READ&&pm.status[3]<0&&g.copper==24);
  frame(ESC);point(TITLE_SCREEN);assert(pm.panel==P_CONFIRM);frame(ACT);assert(mode==GAME&&menu==1);
  point(TITLE_SCREEN);point(1);assert(mode==TALE&&hasSave);frame(ACT);assert(mode==GAME);
  zone(1,936,305,3);fade=0;talk(701);choice=2;next();assert(duel==18);

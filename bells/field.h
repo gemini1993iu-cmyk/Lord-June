@@ -1,9 +1,7 @@
 static void instruments(){
- char money[32];sprintf(money,"%d",g.gold);
  bubbleRound(728,13,402,54,14,0x0d1522,227);
- center(0,782,40,"Lord June",MILK);
- icon(5,858,40,28);char life[28];sprintf(life,"%d / %d",g.hp,g.maxhp);text(1,882,40,life,MILK);
- icon(6,970,40,30);text(1,994,40,money,GOLD);
+ icon(5,754,40,27);char life[28];sprintf(life,"%d / %d",g.hp,g.maxhp);text(11,776,40,life,MILK);
+ wallet(858,40,72,24);
  icon(0,1082,40,28);text(0,1102,40,((char*[]){"0","1","2","3"})[g.potion],CREAM);
  // A fixed lubber mark frames a heading-up dial, with upright letters on the rim.
  int x=1065,y=560,r=72;
@@ -42,12 +40,14 @@ static int reading(){
  if(n>=37&&n<=46){
   int k=(n-37)%5;
   box(0,0,W,H,INK,144);ribbon(256,143,640,352,250);
-  title(3,576,189,places[g.zone],GOLD);icon(ware[k],576,262,83);
-  title(1,576,334,offer[k],CREAM);
-  char b[50];sprintf(b,"Buy for %d gold",cost[k]);
+  title(3,576,189,places[g.zone],GOLD);
+  if(k==3||dialog>41)showArt(lots[(dialog-37)*64+(k==3?(dialog==40?1:12):k==0?18:38)],576,264,89);
+  else icon(ware[k],576,262,83);
+  title(1,576,334,n==42?"Rose cordial   /   Q to drink":n==45?"Roast supper   /   full health":n==40?"Hot bread and curds   /   full health":offer[k],CREAM);
+  char b[50];sprintf(b,"Buy for %d copper",retailPrice(k));
   for(int i=0;i<2;i++)title(1,576,395+i*36,i?"Leave":b,i==choice?GOLD:SILVER);
   answerArea(345,378,462,35);answerArea(345,414,462,35);
-  diamond(460,395+choice*36,6,GOLD);return 1;
+  wallet(498,462,79,23);return 1;
  }
  if(n==62||n==63){
   ex=16;head=places[g.zone];body=n==62?"A sprig of wild rose lies between the sheets. For a few hours, no bells.":"Someone has scratched a name into the bedpost, then cut it away. Sleep comes late.";
@@ -58,7 +58,7 @@ static int reading(){
    "A blue flame burns under the copper. The steam smells of winter mint.",
    "A line of horseshoe nails cools in the ash. One is bent into a ring.",
    "The dyer keeps a strand of each colour, knotted in the order of the seasons.",
-   "The sheets are warm. A stone from the hearth lies beneath the coverlet.",
+   "The surgeon binds my wounds and sends me back to the gallery. These beds are for the wounded watch.",
    "Crown marks on the blades. Every last one is bound for the east gate.",
    "A bitter brew of willow bark. Enough here for a dozen sleepless herders.",
    "Red clay clings to the horn of the anvil. The same clay lies on the forest road.",
@@ -69,13 +69,14 @@ static int reading(){
  }else switch(n){
  case SIGN:head="By order of Kirodu";body="Cave of Lorkarada, north beyond the fields.\nNo herd shall graze upon the hill.";break;
  case ROAD:head="East to Mondu";body="Lost, a brown calf called Clover.\nBring word to Mara at the cattle shed.";break;
- case 27:head="A warning";body="If I come to the door after midnight, ask which hand bears the scar.\n\n          Lord June";break;
+ case 27:head="A warning";body="If I come to the door after midnight, ask which hand bears the scar.\n\n          June";break;
  case 33:head="Royal decree";body="Seal the ford at dusk. Record the missing. Bury no body without a name.\n\n          The King";break;
  case 49:head="The smith's order";body="One axle pin for Edrin. No charge.\nKeep a sample of the red clay on the wheel.";break;
  case 30:head="At the Ford";body="D     F sharp     A     E";margin="Press P in the chapel to play the bells. Try 1, 3, 5, 2.";break;
  case 31:head="Burial roll";body="Seven crossed alive. The eighth held the ford until the water took him.";margin="His silver token lies between two lamps in Aster market. Lower it into the well at Mondu.";break;
  case 48:head="Spring tally";body="Mondu paid no cattle tithe this week. The collector found the pens locked from within.";margin="Send no man alone. The dogs refuse the road after dusk.";break;
- case 47:head="The royal clock";ex=0;body="At the sixth bell the east gate opens. At dusk the watch changes hands.";break;
+ case 47:head="The Brass Hart";body="June, hired tracker\nThree days at one silver a day.\nAttic and fire, four copper paid.\nBalance, two silver and eight copper.";break;
+ case 895:head="The attic bed";ex=16;body="The floorboards creak below me. Ansel is setting the bolts. For a few hours, the city leaves me in peace.";break;
  case 28:head="The charter leaf";ex=1;break;
  case 29:case 829:head="The ferryman's coin";item=6;break;
  case 32:head="A broken blade";item=22;break;
@@ -92,7 +93,12 @@ static int reading(){
  default:return 0;
  }
  box(0,0,W,H,0x060d18,193);
- if(margin){
+ if(n==47){
+  sprite(vellum,189,73,772,471,0,0,vellum.w,vellum.h,0,0);
+  center(10,576,172,head,0x722412);wrap(9,344,241,body,502,42,0x341b11,1);
+  showArt(exhibit[0],902,363,233);
+  int px=902+12*sin(now*3.14);line(902,346,px,419,0xbb8945,4);oval(px,419,8,9,GOLD,255);
+ }else if(margin){
   sprite(codex,133,80,886,459,0,0,codex.w,codex.h,0,0);
   center(10,363,174,head,0x782612);center(10,785,174,"In the margin",0x782612);
   wrap(9,219,242,body,288,32,0x381c10,1);

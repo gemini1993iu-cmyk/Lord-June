@@ -1,10 +1,18 @@
 # The Legend of Lord June
 
-## The Descent · Build 5.4.0 · Chapters I and II
+## A Day’s Pay · Build 5.5.0 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Ember.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD540.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](release/Guild.mp4) · [**Watch the prologue**](release/Build3-Prologue.mp4) · [**Handoff, media and tests**](notes/BUILD550.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.4.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.5.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+
+**Begin the tale** to start as June, a tracker renting the attic at the Brass Hart. Inspect the bill at the clock. The first night is paid. On later visits, pay four copper at the street door in Aster or two at the Bell in Mondu. Take the south stairs through the taproom, then go north to the main road and head west to the castle. Climb one flight and take the west door.
+
+**Money and work** · Twelve copper make one silver. Twenty silver make one gold. Ask a shopkeeper for work and deliver the sealed parcel to the named counter for a silver. Press **I**, then **P** for your trade bag. Each shop has 64 distinct lots. Use **1–4** to browse, **E** to confirm and **Tab** to switch to your goods. Sell at the corresponding shop in the other town. For usable gear, choose the smith or armourer’s equipment service.
+
+[Player guide and developer handoff](notes/BUILD550.md) · [Previous combat preview](release/Ember.mp4)
+
+![The Brass Hart](tools/art/tavern550.webp)
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -22,7 +30,7 @@ Continue a Chapter I save and choose **Descend** at the cave above Mondu. To sta
 
 **Chart** · Press **J** to read the six new cutaway maps. Each shows the paths of one floor projected onto a tiered stone cutaway. Small red diamonds reveal nearby patrols in sight. The blue-green star marks June. Four of the twelve coffers now contain weapons as well as the notes.
 
-**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, gold and a cordial if you have room. Each minion you kill adds two gold, up to twelve. Leave and return to reset the guardian encounter. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
+**Loot and rematches** · Press **E** over the fallen guardian’s pack for gear, copper and a cordial if you have room. Each minion you kill adds two copper, up to twelve. Leave and return to reset the guardian encounter. Press **E** by its den to fight again. You keep solved doors and earn the experience for each guardian once.
 
 ![June faces Agaroth in Lorkarada](tools/art/chain540.webp)
 
@@ -44,7 +52,7 @@ Read the four portraits in the High Gallery. Speak to Bess about the death roll.
 
 ### First morning in Aster
 
-Walk south to the stairs and press **E**. Cross the upper gallery to the south flight and descend to floor II. The King waits through the west door. After the audience, find Sir Alden down the carpet and strike with Space, parry with F, then strike again. The next flight descends to the kitchen and forge. Take the south steps to market and follow the road east. Brann needs the writ. Hugh needs your word.
+Walk south to the stairs and press **E**. Leave the Brass Hart and follow the main road west. Climb the north stairs in the lower court. The King waits through the west door. After the audience, find Sir Alden down the carpet and strike with Space, parry with F, then strike again. The next flight descends to the kitchen and forge. Take the south steps to market and follow the road east. Brann needs the writ. Hugh needs your word.
 
 | Keys | Action |
 |---|---|
@@ -54,7 +62,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 | I | Open the inventory. Move with arrows or click a tile. Press E to equip, stow or consume |
 | 1 to 7 or Tab in inventory | Choose an item group |
 | B | Fire an equipped bow. In a lair you can select a target with C or the mouse |
-| Space in inventory | Add an edge rune to a bought or forged weapon for six gold |
+| Space in inventory | Add an edge rune to a bought or forged weapon for six copper |
 | P | Chapel bells. Use 1 through 0 to play, E for a rest and Space for playback |
 | Backspace, Left, Right | Remove the last beat or change the tempo in the chapel |
 | E or Enter | Talk, examine, use stairs, enter or leave |
@@ -69,7 +77,7 @@ Walk south to the stairs and press **E**. Cross the upper gallery to the south f
 
 Choose **Journal** in the pause menu for the chapter objective, errands and clues. Select a row with the mouse or the arrows and Enter. The **Save** screen has three manual slots. **Load** can restore a slot or the autosave. **Retry** replaces Save in combat. Use Esc to go back or Tab to resume.
 
-Build 5.4.0 reads saves from 2.6 through Build 5.3.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.2.0 saves.
+Build 5.5.0 reads saves from 2.6 through Build 5.4.0 and records friends, rewards, discoveries, animal names and food. Both inns have two guest rooms beyond reception. Use E at the shop doors south of the main road in both towns. Entering Lorkarada starts Chapter II. The southern landing returns you to the previous floor. Keep a backup before upgrading. Earlier builds cannot read new 5.5.0 saves.
 
 ### Using a repository checkout
 

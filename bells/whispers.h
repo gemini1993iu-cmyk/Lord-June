@@ -11,7 +11,7 @@ static const Trace thresholds[]={
 };
 static const Trace traces[]={
  // The household
- {4,151,346,"The moth in the rug","Quarters  /  White fur","A green moth eats six neat holes in the hide. Beneath it, a child's drawing of a flower. I drew it to keep bad dreams out. Why has someone drawn a door inside it?"},
+ {4,151,346,"The moth in the rug","Brass Hart attic  /  White fur","A green moth eats six neat holes in the hide. Beneath it, a child's drawing of a flower. I drew it to keep bad dreams out. Why has someone drawn a door inside it?"},
  {5,105,320,"An axe for a king","Gallery  /  West bench","Someone has cut a tiny axe under the seat. Below it, in a fine royal hand, 'Oren was here.' A smaller hand adds, 'Oren shall pay for the bench.'"},
  {12,711,301,"Honey on a hinge","Landing  /  East end of the runner","A pot of honey keeps the hinge quiet. A page has been slipping out at night. His wet prints go up to the archives. None come back."},
  {0,190,486,"The little king","Hall  /  West bench","A doll carved from a wine cork. It wears my father's face. Pull the thread and its mouth opens. 'June, let me in.' My father never called me June. To him I was always Pip."},

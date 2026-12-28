@@ -1,7 +1,7 @@
-case 90:S(16,"A barefoot herder came by night, Lord June. The King bids you attend him.","Tell His Grace I am on my way.","Is the herder hurt?");
+case 90:S(16,"June, wake up. A herder came barefoot to the castle last night. The King needs a tracker. He asked for you.","Tell His Grace I am on my way.","Is the herder hurt?");
 case 91:S(16,"She wore through both shoes on the road. I lent her mine for the way home. Her soles were split to the bone.");
-case 92:S(16,"Take the south stair down one floor. The King holds court through the west door.");
-case 16:S(16,"Six petals on the stones, my lord. Look by the east shelves in the archives. Press J to see what I have marked.");
+case 92:S(16,"Leave the Hart and go north. Follow the main road west to court. Up one flight, then the west door.");
+case 16:S(16,"Six petals on the stones, June. Look by the east shelves in the archives. Press J to see what I have marked.");
 case 17:
  if(g.page==2)S(17,"Aye, that is the leaf! Look here. A cattle road ran under the village square. The entrance lay beneath a well.");
  if(g.page)S(17,"Search the long table in the kitchen. Look for the seal of Mondu among the orders for the fire.");
@@ -20,7 +20,7 @@ case 20:
  S(20,"Edrin's cart shed a wheel again. I have forged a new pin. Aye, that is the third this week.","I shall take it to him in the market.","What breaks so many pins?");
 case 822:S(20,"He drives the old cattle road. There are holes in that road deep enough to drown a horse.");
 case 21:
- if(g.pin==1)S(21,"A pin from the forge! Now I can leave before dark. Take my flask. And listen, my lord. The road rings hollow east of the spring.");
+ if(g.pin==1)S(21,"A pin from the forge! Now I can leave before dark. Take my flask. And listen, June. The road rings hollow east of the spring.");
  if(g.pin)S(21,"Three wheels lost in a week. I shall take the high road from now on.");
  S(21,"Stuck here until the smith sends a wheel pin. Would you call in at the castle forge for me?");
 case 22:
@@ -28,21 +28,21 @@ case 22:
  if(g.pass&1)S(22,(g.pass&2)?"The road lies open. Go east and keep to the path.":"Ask my brother for the road word. He stands farther east.");
  if(!g.mission)S(22,"No one leaves without a royal writ. The King holds court in the west hall on the middle floor.");
  if(g.guard!=2)S(22,"Sir Alden must see you in the King's Hall. He trains every rider before they cross the wood.");
- S(22,"Your writ, my lord. A man in a red hood passed here at dawn with an empty cart. Writ or no, I should have stopped him.","Show the King's seal.","What made you doubt him?");
+ S(22,"Your writ, June. A man in a red hood passed here at dawn with an empty cart. Writ or no, I should have stopped him.","Show the King's seal.","What made you doubt him?");
 case 823:S(22,"He sang a woman's song. After he passed, I heard the very same song beneath my feet.");
 case 824:S(22,"The seal is good. Ask my brother Hugh by the last pillar for the road word.");
 case 23:
  if(!(g.pass&1))S(23,"Captain Brann must see your writ first. He stands west of me.");
- if(g.pass&2)S(23,g.word==1?"The bell. Good. I knew you by your voice, but I gave my word to ask.":"The ferryman. Well remembered, my lord. I have kept your word safe.");
+ if(g.pass&2)S(23,g.word==1?"The bell. Good. I knew you by your voice, but I gave my word to ask.":"The ferryman. Well remembered, June. I have kept your word safe.");
  S(23,"A beast at the gate once spoke with my own voice. Since then each traveller chooses a word for his return. What will yours be?","The bell.","The ferryman.");
 case 825:S(23,g.word==1?"The bell, then. Should a second June come calling, I shall ask him what rings at dusk.":"The ferryman. My mother sang of him. I shall remember. The gate is open.");
 case 24:
  if(g.ballad)S(24,"My mother taught me the last verse in Mondu. The children there still sing it at the well.");
- S(24,"Two songs survived the siege, my lord. One was banned by the Crown. The other is sung at the well.","Sing the forbidden verse.","Sing me the truth.");
+ S(24,"Two songs survived the siege, June. One was banned by the Crown. The other is sung at the well.","Sing the forbidden verse.","Sing me the truth.");
 case 826:S(24,"When the tide ran black, the prince came back. He tapped on the lid of a sailor's chest. His mother knew him by his ring.");
 case 827:S(24,"The eighth man could have crossed the ford. He chose to hold the line. The seven lived to tell his tale. No stone shall bear his name.");
-case 25:S(25,"The archives lie east of your chambers. One floor down, the King's Hall faces the chapel. The smith and the cook share the lower court.","And the capital?","My thanks.");
-case 828:S(25,"Take both flights down, my lord. South of the lower court, the steps open onto Aster market.");
+case 25:S(25,"The archives lie east of the infirmary. One floor down, the King's Hall faces the chapel. The smith and the cook share the lower court.","And the capital?","My thanks.");
+case 828:S(25,"Take both flights down, June. South of the lower court, the steps open onto Aster market.");
 case 26:S(26,"One of my messengers returned from Mondu without his horse. The poor beast would go no farther than the wood.");
 case 27:S(0,"A note in my own hand. The ink is barely dry. I have no memory of writing it.");
 case 28:S(0,g.page>=2?"A cut binding thread. The seal is safely in my keeping.":"The missing leaf. Someone marked the wells of Mondu in red ink, then struck a line through every house above them.");

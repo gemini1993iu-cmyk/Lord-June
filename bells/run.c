@@ -86,7 +86,7 @@ static void story(){
  finish(0,0);
  speak(47,445,166);waitfor(1.3);press(ACT,.25);
  speak(27,440,246);waitfor(1.6);press(ACT,.25);
- cross(5,320,394);ss(202);walk(441,270);ss(224);
+ cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);cross(12,448,171);cross(5,448,171);ss(202);walk(441,270);ss(224);
  cross(12,448,391);ss(225);cross(0,176,159);
  walk(336,254);ss(203);walk(350,220);speak(KING,350,220);finish(0,0);assert(g.mission);
  speak(GUARD,352,423);finish(0,0);assert(g.guard==1);waitfor(.32);
@@ -95,12 +95,12 @@ static void story(){
  cross(12,352,556);walk(452,283);cross(13,448,439);ss(206);
  cross(10,448,413);walk(341,324);ss(207);
  walk(335,745);cross(15,529,742);
- speak(38,320,260);waitfor(.6);press(RIGHT,.3);press(DOWN,.2);press(RIGHT,.3);press(DOWN,.3);press(RIGHT,1.15);ss(723);
+ speak(38,320,260);press(ACT,.25);waitfor(.6);press(RIGHT,.3);press(DOWN,.2);press(RIGHT,.3);press(DOWN,.3);press(RIGHT,1.15);ss(723);
  press(ACT,.75);assert(fitted(HAND)==CUSTOM);
 
  speak(53,505,302);waitfor(1.5);press(ACT,.2);
  cross(10,320,401);walk(1034,754);ss(726);
- cross(18,1644,742);speak(41,320,260);press(RIGHT,1.35);ss(724);press(ACT,.65);assert(fitted(BOW)==SHORTBOW);
+ cross(18,1644,742);speak(41,320,260);press(ACT,.25);press(RIGHT,1.35);ss(724);press(ACT,.65);assert(fitted(BOW)==SHORTBOW);
  press(ESC,.15);press(PACK,.25);press(RIGHT,1.4);ss(725);press(PACK,.25);
  cross(10,320,401);walk(1034,754);walk(1034,328);walk(913,325);ss(226);
  if(!movie){speak(21,1158,341);finish(0,0);}
@@ -123,7 +123,7 @@ static void story(){
  fprintf(stderr,"PASS summons to cave, Chapter II and Continue\n");
 }
 static void errands(){
- play(1);waitfor(1.4);finish(0,0);cross(5,320,392);
+ play(1);waitfor(1.4);finish(0,0);cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);cross(12,448,171);cross(5,448,171);
  cross(6,733,163);speak(17,353,270);finish(0,0);assert(g.page==1);
  cross(5,336,434);cross(12,446,390);
  cross(7,720,159);speak(18,367,268);press(ACT,3.6);assert(dialog==819);
