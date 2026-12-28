@@ -31,7 +31,7 @@ def art(files):
     return images
 m=json.loads(Path('release/manifest.json').read_text())
 old=packed('5.4.0','d7d36362fd62aca04f36f0443134d0f75fa50d86cc181f5da2048625a7fd8d72',682816)
-new=packed('5.5.0',m['sha256'],m['pack']['offset'])
+new=packed('5.6.0',m['sha256'],m['pack']['offset'])
 assert len(new)>=len(old)*2 and not set(old)-set(new)
 before=set(art(old).values())
 db=art(new)

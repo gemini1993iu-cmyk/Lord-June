@@ -24,7 +24,7 @@ static int exists(char *path){
  return GetFileAttributesExA(path,GetFileExInfoStandard,&d)&&d.nFileSizeLow>200;
 }
 int main(){
- char dir[512],cmd[]="out\\Lord-June-Build-5.5.0.exe";
+ char dir[512],cmd[]="out\\Lord-June-Build-5.6.0.exe";
  GetFullPathNameA("out\\smoke-saves",395,dir,NULL);sprintf(dir+strlen(dir),"-%lu",GetTickCount());
  if(!CreateDirectoryA(dir,NULL)||!SetEnvironmentVariableA("LOCALAPPDATA",dir))return 3;
  char automatic[700],manual[700];

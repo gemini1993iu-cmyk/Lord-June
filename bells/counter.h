@@ -137,10 +137,5 @@ static void counterPoint(int x,int y){
    if(sheet==STOCK)cursorLot=cursorLot/16*16+j;else bagSlot=j;
    confirmLot=0;reply[0]=0;
   }else if(x>=606&&x<=1006&&y>=484&&y<=544)key[ACT]=1;
- }else{
-  int y0=sheet==HELLO?321:414;
-  if(x>=433&&x<=1001&&y>=y0&&y<y0+(sheet==HELLO?5:2)*46){
-   choice=(y-y0)/46;key[ACT]=1;
-  }
  }
 }

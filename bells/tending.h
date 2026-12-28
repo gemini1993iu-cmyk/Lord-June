@@ -12,6 +12,7 @@ static void petType(int c){
  if(validPetLetter(c)&&n<15&&(c!=' '||(n&&draft[n-1]!=' '))){draft[n]=c;draft[n+1]=0;}
 }
 static void tendClick(int x,int y){
+ if(tending<0)return;
  if(x>=863&&x<=917&&y>104&&y<169){key[ESC]=1;return;}
  if(naming){if(x>=350&&x<805&&y>=352&&y<432)key[ACT]=1;return;}
  if(x>=488&&x<=885&&y>=221&&y<422){
@@ -31,9 +32,10 @@ static void tendInput(){
   }
   return;
  }
- cursor(3);
+ cursor(i<0?4:3);
  if(!key[ACT])return;
  if(i<0){
+  if(choice==3){menu=choice=0;return;}
   Item a=item(APPLE+choice);
   if(g.feed[choice]>=9)strcpy(answer,"Nine portions will fill your pouch.");
   else if(g.copper<a.cost)strcpy(answer,"You have too little coin.");
@@ -57,12 +59,14 @@ static void tendInput(){
   herd[i].rest=1.8;menu=choice=0;animalCall(i,GREET);
  }
 }
+static void feedConversation(void);
 static void tendDraw(){
- int i=tending,shop=i<0;
+ int i=tending;
+ if(i<0){feedConversation();return;}
  char b[128];
  box(0,0,W,H,0x0a0c15,153);
  ribbon(243,110,666,428,249);rule(576,192,289);
- title(6,576,155,shop?"The feed merchant":petTitle(i),GOLD);
+ title(6,576,155,petTitle(i),GOLD);
  center(12,882,139,"x",SILVER);
  if(naming){
   center(2,576,243,"What will you call this creature?",MILK);
@@ -72,11 +76,7 @@ static void tendDraw(){
   center(11,576,452,"Type up to 15 letters. Leave empty to reset.",SILVER);
   center(11,576,498,"Backspace    Erase      Esc    Cancel",MILK);return;
  }
- if(shop){
-  icon(stock[APPLE+choice].art,373,288,95);
-  sprintf(b,"%s",money(g.copper));center(2,373,373,b,GOLD);
-  center(11,373,406,"1 copper per portion",SILVER);
- }else{
+ {
   Img a=animals[i];int fw=a.w/life[i][3],w=154*fw/hi(fw,a.h),h=154*a.h/hi(fw,a.h);
   oval(372,350,w*.4,9,INK,161);
   sprite(a,372-w/2,350-h,w,h,petFrame(i)*fw,0,fw,a.h,!pens[i].facesRight,0);
@@ -84,16 +84,15 @@ static void tendDraw(){
   sprintf(b,"Fed %d times",g.meals[i]);center(11,372,407,b,SILVER);
  }
  for(int j=0;j<3;j++){
-  int y=251+67*j,k=shop?j:pens[i].food-APPLE,sel=j==choice;
+  int y=251+67*j,k=pens[i].food-APPLE,sel=j==choice;
   box(488,y-29,386,58,sel?0x714430:0x17222a,236);
   if(sel){box(488,y-29,4,58,GOLD,255);diamond(509,y,5,GOLD);}
-  if(shop||j==0){
+  if(j==0){
    Item a=item(APPLE+k);icon(a.art,548,y,34);
-   sprintf(b,"%s%s   x%d",shop?"":"Feed  ",a.name,g.feed[k]);
+   sprintf(b,"Feed  %s   x%d",a.name,g.feed[k]);
    text(12,577,y,b,sel?GOLD:MILK);
   }else text(2,535,y,j==1?(*g.petName[i]||pens[i].name?"Change name":"Give a name"):"Greet",sel?GOLD:MILK);
  }
- const char *forWhom[]={"For horses, cattle, sheep and pigs","For cats and hounds","For hens and wild birds"};
- center(11,576,454,*answer?answer:shop?forWhom[choice]:"Choose a way to greet the animal.",MINT);
+ center(11,576,454,*answer?answer:"Choose a way to greet the animal.",MINT);
  center(11,576,500,"Arrows    Choose       E    Select       Esc    Leave",MILK);
 }

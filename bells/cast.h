@@ -1,6 +1,6 @@
 // The portrait is the costume reference. Keep native LPC skin shading and
 // four directions. The two fighting actors retain the Bells action sheets.
-static Img folk[37];
+static Img folk[45];
 typedef struct {int id; U cloth,hair,cap,trim; int layers[20];} Costume;
 static const Costume wardrobe[]={
  // Cloth, hair, headwear and trim are dyed independently.
@@ -32,6 +32,14 @@ static const Costume wardrobe[]={
  {34,0x335875,0xcf9655,0x65402c,0x8e302f,{13,1,32,35,4,36,11,27,-1}},
  {35,0xb76d21,0xb6bcc2,0x342832,0xa97c3e,{13,1,32,35,4,37,12,40,-1}},
  {36,0x58717c,0x5e3b24,0x54616e,0x707283,{0,30,34,4,23,25,21,45,20,-1}},
+ {37,0x173659,0x54362b,0x1c455a,0xd8a14c,{28,0,31,34,4,24,10,5,41,42,27,19,-1}},
+ {38,0x305376,0x613620,0x6b7996,0xc88a4c,{0,30,34,4,23,25,21,45,20,-1}},
+ {39,0x47646b,0x783c25,0xe2d9c7,0xe1c79d,{28,1,32,35,4,37,11,27,-1}},
+ {40,0x7c2639,0x472812,0x655d63,0xc49c5b,{28,0,30,33,4,23,26,49,22,20,46,42,27,-1}},
+ {41,0x645339,0x573021,0xcbb59c,0xe1c9b2,{13,1,32,35,4,36,14,15,27,-1}},
+ {42,0x334354,0x8d4824,0x979692,0xc98e42,{0,30,33,4,23,49,39,24,19,-1}},
+ {43,0xd8d5c6,0xc28f53,0xc8bcb7,0x676c67,{28,1,32,35,4,36,14,47,27,-1}},
+ {44,0x69383d,0x472c1b,0xd9c6b5,0xc3b89d,{13,1,32,35,4,37,12,15,27,-1}},
 };
 static void dressCourt(void){
  Img layer[51];

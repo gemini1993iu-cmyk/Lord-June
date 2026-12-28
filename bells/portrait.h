@@ -1,8 +1,9 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 // Portraits are generic unit paintings. The ink and cloth palette are applied at draw time.
-static Img faces[27];
+static Img faces[45],scenery[9];
 static void loadPortraits(void){
  char name[32];
+ each(i,scenery){sprintf(name,"view%d.jpg",i);scenery[i]=load(name);}
  each(i,faces)if(i<=8||i>=16){
   sprintf(name,"face%d.png",i);
   faces[i]=load(name);
@@ -13,7 +14,11 @@ static const Crop framing[]={
  {481,50,566},{390,8,858},{462,0,682},{478,6,722},{454,20,666},
  {430,12,714},{486,0,696},{443,0,668},{440,0,691},
  [16]={539,0,653},{468,0,746},{423,0,740},{401,0,659},{362,128,727},
- {454,0,700},{504,0,767},{476,0,689},{470,0,647},{474,0,660},{529,89,670}
+ {454,0,700},{504,0,767},{476,0,689},{470,0,647},{474,0,660},{529,89,670},
+ {442,0,680},{551,40,680},{511,0,685},{493,25,694},
+ {484,195,662},{518,49,728},{593,54,704},{697,0,714},
+ {361,4,700},{355,75,700},{536,20,680},{373,0,690},{483,56,674},{608,0,730},
+ {455,98,680},{431,20,659},{432,65,715},{263,136,705}
 };
 static U inks(U c,int id,int active,int u,int v){
  int r=c>>16&255,g=c>>8&255,b=c&255;
@@ -27,26 +32,7 @@ static U inks(U c,int id,int active,int u,int v){
  }
  if(id==6&&r<115&&r>g+5){r=light*1.9;g=light*.60;b=light*.60;}
  float shade=active?1.06:.97;
- return rgb(6+((int)(r*shade)&~7),3+((int)(g*shade)&~7),9+((int)(b*shade)&~7));
-}
-static void portrait(int id,int right,int active){
- Img a=faces[id];if(!a.p)return;
- Crop c=framing[id];
- int height=right?388:(id==4||id==16||id==24)?402:434;
- int middle=right?W-159:id==1?115:148;
- int top=H-height+(active?0:6)+2*(int)roundf(sinf(now*2.1+id));
- float scale=c.extent*.001f*a.h/height;
- for(int j=0;j<height;j+=2){
-  int v=c.y*.001f*a.h+j*scale;
-  if(v>=a.h)break;
-  for(int i=right?middle-W:-middle;i<(right?middle:W-middle);i+=2){
-   int u=c.cx*.001f*a.w+i*scale;
-   if((unsigned)u>=a.w)continue;
-   U src=a.p[v*a.w+u];
-   if((src>>24)<122)continue;
-   rect(middle+(right?-i:i),top+j,2,2,inks(src,id,active,u,v));
-  }
- }
+ return rgb(3+r*shade,2+g*shade,4+b*shade);
 }
 // Two short box passes on a reduced buffer approximate shallow focus.
 static void defocus(void){

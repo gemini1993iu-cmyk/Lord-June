@@ -29,7 +29,14 @@ static void pointControl(int x,int y,int click){
   key[ACT]=1;return;
  }
  if(mode!=GAME)return;
- if(atCounter()||viewCargo()){if(click)counterPoint(x,y);return;}
+ if(viewCargo()||(atCounter()&&(sheet==STOCK||sheet==TRADE_BAG))){if(click)counterPoint(x,y);return;}
+ if((dialog||(menu==4&&tending<0))&&paintedDialog==dialog&&answerCount&&!key[ACT]){
+  for(int i=0;i<answerCount;i++){
+   AnswerRect a=answers[i];
+   if(x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h){choice=i;if(click)key[ACT]=1;return;}
+  }
+  return;
+ }
  if(menu>=8&&click){deepClick(x,y);return;}
  if(menu==1){if(!key[ACT])pausePoint(x,y,click);return;}
  if(!click)return;
@@ -64,10 +71,5 @@ static void pointControl(int x,int y,int click){
    key[((int[]){UP,LEFT,RIGHT,DOWN})[dx/w]]=1;
   return;
  }
- if(answerCount){
-  for(int i=0;i<answerCount;i++){
-   AnswerRect a=answers[i];
-   if(x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h){choice=i;key[ACT]=1;return;}
-  }
- }else key[ACT]=1;
+ if(!answerCount&&!atCounter())key[ACT]=1;
 }

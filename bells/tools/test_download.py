@@ -56,7 +56,7 @@ with sync_playwright() as pw:
         print(v.evaluate('v=>[v.duration,v.videoWidth]'))
     page.locator('.shot').first.click()
     page.keyboard.press('ArrowRight')
-    assert page.locator('#caption').inner_text()=='Maelin at the counter'
+    assert page.locator('#caption').inner_text()=='June’s rented attic'
     page.keyboard.press('Escape')
     page.set_viewport_size({'width':390,'height':824})
     assert page.evaluate('document.documentElement.scrollWidth<=390')

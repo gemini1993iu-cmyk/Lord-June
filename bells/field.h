@@ -4,7 +4,8 @@ static void instruments(){
  wallet(858,40,72,24);
  icon(0,1082,40,28);text(0,1102,40,((char*[]){"0","1","2","3"})[g.potion],CREAM);
  // A fixed lubber mark frames a heading-up dial, with upright letters on the rim.
- int x=1065,y=560,r=72;
+ // Keep the compass clear of June near a room's south-east corner.
+ int x=hudX(g.x)>946&&hudY(g.y)>469?87:1065,y=560,r=72;
  float cs=cosf(bearing),sn=sinf(bearing);
  oval(x+3,y+6,76,76,0x090e18,157);
  for(int v=-r;v<=r;v++)for(int u=-r;u<=r;u++){
@@ -39,15 +40,11 @@ static int reading(){
  int ex=-1,item=-1;
  if(n>=37&&n<=46){
   int k=(n-37)%5;
-  box(0,0,W,H,INK,144);ribbon(256,143,640,352,250);
-  title(3,576,189,places[g.zone],GOLD);
-  if(k==3||dialog>41)showArt(lots[(dialog-37)*64+(k==3?(dialog==40?1:12):k==0?18:38)],576,264,89);
-  else icon(ware[k],576,262,83);
-  title(1,576,334,n==42?"Rose cordial   /   Q to drink":n==45?"Roast supper   /   full health":n==40?"Hot bread and curds   /   full health":offer[k],CREAM);
   char b[50];sprintf(b,"Buy for %d copper",retailPrice(k));
-  for(int i=0;i<2;i++)title(1,576,395+i*36,i?"Leave":b,i==choice?GOLD:SILVER);
-  answerArea(345,378,462,35);answerArea(345,414,462,35);
-  wallet(498,462,79,23);return 1;
+  const char *opts[]={b,"Leave"};
+  const char *line=n==42?"Rose cordial. Drink it when you are hurt.":n==45?"A hot roast will put the strength back in you.":n==40?"Fresh bread and curds. A full meal will set you right.":offer[k];
+  conversation(merchantFace(),keepers[storeId].name,line,opts,2,reply[0]?reply:NULL);
+  wallet(46,51,78,24);return 1;
  }
  if(n==62||n==63){
   ex=16;head=places[g.zone];body=n==62?"A sprig of wild rose lies between the sheets. For a few hours, no bells.":"Someone has scratched a name into the bedpost, then cut it away. Sleep comes late.";
@@ -96,8 +93,7 @@ static int reading(){
  if(n==47){
   sprite(vellum,189,73,772,471,0,0,vellum.w,vellum.h,0,0);
   center(10,576,172,head,0x722412);wrap(9,344,241,body,502,42,0x341b11,1);
-  showArt(exhibit[0],902,363,233);
-  int px=902+12*sin(now*3.14);line(902,346,px,419,0xbb8945,4);oval(px,419,8,9,GOLD,255);
+  showArt(coins[1],898,301,88);showArt(coins[2],932,357,60);
  }else if(margin){
   sprite(codex,133,80,886,459,0,0,codex.w,codex.h,0,0);
   center(10,363,174,head,0x782612);center(10,785,174,"In the margin",0x782612);

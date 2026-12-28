@@ -19,6 +19,7 @@ static void fail(char *s,int t){
 // Breadth first path on the engine's 24 Hz walk lattice. Replay one key per
 // frame, without teleporting, switching maps, or bypassing collision checks.
 static int q[512*230],prev[512*230],seq[8192],offset[]={-512,512,-1,1};
+static int seek;
 static void walkRoute(int x,int y,int tries){
  float ox=g.x,oy=g.y,step=104.f/24;
  int root=roundf(ox/step)+512*(int)roundf(oy/step);
@@ -27,7 +28,12 @@ static void walkRoute(int x,int y,int tries){
  while(first<last){
   int cur=q[first++];float a=ox+(cur%512-root%512)*step,b=oy+(cur/512-root/512)*step;
   float score=dist(a,b,x,y);
-  if(score<best){best=score;goal=cur;if(best<3.1)break;}
+  if(seek&&score<60){
+   g.x=a;g.y=b;int ok=seek<0?gateNear()==-seek-1:gateNear()<0&&nearest()==seek&&nearestTrace()<0;
+   g.x=ox;g.y=oy;
+   if(ok){goal=cur;best=0;x=roundf(a);y=roundf(b);break;}
+  }
+  if(!seek&&score<best){best=score;goal=cur;if(best<3.1)break;}
   for(int i=0;i<4;i++){
    int dir=(abs(x-a)>=abs(y-b)?(int[]){2,3,0,1}:(int[]){0,1,2,3})[i];
    int next=cur+offset[dir];if(prev[next])continue;
@@ -81,12 +87,47 @@ static void fence(){
  if(dialog!=706||seen!=7)fail("duel",duel);
  finish(708,0);assert(g.toll==3&&g.clue&&g.judgment==1);
 }
+// Walk the same passages the player uses, in both directions. Do not
+// teleport between jobs or call the quest actions directly.
+static void approach(int id){
+ NPC a=obj[id];
+ while(g.zone!=a.z){
+  int path[40]={0},again=1;path[a.z]=-1;
+  while(again&&!path[g.zone]){
+   again=0;
+   each(i,doors)if(!path[doors[i].from]&&path[doors[i].to]){
+    path[doors[i].from]=i+1;again=1;
+   }
+  }
+  assert(path[g.zone]);int i=path[g.zone]-1;Passage d=doors[i];seek=-i-1;
+  walk(d.x,d.y);seek=0;press(ACT,.7);if(g.zone!=d.to)fail("household passage",d.to);
+ }
+ seek=id;walk(a.x,a.y);seek=0;
+ if(nearest()!=id)fail("household witness",id);
+ press(ACT,.13);if(dialog<OFFER_WORK)fail("work line",id);
+}
+static void household(){
+ approach(CHAMBERLAIN);
+ for(int i=0;i<15;i++){
+  assert(dialog==(i?NEXT_WORK:OFFER_WORK));press(ACT,.2);
+  assert(!dialog&&g.jobs==i&&g.duty==1&&!g.mission);
+  if(warrants[i].proof){approach(warrants[i].proof);assert(dialog==READ_PROOF);press(ACT,.1);assert(g.duty==3);}
+  approach(warrants[i].witness);assert(dialog==WEIGH_PROOF);
+  if(i%2)press(DOWN,.1);
+  press(ACT,.1);assert(g.duty==2);
+  int pay=g.copper;approach(CHAMBERLAIN);assert(dialog==REPORT_WORK);
+  press(ACT,.3);assert(g.jobs==i+1&&!g.duty&&g.copper>pay&&!g.mission);
+  Save copy;assert(readRecord(0,&copy)==1&&copy.jobs==i+1);
+ }
+ press(ACT,.3);assert(!dialog&&g.judgements==0x2aaa);
+ fprintf(stderr,"PASS 15 warrants, evidence, visits, wages, seals and audience\n");
+}
 static void story(){
  play(1);waitfor(.81);ss(201);waitfor(.55);assert(dialog==90);ss(200);
  finish(0,0);
  speak(47,445,166);waitfor(1.3);press(ACT,.25);
  speak(27,440,246);waitfor(1.6);press(ACT,.25);
- cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);cross(12,448,171);cross(5,448,171);ss(202);walk(441,270);ss(224);
+ cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);household();cross(12,448,171);cross(5,448,171);ss(202);walk(441,270);ss(224);
  cross(12,448,391);ss(225);cross(0,176,159);
  walk(336,254);ss(203);walk(350,220);speak(KING,350,220);finish(0,0);assert(g.mission);
  speak(GUARD,352,423);finish(0,0);assert(g.guard==1);waitfor(.32);
@@ -123,7 +164,7 @@ static void story(){
  fprintf(stderr,"PASS summons to cave, Chapter II and Continue\n");
 }
 static void errands(){
- play(1);waitfor(1.4);finish(0,0);cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);cross(12,448,171);cross(5,448,171);
+ play(1);g.jobs=15;waitfor(1.4);finish(0,0);cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);cross(12,448,171);cross(5,448,171);
  cross(6,733,163);speak(17,353,270);finish(0,0);assert(g.page==1);
  cross(5,336,434);cross(12,446,390);
  cross(7,720,159);speak(18,367,268);press(ACT,3.6);assert(dialog==819);
@@ -142,7 +183,7 @@ static void errands(){
  fprintf(stderr,"PASS kitchen, archive, forge, music, wheel pin, warning, ballad, return stair\n");
 }
 static void branches(){
- play(1);g.watch=1;talk(KING);finish(102,2);assert(g.potion==2);
+ play(1);g.watch=1;g.jobs=15;talk(KING);finish(102,2);assert(g.potion==2);
  zone(1,467,289,0);waitfor(.7);talk(SHRINE);finish(0,0);assert(g.shrine);
  zone(1,900,302,3);talk(TOLL);finish(701,1);assert(g.toll==2&&g.potion==1);
  g.toll=0;talk(TOLL);finish(701,2);g.hp=1;waitfor(6);assert(g.x==467&&dialog==707);finish(0,0);

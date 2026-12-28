@@ -25,7 +25,7 @@ new=unpack(root/'release')
 for k in ('people.png','steel.png','zone3.png','font0.png','font1.png','font6.png','bg0.jpg','cow.png'):
  assert new[k]==old[k],k
  print(k,hashlib.sha256(new[k]).hexdigest())
-assert len([k for k in new if k.startswith('face')])==20
+assert len([k for k in new if k.startswith('face')])==38
 assert len([k for k in new if k.startswith('leaf')])==8
 assert all(not k.endswith(('.tex','.bin')) for k in new)
 assert len([k for k in new if k.startswith('zone')])==40

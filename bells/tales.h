@@ -1,7 +1,7 @@
-case 90:S(16,"June, wake up. A herder came barefoot to the castle last night. The King needs a tracker. He asked for you.","Tell His Grace I am on my way.","Is the herder hurt?");
-case 91:S(16,"She wore through both shoes on the road. I lent her mine for the way home. Her soles were split to the bone.");
-case 92:S(16,"Leave the Hart and go north. Follow the main road west to court. Up one flight, then the west door.");
-case 16:S(16,"Six petals on the stones, June. Look by the east shelves in the archives. Press J to see what I have marked.");
+case 90:S(16,"June, there's work at the keep. The King's chamberlain wants a tracker who can keep his mouth shut. I told him you charge extra for that.","What sort of work?","Does he pay on time?");
+case 91:S(16,"At the end of every job. Fifteen seals in his book will earn you an audience with the King. I'd settle for a hot pie.");
+case 92:S(16,"Something odd about the night watch. Go down through the taproom and head north. Follow the road west to the lower court. Ask for Veyran.");
+case 16:S(16,"Veyran wears the blue coat. Look to the left of the broad stair in the lower court.");
 case 17:
  if(g.page==2)S(17,"Aye, that is the leaf! Look here. A cattle road ran under the village square. The entrance lay beneath a well.");
  if(g.page)S(17,"Search the long table in the kitchen. Look for the seal of Mondu among the orders for the fire.");
@@ -14,7 +14,7 @@ case 820:S(18,"Aye! Even the high window sang with you. Take this silver reed. A
 case 821:S(18,"The echo wandered. Our tune rises twice, then drops. Shall we try once more?","Let me hear it again.","I shall return.");
 case 19:
  if(g.warningSent)S(19,"Give my son Brann the warning at the east gate. Let no one else read it.");
- S(19,"I found my sons on the roll of the dead. Brann and Hugh are both on watch tonight. Take this warning to Brann, I beg you.","Seal it. I shall go myself.","I have a summons to answer.");
+ S(19,"I found my sons on the roll of the dead. Brann and Hugh are both on watch tonight. Take this warning to Brann, I beg you.","Seal it. I shall go myself.","Give me a little time.");
 case 20:
  if(g.pin==1)S(20,"The wheel pin goes to Edrin, near the last market stall. It will keep his cart on the road.");
  S(20,"Edrin's cart shed a wheel again. I have forged a new pin. Aye, that is the third this week.","I shall take it to him in the market.","What breaks so many pins?");
@@ -26,7 +26,7 @@ case 21:
 case 22:
  if(g.warningSent==1)S(22,"Dead since Tuesday? Hugh and I stood at the burial pit that day. There were two shrouds too many. Here, take my last cordial.");
  if(g.pass&1)S(22,(g.pass&2)?"The road lies open. Go east and keep to the path.":"Ask my brother for the road word. He stands farther east.");
- if(!g.mission)S(22,"No one leaves without a royal writ. The King holds court in the west hall on the middle floor.");
+ if(!g.mission)S(22,"No one leaves without a royal writ. Earn fifteen seals from Veyran in the lower court before you seek the King.");
  if(g.guard!=2)S(22,"Sir Alden must see you in the King's Hall. He trains every rider before they cross the wood.");
  S(22,"Your writ, June. A man in a red hood passed here at dawn with an empty cart. Writ or no, I should have stopped him.","Show the King's seal.","What made you doubt him?");
 case 823:S(22,"He sang a woman's song. After he passed, I heard the very same song beneath my feet.");

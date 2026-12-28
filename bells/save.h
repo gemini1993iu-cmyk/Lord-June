@@ -5,6 +5,9 @@ static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
+ if(s->jobs>15||s->duty>3||(s->jobs==15&&s->duty))return 0;
+ if(s->judgements>>(s->jobs+(s->duty==2)))return 0;
+ if(s->duty&&(s->mission||s->guard))return 0;
  each(i,s->cargo)if(s->cargo[i]>countof(goods))return 0;
  if(s->parcel>countof(goods)||s->drop>10||!!s->drop!=!!s->parcel)return 0;
  if(s->parcel&&s->drop-1==(s->parcel-1)/64)return 0;
@@ -53,7 +56,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5500;
+ Save disk=*state;disk.version=5600;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -64,7 +67,12 @@ static int storeRecord(int slot,const Save *state){
 static int decodeRecord(Save *s,size_t bytes){
  _Static_assert(offsetof(Save,cleared)==552,"5.3 save prefix");
  _Static_assert(offsetof(Save,cargo)==580,"5.4 save prefix");
- if(s->version==5500){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ _Static_assert(offsetof(Save,jobs)==600,"5.5 save prefix");
+ if(s->version==5600){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ if(s->version==5500){
+  if(bytes!=600)return 0;
+  s->jobs=s->duty=s->judgements=0;s->version=280;return 1;
+ }
  if(s->version==5400){
   if(bytes!=580)return 0;
   memset(s->cargo,0,sizeof *s-580);

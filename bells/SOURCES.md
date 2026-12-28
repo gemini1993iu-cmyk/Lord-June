@@ -1,5 +1,7 @@
 # The Legend of Lord June
 
+[Build 5.6.0 research, artwork and sources](notes/BUILD560.md) · [Camera views](notes/views.tsv) · [Portraits](notes/portraits.tsv)
+
 [Build 5.5.0 stock, lodging and coin sources](notes/BUILD550.md) · [Per-item source table](pipeline/goods.tsv)
 
 ## Chapter I · Original Bells 2.0 asset sources

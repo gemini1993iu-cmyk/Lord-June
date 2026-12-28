@@ -12,16 +12,28 @@ out.mkdir(exist_ok=True)
 manifest = json.loads((release / 'manifest.json').read_text())
 exe = manifest['file']
 movies = [
-    ('Guild.mp4','A day’s pay','counter550','1:00','See June’s first morning at the Brass Hart. Watch the inn charge for a room, then follow a delivery across Aster. Recorded in the game with cuts between shops.'),
+    ('Service.mp4','Fifteen seals','veyran560','1:23','Follow June from his rented attic to his first hearing with the chamberlain. Captured in Build 5.6.0 with cuts between locations and a later checkpoint for the royal audience.'),
     ('Inscriptions.mp4','The names in stone','iven','1:08','Read the names by the fountain and hear the foundry, the sluice and the Hollow Choir. Recorded in Build 4.1.1.'),
     ('Build3-Prologue.mp4','The war of Melior','battle','1:08','Listen for the bell beneath the hill in the remixed prologue.'),
 ]
 scenes = [
-    ('tavern550', 'The Brass Hart'),
-    ('counter550', 'Maelin at the counter'),
+    ('veyran560', 'Chamberlain Veyran'),
+    ('attic560', 'June’s rented attic'),
+    ('perrin560', 'Perrin brings word'),
+    ('market560', 'Aster market'),
+    ('lower560', 'Lower court'),
+    ('tarn560', 'A closed door'),
+    ('kitchen560', 'The castle kitchen'),
+    ('bess560', 'An extra bowl'),
+    ('adra560', 'Maid Adra'),
+    ('king560', 'The King’s account'),
+    ('report560', 'A signed report'),
+    ('reply560', 'An answer for the King'),
+    ('landing560', 'The Crown landing'),
+    ('proof560', 'A mark in the ash'),
+    ('hart560', 'The Brass Hart'),
+    ('feed560', 'The feed merchant'),
     ('draught550', 'The apothecary’s stock'),
-    ('door550', 'Lodging at the door'),
-    ('wages550', 'Three days of wages'),
     ('shield550', 'Trading between towns'),
     ('hedge550', 'Hedge Remedies'),
     ('smith550', 'A commission for Torr'),
@@ -42,14 +54,14 @@ scenes = [
     ('violet540', 'Vault of Kharun ambush'),
     ('target540', 'Choosing a target'),
     ('spring','The spring at Aster'),('iven','Iven of the Ford'),('esme','Dame Esme'),
-    ('gauge','The west flood mark'),('eater','The Tongue Eater'),('friends','June and Linnet'),
+    ('gauge','The west flood mark'),('eater','The Tongue Eater'),
     ('choir','The Hollow Choir'),('lostbook','The Book of Lost Things'),('hushwood','The Hushwood'),
     ('clerk','The clerk’s cup'),('nightoffice','The Night Office'),('sluice','The Drowned Sluice'),
     ('furnace','The First Furnace'),('shelter','The House of Sleep'),('lastcall','The last call'),
     ('equipped','June’s equipment'),('yseld','Queen Yseld of Melior'),('controls','Illustrated controls'),
     ('staff','Ash staff'),('hide','Tanned hide and axe'),('ringmail','Mail and kite shield'),
     ('sunplate','Sun plate and amber mantle'),('mare','Thistle in the lower court'),('purr','The market cat'),
-    ('warning','Bess’s warning'),('roll','The death roll'),('decree','Royal decree'),
+    ('roll','The death roll'),('decree','Royal decree'),
     ('dray','Edrin’s market dray'),('timber','The firewood barrow'),('hay','Mondu hay cart'),
     ('wreck','The broken wagon'),('votive','The memorial table'),('token','The ferryman’s token'),
     ('demon','Hagaraga'),('omnia','Omnia answers'),('seal','The Force of Amina'),
@@ -86,7 +98,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
     </style>''')
     html = html.replace('@cinzel@','art/cinzel.ttf').replace('@spectral@','art/spectral.ttf').replace('@cover@','art/horncover.webp')
     html = html.replace('<button class="get" data-index="0">',f'<a class="get" download href="download/{exe}">')
-    html = html.replace('Download Build 5.5.0</button>','Download Build 5.5.0</a>')
+    html = html.replace('Download Build 5.6.0</button>','Download Build 5.6.0</a>')
     html = html.replace('<div class="status" role="status"></div>', '<a class="zip" href="download/Lord-June-Windows.zip" download>Download as ZIP</a>')
     html = html.replace('@note@','The game runs offline once downloaded.').replace('@size@',str(round(len(data)/1e6,1))).replace('@sha@',manifest['sha256'])
     html = html.replace('@movies@', ''.join(f'''

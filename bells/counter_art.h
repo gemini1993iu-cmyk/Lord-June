@@ -72,12 +72,12 @@ static void ledgerGrid(){
 static void drawCounter(){
  if(sheet==STOCK||sheet==TRADE_BAG||viewCargo()){ledgerGrid();return;}
  int job=sheet==JOB,inn=sheet==OUTSIDE,street=sheet==PRODUCE,k=dialog-64;
- int n=sheet==HELLO?5:2,y0=n==5?321:414;
- char b[128],request[176],label[128];
+ int n=sheet==HELLO?5:2;
+ char request[176],label[128];
  const char *host=street?streetName[k]:keepers[storeId].name;
  const char *line=street?streetLine[k]:keepers[storeId].greeting;
  const char *first=keepers[storeId].service;
- ledgerTitle(street?places[g.zone]:places[storeId+14]);
+
  if(inn){
   line=dialog==930?"Four copper for the attic, June. Fresh water, a fire and both bolts on the door. Leave the Hart and I'll let the room again.":"Two copper for a bed behind a barred door. Stay as long as you like, but once you walk out I need the key back.";
   sprintf(label,"Pay %d copper and enter",rent());first=label;
@@ -96,26 +96,9 @@ static void drawCounter(){
   }
   line=request;
  }
- glow(276,300,165,0x99814c,75);
- if(job)showArt(lots[consignment()],268,283,140);
- else if(street)icon(item(PEAR+k).art,268,283,132);
- else{
-  Img im=folk[storeId+27];
-  oval(263,396,79,15,INK,185);
-  sprite(im,93,86,344,344,64*((int)(now*1.1)%2),128,64,64,0,0);
- }
- center(job&&len(12,goods[consignment()].name)>292?11:12,270,438,job?goods[consignment()].name:host,GOLD);
- center(11,270,482,job?"Sealed parcel":street?"Market counter":storeId%5==3?"Innkeeper":"Guild member",SILVER);
- text(11,441,146,host,GOLD);
- wrap(12,441,197,line,551,34,MILK,1);
- if(reply[0])text(11,441,370,reply,MINT);
- const char *opts[]={first,"Browse trade goods","Sell or return goods",g.parcel?"Discuss the parcel":"Ask for paid work","Leave"};
- for(int j=0;j<n;j++){
-  int y=y0+j*46;
-  ledgerBox(433,y,567,41,j==choice);
-  text(11,457,y+21,n==2&&j?"Decline":opts[j],j==choice?CREAM:SILVER);
-  if(j==choice)text(11,967,y+21,"E",GOLD);
- }
- sprintf(b,"12 copper = 1 silver      /      20 silver = 1 gold           Esc    %s",job?"Back":"Leave");
- center(11,578,576,b,SILVER);
+
+ const char *opts[]={first,n==2?"Decline":"Browse trade goods","Sell or return goods",g.parcel?"Discuss the parcel":"Ask for paid work","Leave"};
+ const char *item=job?goods[consignment()].name:NULL;
+ conversation(street?((int[]){8,19,34})[k]:merchantFace(),host,line,opts,n,reply[0]?reply:item);
+ wallet(46,51,78,24);
 }

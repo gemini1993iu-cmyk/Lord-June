@@ -1,18 +1,18 @@
 # The Legend of Lord June
 
-## A Day’s Pay · Build 5.5.0 · Chapters I and II
+## Fifteen Seals · Build 5.6.0 · Chapters I and II
 
-[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Guild.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD550.md)
+[**Download the HTML launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [**Watch gameplay**](bells/release/Service.mp4) · [**Watch the prologue**](bells/release/Build3-Prologue.mp4) · [**Handoff, media and tests**](bells/notes/BUILD560.md)
 
-Save the HTML, open it in a browser and choose **Download Build 5.5.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
+Save the HTML, open it in a browser and choose **Download Build 5.6.0**. The launcher verifies the unsigned Windows x64 executable. The game runs offline.
 
-**Begin the tale** to start as June, a tracker renting the attic at the Brass Hart. Inspect the bill at the clock. The first night is paid. On later visits, pay four copper at the street door in Aster or two at the Bell in Mondu. Take the south stairs through the taproom, then go north to the main road and head west to the castle. Climb one flight and take the west door.
+**Begin the tale** to start as June, a tracker renting the attic at the Brass Hart. Read the wage slip by his desk. The first night is paid. On later visits, pay four copper at the street door in Aster or two at the Bell in Mondu. Take the south stairs through the taproom, then go north to the main road and head west to the castle. Look left of the broad stair for Chamberlain Veyran. Take his first warrant, question Bess in the kitchen and report back for your first seal. Complete fifteen warrants to earn a royal audience.
 
 **Money and work** · Twelve copper make one silver. Twenty silver make one gold. Ask a shopkeeper for work and deliver the sealed parcel to the named counter for a silver. Press **I**, then **P** for your trade bag. Each shop has 64 distinct lots. Use **1–4** to browse, **E** to confirm and **Tab** to switch to your goods. Sell at the corresponding shop in the other town. For usable gear, choose the smith or armourer’s equipment service.
 
-[Player guide and developer handoff](bells/notes/BUILD550.md) · [Previous combat preview](bells/release/Ember.mp4)
+[Player guide and developer handoff](bells/notes/BUILD560.md) · [Previous combat preview](bells/release/Ember.mp4)
 
-![The Brass Hart](bells/tools/art/tavern550.webp)
+![Veyran offers June the first warrant](bells/tools/art/veyran560.webp)
 
 **Chapter II** · Follow the missing cattle into Lorkarada. Six depths lie between June and a gate carved with the signs of a vanished language.
 
@@ -50,7 +50,7 @@ Read the four portraits in the High Gallery. Speak to Bess about the death roll.
 
 ![Queen Yseld of Ash](bells/tools/art/yseld.webp)
 
-[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD550.md)
+[Player guide](bells/README.md) · [Source](bells/) · [Build notes](bells/notes/BUILD560.md)
 
 Run `python3 bells/tools/restore.py` to recover the Windows game and 1,246 packed assets. Run `python3 bells/tools/page.py` for the self-contained HTML with all three previews.
 

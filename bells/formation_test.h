@@ -4,7 +4,7 @@ static void formationChecks(void){
  assert(gradeOf(EDGES)==1&&gradeOf(WARD)==1&&!gradeOf(ARCHERY));
  Save old=g;old.version=5200;old.hunted=11;memset(old.cleared,0xff,sizeof old.cleared);
  assert(decodeRecord(&old,552)&&old.cleared[0]==11&&validRecord(&old));
- old.version=5500;old.practice[0]=55;assert(decodeRecord(&old,sizeof old)&&!validRecord(&old));
+ old.version=5600;old.practice[0]=55;assert(decodeRecord(&old,sizeof old)&&!validRecord(&old));
  for(int i=0;i<6;i++){
   enterDeep(i,0);hold(20);
   assert(patrolCount(i)==17+3*i);

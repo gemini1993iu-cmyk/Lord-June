@@ -177,7 +177,7 @@ static void check411(){
  clickAt(812,538);assert(menu==0);
  talk(819);melody=0;draw();for(int j=0;j<4;j++)clickAt(408+j*112,539);
  assert(dialog==820);closeTalk();
- talk(37);draw();assert(atCounter());clickAt(460,340);assert(!atCounter());draw();assert(answerCount==2);clickAt(468,431);assert(!dialog);
+ talk(37);draw();assert(atCounter());assert(answerCount==5);clickAt(answers[0].x+35,answers[0].y+18);assert(!atCounter());draw();assert(answerCount==2);clickAt(answers[1].x+35,answers[1].y+18);assert(!dialog);
  talk(KING);dialog=102;since=.2;draw();assert(answerCount==3);
  AnswerRect a=answers[1];pointControl(a.x+9,a.y+11,1);assert(choice==1&&key[ACT]);clearControls();closeTalk();
  frame(PACK);assert(menu==2);clickAt(514,156);assert(!key[ACT]&&sel==0&&menu==2);

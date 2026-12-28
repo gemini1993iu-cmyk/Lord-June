@@ -3,7 +3,7 @@ case 90:dialog=j?91:92;return;
  case 17:if(g.page==2){g.page=3;g.clue=1;g.copper=lo(9999,g.copper+8);sound(39,.41);say("Charter restored    +8 copper    Road below the well");}else if(!j&&!g.page){g.page=1;sound(15,.34);say("The lost leaf    Search the kitchen");}break;
  case 18:case 821:if(!j&&g.song!=2){dialog=818;g.song=1;melody=0;return;}break;
  case 818:case 819:return;
- case 820:g.song=2;g.hp=++g.maxhp;sound(46,.51);say("Silver reed    +1 health");break;
+ case 820:g.song=2;g.hp=g.maxhp=lo(6,g.maxhp+1);sound(46,.51);say("Silver reed    +1 health");break;
  case 19:if(!j&&!g.warningSent){g.warningSent=1;sound(40,.44);say("Sealed warning    Find Captain Brann");}break;
  case 20:if(!g.pin){if(j){dialog=822;return;}g.pin=1;sound(40,.44);say("A wheel pin    Find Edrin in the market");}break;
  case 21:if(g.pin==1){g.pin=2;g.copper=lo(9999,g.copper+6);g.potion=lo(3,g.potion+1);sound(39,.44);say("Wheel mended    +6 copper and a cordial");}break;

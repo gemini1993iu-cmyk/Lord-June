@@ -4,9 +4,11 @@ static RECT prior;
 static void redraw(HDC dc){
  BITMAPINFO b={0};b.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);b.bmiHeader.biWidth=W;b.bmiHeader.biHeight=-H;b.bmiHeader.biPlanes=1;b.bmiHeader.biBitCount=32;b.bmiHeader.biCompression=BI_RGB;
  int w=lo(cw,ch*W/H),h=w*H/W,u=(cw-w)/2,v=(ch-h)/2;
- if(u>0){PatBlt(dc,0,0,u,ch,BLACKNESS);PatBlt(dc,u+w,0,cw-u-w,ch,BLACKNESS);}
- if(v>0){PatBlt(dc,0,0,cw,v,BLACKNESS);PatBlt(dc,0,v+h,cw,ch-v-h,BLACKNESS);}
- SetStretchBltMode(dc,COLORONCOLOR);
+ if(w<=0||h<=0)return;
+ if(cw>w){PatBlt(dc,0,0,u,ch,BLACKNESS);PatBlt(dc,u+w,0,cw-u-w,ch,BLACKNESS);}
+ if(ch>h){PatBlt(dc,0,0,cw,v,BLACKNESS);PatBlt(dc,0,v+h,cw,ch-v-h,BLACKNESS);}
+ if(w<W){SetStretchBltMode(dc,HALFTONE);SetBrushOrgEx(dc,0,0,NULL);}
+ else SetStretchBltMode(dc,COLORONCOLOR);
  StretchDIBits(dc,u,v,w,h,0,0,W,H,pix,&b,DIB_RGB_COLORS,SRCCOPY);
 }
 static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
@@ -22,7 +24,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM k,LPARAM l){
  case WM_MOUSEMOVE:case WM_LBUTTONDOWN:{
   if(!active)return 0;
   int sw=lo(cw,ch*W/H),sh=sw*H/W,click=m==WM_LBUTTONDOWN;
-  if(sw&&sh){
+  if(sw>0&&sh>0){
    int x=((short)LOWORD(l)-(cw-sw)/2)*W/sw,y=((short)HIWORD(l)-(ch-sh)/2)*H/sh;
    if(x<0||x>=W||y<0||y>=H)return 0;
    pointControl(x,y,click);

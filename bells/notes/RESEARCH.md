@@ -1,4 +1,4 @@
-Current release · [A Day’s Pay, Build 5.5.0](BUILD550.md) · [Previous release](BUILD540.md)
+Current release · [Fifteen Seals, Build 5.6.0](BUILD560.md) · [Previous release](BUILD550.md)
 
 # Build 2.5 art and sound sources
 
