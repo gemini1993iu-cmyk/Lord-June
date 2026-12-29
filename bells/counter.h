@@ -70,6 +70,26 @@ static void delivery(){
  closeTalk();
 }
 static int inTrial(void);
+// A fitting irreversibly breaks a sealed lot. Name the exact playable
+// result before the second press. Other goods remain available for trade.
+static int refit(int id){
+ if(id<0||id>=countof(goods))return 0;
+ const char *kind=goods[id].kind;
+ char name[96];snprintf(name,sizeof name,"%s",goods[id].name);
+ for(char *p=name;*p;p++)if(*p>='A'&&*p<='Z')*p+='a'-'A';
+ if(!strcmp(kind,"Shields"))return strstr(name,"buckler")?BUCKLER:strstr(name,"wood")?OAK:KITE;
+ if(!strcmp(kind,"Ranged"))return strstr(name,"long")?LONGBOW:SHORTBOW;
+ if(!strcmp(kind,"Cloaks"))return MANTLE;
+ if(!strcmp(kind,"Outfits"))return strstr(name,"plate")||strstr(name,"armour")?PLATE:strstr(name,"mail")?MAIL:HIDE;
+ if(!strcmp(kind,"Jewels")||!strcmp(kind,"Rings"))return strstr(name,"green")?JADE:strstr(name,"blue")?STAR:RUBY;
+ if(strcmp(kind,"Forged")&&strcmp(kind,"Arms"))return 0;
+ if(strstr(name,"axe"))return AXE;
+ if(strstr(name,"glaive")||strstr(name,"halberd")||strstr(name,"spear"))return GLAIVE;
+ if(strstr(name,"greatsword"))return GREAT;
+ if(strstr(name,"sword")||strstr(name,"falchion")||strstr(name,"cutlass"))return SCIMITAR;
+ if(strstr(name,"dagger")||strstr(name,"rapier"))return ESTOC;
+ return 0;
+}
 static void transactLot(){
  int bag=sheet!=STOCK,id=bag?(int)g.cargo[bagSlot]-1:storeId*64+cursorLot;
  if(id<0)return;
@@ -84,6 +104,13 @@ static void transactLot(){
   int eat=(origin%5==3||!strcmp(goods[id].kind,"Tinctures")||!strcmp(goods[id].kind,"Herbs"));
   if(viewCargo()){
    if(duel||won||inTrial()){tradeFeedback("Wait until the road is safe.");return;}
+   int arm=refit(id);
+   if(arm){
+    if(owns(arm)){tradeFeedback("Already owned. Lot kept sealed.");return;}
+    if(!confirmLot){confirmLot=1;reply[0]=0;return;}
+    grantKit(arm,1);g.cargo[bagSlot]=0;tradeFeedback("Refitted and equipped.");
+    save(1);sound(39,.21);return;
+   }
    if(!eat){tradeFeedback("Offer this lot at the other town's counter.");return;}
    if(g.hp>=g.maxhp){tradeFeedback("Already at full health.");return;}
    if(!confirmLot){confirmLot=1;reply[0]=0;return;}

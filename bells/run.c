@@ -66,6 +66,7 @@ static void finish(int special,int response){
   waitfor(seconds);press(ACT,.16);
  }
  if(dialog)fail("stuck",dialog);
+ if(menu==REFLECT)press(ACT,.25);
 }
 static void speak(int id,int x,int y){
  walk(x,y);waitfor(.15);if(nearest()!=id)fail("expected interaction",id);
@@ -126,7 +127,7 @@ static void story(){
  play(1);waitfor(.81);ss(201);waitfor(.55);assert(dialog==90);ss(200);
  finish(0,0);
  speak(47,445,166);waitfor(1.3);press(ACT,.25);
- speak(27,440,246);waitfor(1.6);press(ACT,.25);
+ speak(27,440,246);waitfor(1.6);press(ACT,.25);assert(menu==REFLECT);press(ACT,.25);
  cross(17,320,394);cross(10,320,395);walk(1225,745);walk(1225,320);cross(13,42,327);household();cross(12,448,171);cross(5,448,171);ss(202);walk(441,270);ss(224);
  cross(12,448,391);ss(225);cross(0,176,159);
  walk(336,254);ss(203);walk(350,220);speak(KING,350,220);finish(0,0);assert(g.mission);

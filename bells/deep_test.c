@@ -149,12 +149,12 @@ static void tour(){
   at(i,2,-60,34);walkkey(RIGHT,9);hold(15);shot(951+i);
   frame(ACT);assert(menu==EXAMINE&&pit.view==2);
   if(i==0||!music){shot(961+i);hold(54);}
-  frame(ACT);
+  frame(ACT);assert(menu==REFLECT);frame(ACT);
   at(i,1,47,24);walkkey(LEFT,8);g.face=0;hold(16);shot(971+i);
   frame(ACT);assert(menu==EXAMINE&&pit.view==1);shot(981+i);
   if(i==1)hold(55);frame(ESC);
   at(i,3,-38,18);hold(5);frame(ACT);assert(menu==EXAMINE&&pit.view==3);
-  int old=g.copper;shot(991+i);frame(ACT);frame(ACT);frame(ACT);assert(g.copper==old);
+  int old=g.copper;shot(991+i);frame(ACT);assert(menu==REFLECT);frame(ACT);frame(ACT);frame(ESC);assert(g.copper==old);
   if(!music){
    assert(storeRecord(1,&g));Save rec;
    assert(readRecord(1,&rec)==1&&rec.hoard==g.hoard&&rec.zone==g.zone);
@@ -179,10 +179,16 @@ static void tour(){
   pointControl(550,359+choice*49,1);frame(-1);
   assert(pit.reply==2);shot(1041+i);if(i==1)hold(60);frame(ACT);
  }
- assert(g.finished&&g.slain==63&&g.solved==63&&g.hoard==63&&caveXP()==720&&menu==LAST_DOOR);
- shot(1051);hold(84);frame(ACT);frame(JOURNAL);shot(1052);frame(ESC);assert(!menu);
+ assert(!g.finished&&g.slain==63&&g.solved==63&&g.hoard==63&&caveXP()==720&&menu==LAST_DOOR);
+ shot(1051);hold(42);frame(ESC);assert(!menu&&!g.finished);frame(ACT);assert(menu==LAST_DOOR);
+ frame(ACT);assert(menu==GATE_VOW);frame(ESC);assert(menu==LAST_DOOR);
+ frame(ACT);frame(ACT);hold(31);assert(g.finished==1&&menu==GATE_ANSWER&&validRecord(&g));shot(1052);
+ frame(ACT);hold(45);assert(mode==TALE);
  if(music)return;
- titlepage();assert(save(0));frame(ACT);hold(24);assert(g.finished&&g.zone==39);
+ titlepage();assert(save(0));frame(ACT);hold(24);assert(g.finished==1&&g.zone==39);
+ frame(ACT);assert(menu==LAST_DOOR);pointControl(540,580,1);frame(-1);assert(menu==GATE_VOW&&choice==1);
+ frame(ACT);hold(36);assert(g.finished==2&&validRecord(&g));draw();frame(ACT);hold(45);
+ assert(mode==TALE&&save(0));frame(ACT);hold(24);assert(g.finished==2&&g.zone==39);
  for(int i=5;i>=0;i--){
   at(i,0,0,-16);frame(ACT);hold(21);assert(g.zone==(i?33+i:3));
  }

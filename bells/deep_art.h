@@ -1,13 +1,42 @@
 #include "hunt_art.h"
 // World draws at 2x then resolves into the same 768 x 384 camera as Aster.
+// Sample only the existing wooden leaves and the engraved bull. The stone
+// surround and the actors stay fixed. Only the lower hinges can move.
+static void gateLight(){
+ int cx=X(600);
+ if(cx < -276||cx>=rw+276||Y(333)<0||Y(33)>=rh)return;
+ sprite(morada,cx-276,Y(67),552,516,0,0,morada.w,morada.h,0,0);
+ box(cx-2,Y(113),4,420,0x090610,203);
+ float open=menu==GATE_ANSWER||mode==ENDING?smooth(parting/.92f):
+  (g.finished==2&&menu!=LAST_DOOR&&menu!=GATE_VOW);
+ int gap=roundf(92*open);
+ if(!gap)return;
+ for(int y=hi(0,Y(134));y<Y(325);y++){
+  if(y<0||y>=rh)continue;
+  for(int side=-1;side<=1;side+=2){
+   for(int k=191;k>=0;k--){
+    int x=cx+side*k,from=cx+side*(k-gap)*192/(192-gap);
+    if((unsigned)x>=rw||(unsigned)from>=rw)continue;
+    U c=k<gap?0x070511:targetPixels[y*rw+from];
+    if(k<gap){
+     float rim=powf(k/(float)gap,6);
+     c=rgb(8+rim*164,4+rim*57,13+rim*18);
+    }
+    targetPixels[y*rw+x]=c;
+   }
+  }
+ }
+ glow(cx,Y(305),gap*2,0xeb4f24,96*open);
+}
 static void deepActor(int i,int pass){
+ if(!pass&&i==5)gateLight();
  if(!pass){
   for(int j=0;j<6;j++)if(j!=4){
    int x=X(deepSites[i][j][0]),y=Y(deepSites[i][j][1]);
    int done=(j==1?g.glyphs:j==2?g.bones:j==3?g.hoard:0)>>i&1;
    U c=j==0?0xb3c8ff:j==2?0xffb254:j==3?0xf2df9c:hue[i];
    int yy=y-(int[]){0,154,88,80,0,69}[j];
-   if(j==5&&i==5)yy=y-310;
+   if(j==5&&i==5)continue;
    glow(x,yy,92,c,done?14:38+9*sinf(now*3));
    if(!done&&j!=3){
     int v=yy-9*sinf(now*3);
@@ -51,7 +80,8 @@ static void deepGlow(int i){
  if(i==5){
   for(int j=0;j<6;j++){
    float a=(205+j*26)*PI/180;
-   glow(X(600+172*cosf(a)),Y(231+172*sinf(a)),56,hue[j],51+24*sinf(clockgame*2-j));
+   int lit=(g.solved>>j)&1;
+   glow(X(600+172*cosf(a)),Y(231+172*sinf(a)),lit?79:41,hue[j],lit?103+24*sinf(clockgame*2-j):18);
   }
   glow(X(600),Y(216),204,0xff8134,30+19*sin(clockgame*2));
  }
@@ -130,7 +160,7 @@ static void deepHud(int i){
  if(menu==RECORD){
   deepFrame(175,172,802,289);title(2,576,230,"A scrap of oilcloth",GOLD);
   wrap(2,237,282,records[pit.view],684,38,CREAM,1);
-  center(0,576,407,"E    Fold the scrap",SILVER);return;
+  center(0,576,407,"E    Continue       Esc    Fold the scrap",SILVER);return;
  }
  if(menu==CAVE_HELP){
   deepFrame(120,70,912,505);title(3,576,140,"The Descent",GOLD);
@@ -150,7 +180,7 @@ static void deepHud(int i){
   wrap(1,572,253,j==1?b->etching:j==2?b->body:b->hidden,477,30,MILK,1);
   if(j==1&&(g.solved>>i&1))text(1,572,456,b->word,hue[i]);
   if(j==3)text(0,572,452,g.hoard==63?"Vitality restored":"Cache found   /   Copper and healing",MINT);
-  text(0,572,496,"E    Close        J    Chart after closing",SILVER);return;
+  text(0,572,496,"E    Continue       Esc    Close",SILVER);return;
  }
  if(menu==DECIPHER){
   deepFrame(157,39,838,566);
@@ -176,16 +206,32 @@ static void deepHud(int i){
   }
   return;
  }
- if(menu==LAST_DOOR){
-  fog(0,175,INK,213,1);fog(316,332,0x03070c,255,0);
-  title(3,576,74,"Gate of Morada",CREAM);
-  center(0,576,28,"CHAPTER II     /     END",GOLD);
-  deepFrame(101,430,950,173);
-  wrap(1,147,466,g.hoard==63?
-   "June holds his tongue, remembering the watchman's oath. Behind the stone, six bolts slide back. The seventh holds. In his own voice the prisoner asks, 'Who taught you to be silent?'":
-   "The last stroke fits beneath the horns. June lays his palm on the carved door. From the far side comes a knock, then a whisper in his own voice. 'June, who is standing behind you?'",
-   858,30,CREAM,1);
-  center(0,576,572,"E    Remain at the sealed door      /      Progress saved",GOLD);return;
+ if(menu==GATE_VOW){
+  conversation(0,"June",choice?
+   "It's June, Father. It's your boy. You took my place once. Come out and let me take yours.":
+   g.moth?"You can knock all night. My father told me what would come back wearing his face.":
+   "I know that cough. I used to hear it through the wall. Forgive me, Father. I have to slide the bolt.",NULL,0,NULL);
+  return;
+ }
+ if(menu==LAST_DOOR||menu==GATE_ANSWER){
+  fog(0,128,INK,164,1);fog(310,338,0x03060e,252,0);
+  center(0,576,35,"VI      /      MORADA",GOLD);
+  if(menu==GATE_ANSWER){
+   wrap(1,134,448,g.finished==2?
+    "A man squeezes through the gap. He has June's wet boots, his scar, his voice. At the village well, Mara hears two men call her name.":
+    "The bolt falls. Something takes a long time to die behind the oak. When the knocking stops, June sits on the steps and cries until dawn.",886,38,CREAM,1);
+   if(parting>.8)center(0,576,603,"E    Return to title       /       Watch recorded",GOLD);
+   return;
+  }
+  wrap(1,175,428,g.hoard==63?
+   "Six bolts draw back. The seventh is in your hand. The oath forbids you to give your name. Then comes your father's cough. 'Pip? Is that you?'":
+   "Behind the oak, a man coughs twice and struggles for air. 'It's dark in here, lad. Tell me your name so I know it's you.'",812,31,MILK,1);
+  for(int j=0;j<2;j++){
+   int y=514+43*j;
+   if(choice==j){box(181,y,790,42,0xa06d32,78);diamond(210,y+21,6,GOLD);}
+   center(1,576,y+21,j?"Tell him your name and lift the bolt.":"Keep silent and bar the door.",choice==j?GOLD:CREAM);
+  }
+  center(0,576,624,"Arrows    Choose       E    Speak       Esc    Step away",SILVER);return;
  }
  rect(0,0,W,70,0x0a121d);
  sprintf(buf,"%s    /    %s",b->roman,places[g.zone]);
@@ -194,7 +240,7 @@ static void deepHud(int i){
  else sprintf(buf,"Lv %d    %d XP",caveRank(),caveXP());
  text(1,527,26,buf,GOLD);text(0,526,54,"J   Chart    I   Gear",SILVER);
  int j=deepNear(i);
- const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:j==4?"Take guardian loot":i==5?"Gate of Morada":"Descend";
+ const char *action=j==0?(i?"Climb back":"Return to Mondu"):j==1?"Read the wall":j==2?b->find:j==3?b->secret:j==4?"Take guardian loot":i==5?(g.finished?"Revisit the last watch":"Gate of Morada"):"Descend";
  int repeat=g.beastHP&&(g.slain>>i&1)&&landmark(i,4)<(i==3?124:146)&&clearShot(g.x,g.y,pit.x,pit.y);
  if(pit.cold>0&&notice<=0&&j<0&&!repeat){
   static const char *echo[]={
@@ -215,6 +261,8 @@ static void deepHud(int i){
   else if(repeat&&j<0)sprintf(buf,"E    Challenge %s    /    Lv %d",b->enemy,levelAt(i));
   else sprintf(buf,"E     %s",action);
   int w=len(1,buf)+64;
-  deepFrame(556-w/2,574,w,49);center(1,556,599,buf,GOLD);
+  int pos=i==5&&j==5?90:574;
+  int mid=pos==90?90+w/2:556;
+  deepFrame(mid-w/2,pos,w,49);center(1,mid,pos+25,buf,GOLD);
  }
 }

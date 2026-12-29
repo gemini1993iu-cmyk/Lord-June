@@ -51,6 +51,33 @@ static void checkQueue(void){
  assert(playlist.index==0&&playlist.pos==24000&&l>7999);
  puts("PASS playlist order, equal power, wrap, single track, title, opening priority, pause, resume, depth, guardian and bad metadata");
 }
+static void effectsCheck(){
+ static short v[48000];
+ memset(voices,0,sizeof voices);
+ // Compare the two buses in the actual sample mixer, including the
+ // cave return and the release after an eighteen-voice steel cluster.
+ caveSend=.21;caveTail=.76;room=1;
+ for(int i=0;i<6;i++){sound(11,.67);sound(12,.62);sound(41,.42);}
+ audio(v,24000);int peak=0;
+ each(i,v)peak=hi(peak,abs(v[i]));
+ assert(peak<=12500&&peak>4000);
+ caveSend=0;memset(voices,0,sizeof voices);
+ for(int j=0;j<4;j++)audio(v,24000);
+ sound(76,.64);audio(v,24000);int steps=0;
+ each(i,v)steps+=abs(v[i]);
+ assert(steps>40000);
+ memset(voices,0,sizeof voices);for(int j=0;j<5;j++)audio(v,24000);
+ // A constant left-only custom cue must not appear in the right ear
+ // or bleed into the effects return when its fader is down.
+ static short monoSide[48000];for(int j=0;j<24000;j++)monoSide[2*j]=8000;
+ clips[SOUNDS]=(Clip){monoSide,24000,2};
+ voices[0]=(Voice){SOUNDS,0,.5,.5,1};
+ audio(v,24000);assert(v[11000]==4000);
+ for(int j=0;j<24000;j++)assert(!v[2*j+1]);
+ volume[0]=0;audio(v,24000);each(i,v)assert(!v[i]);
+ volume[0]=4;memset(voices,0,sizeof voices);clips[SOUNDS]=(Clip){0};
+ printf("PASS independent music bus, steps and eighteen effect peaks %d\n",peak);
+}
 int main(int argc,char**argv){
  init();dt=1.f/24;
  if(argc>1){
@@ -75,6 +102,7 @@ int main(int argc,char**argv){
   }
   return 0;
  }
+ effectsCheck();
  static short buf[2+2400*2*CUES+FOOTER_BYTES/2];
  size_t n=sizeof buf;
  byte *data=(byte*)buf;

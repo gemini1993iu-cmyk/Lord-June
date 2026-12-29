@@ -1,5 +1,6 @@
 #include "whispers.h"
 #include "monuments.h"
+#include "confessions.h"
 _Static_assert(countof(traces)==48&&countof(thresholds)==6,"Book layout");
 static int hudX(int),hudY(int);
 static void mark(int,int,const char*);
@@ -88,6 +89,7 @@ static void openBook(){
 static void traceClick(int x,int y){
  if(menu==7){key[ACT]=1;return;}
  if(menu==6){
+  if(x>=500&&x<=1060&&y>=155&&y<530)key[ACT]=1;
   if(y>=192&&y<504&&x>=83&&x<=476){int r=entryAt(leaf,(y-192)/39);if(r>=0){row=r;sound(16,.10);}}
   if(y>=142&&y<=186&&x>=80&&x<=478)key[x<280?LEFT:RIGHT]=1;
   if(y>=553&&y<=598){
@@ -112,18 +114,18 @@ static void traceInput(){
   if(menu==5&&phase==CONFIRM_LAW){phase=TRIAL;return;}
   menu=choice=0;return;
  }
- if(menu==7){if(key[ACT])menu=0;return;}
+ if(menu==7){if(key[ACT])reflect(stoneThought[carving],0);return;}
  if(menu==6){
   if(key[LEFT]||key[RIGHT])pageBy(key[RIGHT]?1:-1);
   if(key[UP]||key[DOWN])for(int j=1;j<8;j++){
    int r=(row+8+(key[DOWN]?j:-j))%8;
    if(foundTrace(indexInBook(leaf,r))){row=r;sound(16,.11);break;}
   }
-  if(key[ACT])menu=0;
+  if(key[ACT]&&traceCount())reflect(answerTrace(indexInBook(leaf,row)),6);
   return;
  }
  int k=groupId(readingId);
- if(phase==MEMORY){if(key[ACT])menu=choice=0;return;}
+ if(phase==MEMORY){if(key[ACT])reflect(answerTrace(readingId),0);return;}
  if(phase==KNOCK){
   if(!key[ACT]&&!key[HIT])return;
   sound(57,.38);
@@ -277,6 +279,7 @@ static void traceDraw(){
    token(i,110,y,34);text(0,141,y,traces[i].title,r==row?GOLD:MILK);
   }
   int i=indexInBook(leaf,row);
+  title(0,790,155,"E    Recall June's words",SILVER);
   box(496,157,1,353,GOLD,77);
   token(i,791,203,81);title(2,791,266,traces[i].title,MILK);
   wrap(1,545,308,memoryText(i),501,30,CREAM,1);
@@ -317,6 +320,6 @@ static void traceDraw(){
  }else{
   rule(576,403,289);
   title(1,576,453,phase==CONFIRM_LAW?"You cannot take this oath back.":*whisper?whisper:"A page from the Book of Souls",MINT);
-  title(0,576,525,phase==CONFIRM_LAW?"E    Swear the oath         Esc    Think again":"E    Return",CREAM);
+  title(0,576,525,phase==CONFIRM_LAW?"E    Swear the oath         Esc    Think again":"E    Continue        Esc    Close",CREAM);
  }
 }

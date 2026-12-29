@@ -17,7 +17,7 @@ static int validRecord(const Save *s){
  for(int i=0;i<5;i++)if(s->cleared[i]>>(17+3*i))return 0;
  if(s->zone>=34&&s->zone<40&&s->hunted!=s->cleared[s->zone-34])return 0;
  if((s->finds[1]&0xffff0000u)||s->soulLaw>3||s->hollows>63||s->boon>1||s->moth>1||(s->moth&&!pipTrail(s)))return 0;
- if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||s->finished>1||s->briefed>1||(unsigned)s->beastHP>120)return 0;
+ if((s->glyphs|s->bones|s->hoard|s->slain|s->solved)>63u||(unsigned)s->finished>2||s->briefed>1||(unsigned)s->beastHP>120)return 0;
  if(s->spoils>6||s->bounty>12||(s->spoils&&(s->zone!=33+s->spoils||s->beastHP||!(s->slain&(1u<<(s->spoils-1))))))return 0;
  if(s->zone>=34&&s->zone<40&&s->beastHP>(int[]){26,38,54,70,91,120}[s->zone-34])return 0;
  if(s->solved&~(s->glyphs&s->bones&s->slain))return 0;

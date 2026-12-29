@@ -79,7 +79,7 @@ static int spoken(int f,int x,int y,int maxWidth,int centerAlign,const char *s,i
  return rows;
 }
 static void conversation(int face,const char *name,const char *line,const char **opts,int n,const char *heading){
- composeShot(face,face&&dialog<READ_RELIC&&!atCounter()&&!(dialog>=37&&dialog<=46)&&!strcmp(name,"June"));
+ composeShot(face,face&&(dialog<READ_RELIC||dialog==WARD_TALK)&&!atCounter()&&!(dialog>=37&&dialog<=46)&&!strcmp(name,"June"));
  int f=23,step=31,w=945;
  int rows=spoken(f,0,0,w,1,line,step,0,0);
  int base=594-(rows-1)*step,top=base-36;

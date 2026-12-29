@@ -35,5 +35,5 @@ static void stonePanel(){
  text(0,442,264,a->hint,GOLD);
  wrap(1,442,319,a->story,562,31,CREAM,1);
  rule(576,486,416);
- title(0,576,530,"E    Leave the inscription",MINT);
+ title(0,576,530,"E    Continue       Esc    Leave",MINT);
 }

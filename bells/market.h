@@ -16,7 +16,7 @@ static void buy(int i){
   g.copper-=price;
   if(n==0)g.potion++;
   else if(n==4)g.hp=g.maxhp;
-  else g.gear|=1<<n;
+  else grantKit(n==1?OLDSTEEL:n==2?OAK:MANTLE,1);
   takeItem(n);say("Purchase complete");
  }
  closeTalk();

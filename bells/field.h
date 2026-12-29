@@ -26,7 +26,7 @@ static void showArt(Img a,int x,int y,int n){
  sprite(a,x-w/2,y-h/2,w,h,0,0,a.w,a.h,0,0);
 }
 static void replies(Speech s){
- if(!s.a){title(1,576,585,"E    Close",CREAM);return;}
+ if(!s.a){title(1,576,585,"E    Continue",CREAM);return;}
  const char *opts[]={s.a,s.b,s.c};
  for(int j=0;j<3&&opts[j];j++){
   answerArea(307,492+43*j,538,41);

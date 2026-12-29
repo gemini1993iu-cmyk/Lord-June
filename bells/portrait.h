@@ -1,6 +1,6 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 // Portraits are generic unit paintings. The ink and cloth palette are applied at draw time.
-static Img faces[45],scenery[9];
+static Img faces[59],scenery[9];
 static void loadPortraits(void){
  char name[32];
  each(i,scenery){sprintf(name,"view%d.jpg",i);scenery[i]=load(name);}
@@ -18,7 +18,21 @@ static const Crop framing[]={
  {442,0,680},{551,40,680},{511,0,685},{493,25,694},
  {484,195,662},{518,49,728},{593,54,704},{697,0,714},
  {361,4,700},{355,75,700},{536,20,680},{373,0,690},{483,56,674},{608,0,730},
- {455,98,680},{431,20,659},{432,65,715},{263,136,705}
+ {455,98,680},{431,20,659},{432,65,715},{263,136,705},
+ {558,62,720},
+ {485,44,680},
+ {445,24,753},
+ {449,22,672},
+ {449,10,691},
+ {528,24,721},
+ {445,28,701},
+ {509,28,716},
+ {491,30,725},
+ {497,26,711},
+ {451,20,724},
+ {485,33,713},
+ {492,23,685},
+ {455,26,674}
 };
 static U inks(U c,int id,int active,int u,int v){
  int r=c>>16&255,g=c>>8&255,b=c&255;

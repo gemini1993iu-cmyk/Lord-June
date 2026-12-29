@@ -38,6 +38,7 @@ static void patrolArt(int i,int pass){
   float d=dist(scouts[k].x,scouts[k].y,g.x,g.y);
   if(d<best&&clearShot(g.x,g.y,scouts[k].x,scouts[k].y)){best=d;closest=k;}
  }
+ if(canAim(i,bowLock))closest=bowLock;
  for(int j=0;j<n;j++){
   idx[j]=j;
   for(int k=j;k>0&&scouts[idx[k-1]].y>scouts[idx[k]].y;k--){
@@ -67,7 +68,7 @@ static void patrolArt(int i,int pass){
    char msg[16];sprintf(msg,"+%d",2+i/2);
    icon(6,x-15,v,28);title(0,x+15,v,msg,GOLD);
   }
-  if(j==closest&&p->hp&&(p->memory>0||p->hp<p->max||p->wind>0)){
+  if(j==closest&&p->hp&&(j==bowLock||p->memory>0||p->hp<p->max||p->wind>0)){
    char s[48];sprintf(s,"%s   Lv %d",species[p->art],levelAt(i)-1);
    int v=y-117,w=len(0,s)+17;
    box(x-w/2,v-12,w,26,0x120a10,215);center(0,x,v,s,CREAM);

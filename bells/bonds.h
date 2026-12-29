@@ -92,6 +92,7 @@ static Speech relicLines(int n){
  if(n==READ_RELIC+SIGNET&&!known(SIGNET))S(0,"","Lift the false bottom.","Leave it be.");
  S(0,"");
 }
+static void reflectRelic(int k);
 static void relicAction(int n,int j){
  if(n==READ_RELIC+LOCK&&portraitCount()==4&&!known(LOCK)){
   if(!j){g.lore|=1u<<LOCK;dialog=OPEN_LOCK;sound(47,.42);}
@@ -110,7 +111,7 @@ static void relicAction(int n,int j){
  if(n==WRONG_LOCK){openRelic(LOCK);return;}
  if(n==BOARD_LOSS){openRelic(GAMEBOARD);return;}
 
- closeTalk();
+ closeTalk();reflectRelic(relicId(n));
 }
 static void luteKey(){
  const int echo[]={DOWN,RIGHT,LEFT,UP};

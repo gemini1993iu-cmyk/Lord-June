@@ -5,7 +5,7 @@ typedef struct {
 } Scout;
 #include "routes.h"
 static Scout scouts[32];
-static int arrowMark=-1;
+static int arrowMark=-1,bowLock=-1;
 static int patrolCount(int i){return 17+3*i;}
 static int cacheNear(int i){
  for(int j=0;j<2;j++)
@@ -38,8 +38,10 @@ static void searchStore(int i,int j){
  }
  pit.view=n;menu=RECORD;
 }
+static float patrolTime;
 static void scatterScouts(int i){
- memset(scouts,0,sizeof scouts);arrowMark=-1;
+ patrolTime=0;
+ memset(scouts,0,sizeof scouts);arrowMark=bowLock=-1;
  const int stock[6][6]={{0,2,1,0,2,0},{2,0,3,4,2,1},{1,2,4,1,3,0},{3,5,1,2,4,0},{4,3,5,0,3,1},{5,4,3,2,1,0}};
  for(int j=0;j<patrolCount(i);j++){
   Scout *p=scouts+j;int kind=stock[i][(j+j/6)%6];
@@ -62,7 +64,21 @@ static void harmScout(int i,int j,int damage){
   soundAt(39,.18,clamp((p->x-g.x)/200,-.6,.6));
  }
 }
+static int canAim(int i,int j){
+ if(j<0||j>=patrolCount(i)||!fitted(BOW)||!scouts[j].hp)return 0;
+ Scout *p=scouts+j;
+ return dist(g.x,g.y,p->x,p->y)<item(fitted(BOW)).reach*64&&clearShot(g.x,g.y,p->x,p->y);
+}
 static void patrolStep(int i){
+ patrolTime+=dt;
+ if(!canAim(i,bowLock))bowLock=-1;
+ if(key[AIM]&&fitted(BOW)){
+  int count=patrolCount(i);
+  for(int n=1;n<=count;n++){
+   int j=(bowLock+n)%count;
+   if(canAim(i,j)){bowLock=j;break;}
+  }
+ }
  // Attack only visible actors. Lock a bow shot when the string is drawn.
  if(key[PARRY]&&lockout<=0&&blade<=0){parry=.235+wardBonus();lockout=.6;sound(13,.23);}
  if((key[SHOOT]||key[HIT])&&post<=0&&blade<=0&&stun<=0){
@@ -74,6 +90,8 @@ static void patrolStep(int i){
     Scout *p=scouts+j;float d=dist(g.x,g.y,p->x,p->y);
     if(p->hp&&d<nearest&&clearShot(g.x,g.y,p->x,p->y)){arrowMark=j;nearest=d;}
    }
+   if(shooting&&bowLock>=0)arrowMark=bowLock;
+   if(arrowMark>=0&&fitted(BOW))bowLock=arrowMark;
    if(arrowMark>=0){Scout *p=scouts+arrowMark;g.face=direction(p->x-g.x,p->y-g.y);}
    blade=.39;post=recovery(fieldArm)*(shooting?1.09-.062*item(fieldArm).speed:.65-.045*item(fieldArm).speed);sound(shooting?22:21,.32);
   }
@@ -123,7 +141,7 @@ static void patrolStep(int i){
    continue;
   }
   p->turn-=dt;
-  if(p->turn<=0){p->turn=1.4+rng(j*23+(int)clockgame)*1.8;p->u=p->hx+cosf(j+clockgame)*54;p->v=p->hy+sinf(2*j+clockgame)*48;}
+  if(p->turn<=0){p->turn=1.4+rng(j*23+(int)patrolTime)*1.8;p->u=p->hx+cosf(j+patrolTime)*54;p->v=p->hy+sinf(2*j+patrolTime)*48;}
   float dx=(chase?g.x:p->u?p->u:p->hx)-p->x,dy=(chase?g.y:p->v?p->v:p->hy)-p->y;
   if(chase&&d<(ranged?111:29)){dx*=-.55;dy*=-.55;}
   float r=hi(1,dist(0,0,dx,dy));

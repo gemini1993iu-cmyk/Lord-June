@@ -5,12 +5,13 @@ static void drink(){
  else{g.potion--;g.hp=lo(g.hp+cordialStrength(),g.maxhp);sound(17,.27);say("Red cordial    Health restored");}
 }
 static void body(int,int,int,int,int,int);
+static int previewDir=2;
 static int tabFilter,sel,topRow,replaceAsk,recipe[3],packHelp;
 static const char *response;
 static int forge(){return dialog==38||dialog==43;}
 static int trading(){return forge()||dialog==41||dialog==46;}
 static void resetPack(){
- tabFilter=sel=topRow=replaceAsk=packHelp=0;
+ previewDir=2;tabFilter=sel=topRow=replaceAsk=packHelp=0;
  memset(recipe,0,sizeof recipe);response=NULL;
 }
 static int groupOf(int id){
@@ -39,6 +40,7 @@ static void packInput(){
   if(trading())closeTalk();else returnFromPack(0);
   return;
  }
+ if(key[AIM]&&!packHelp)previewDir=(previewDir+1)%4;
  if(key[SKIP]&&!packHelp){packHelp=1;return;}
  if(packHelp){if(key[ACT]||key[SKIP])packHelp=0;return;}
  int dx=key[RIGHT]-key[LEFT],dy=key[DOWN]-key[UP];
@@ -68,11 +70,13 @@ static void packInput(){
  if(!key[ACT]&&!key[HIT])return;
  if(trading()){
   if(!key[ACT])return;
-  if(owns(id)){response="Already in your keeping";return;}
+  if(owns(id)){
+   if(readyItem(id)){response="Already equipped";return;}
+   equipItem(id);sound(13,.19);response="Equipped";save(1);return;
+  }
   if(g.copper<a.cost){response="Too little coin";return;}
   g.copper-=a.cost;
-  if(id==OAK)g.stowed|=4;else g.owned|=1u<<id;
-  equipItem(id);sound(39,.22);response="Bought and equipped";
+  grantKit(id,1);sound(39,.22);response="Bought and equipped";
  }else if(key[HIT]){
   if(id<CUSTOM||id>=STAFF||(a.slot!=HAND&&a.slot!=BOW)||(g.runes&(1u<<id)))return;
   if(g.copper<6){response="A rune costs 6 copper";return;}
@@ -85,6 +89,7 @@ static void packInput(){
  }else if(id==CORDIAL){
   drink();response=g.potion?toast:NULL;scrollTo(getList(list));
  }else if(a.slot<6){
+  if(id==STAFF&&readyItem(id)){response="Default weapon";return;}
   equipItem(id);sound(13,.22);response=readyItem(id)?"Equipped":"Stowed";
  }else{returnFromPack(id==LOGBOOK);return;}
  if(!duel&&!won)save(1);
@@ -94,6 +99,15 @@ static void packClick(int x,int y){
  if(x>=1083&&x<1130&&y>=18&&y<65){key[ESC]=1;return;}
  if(x>=1026&&x<1073&&y>=18&&y<65){packHelp=1;return;}
  if(menu==2&&x>=852&&x<=978&&y<63){key[PLAY]=1;return;}
+ if(x>=96&&x<=280&&y>=231&&y<=472){key[AIM]=1;return;}
+ if(!trading())for(int slot=0;slot<6;slot++){
+  if(abs(x-75-114*(slot%3))>44||abs(y-(slot<3?161:516))>46)continue;
+  int id=fitted(slot);
+  if(!id){cycle((int[]){1,3,2,3,3,4}[slot]);return;}
+  cycle(0);int items[32],n=getList(items);
+  for(int k=0;k<n;k++)if(items[k]==id){sel=k;scrollTo(n);key[ACT]=1;return;}
+  return;
+ }
  if(x>=788&&x<1113&&y>=541&&y<583){key[ACT]=1;return;}
  if(x>=788&&x<1113&&y>=456&&y<=488&&!trading()){key[HIT]=1;return;}
  if(forge()){
@@ -138,7 +152,7 @@ static void heroPreview(){
  int px=21,py=188+2*sin(now*2);
  for(int j=0;j<146;j++)for(int i=0;i<168;i++)buf[j*168+i]=dest[(py+2*j)*W+px+i*2];
  rw=168;rh=146;targetPixels=buf;
- body(0,84,128,2,(int)(now*1.3)%2,0);
+ body(0,84,128,previewDir,(int)(now*1.3)%2,0);
  rw=W;rh=H;targetPixels=dest;
  for(int i=0;i<168*146;i++)buf[i]|=0xff000000u;
  sprite((Img){168,146,buf},px,py,336,292,0,0,168,146,0,0);
@@ -166,13 +180,14 @@ static void inventory(){
  if(menu==2){ribbon(851,22,128,36,199);center(11,915,40,"P   Trade bag",GOLD);}
  title(12,575,37,store?places[g.zone]:"June's inventory",CREAM);
  for(int j=0;j<2;j++){rim(1032+j*57,24,34,j?SILVER:GOLD);center(12,1049+j*57,40,j?"x":"?",MILK);}
+ heroPreview();
+ center(11,189,88,"C    Turn June",SILVER);
  const char *slot[]={"Hand","Armour","Bow","Shield","Mantle","Charm"};
  for(int i=0;i<6;i++){
   int v=fitted(i),x=75+114*(i%3),y=i<3?161:516;
   tile(x,y,78,v?item(v).art:-1,0,v&&g.runes&(1u<<v),0,NULL);
   center(11,x,y+54,slot[i],SILVER);
  }
- heroPreview();
  for(int j=0;j<2;j++){
   int x=52+j*276;
   diamond(x,340,41,0x736863);diamond(x,340,38,0x16141b);
@@ -253,7 +268,7 @@ static void inventory(){
     if(j==2&&a.slot==HAND&&fitted(CHARM)==RUBY)icon(48,x,506,32);
    }
   }
-  const char *action=smith?"E    Commission":store?(owns(id)?"Owned":"E    Buy and equip"):id>=APPLE?"Use by an animal":id>=PEAR?"E    Eat":id==CORDIAL?"E    Drink":id==LOGBOOK?"E    Open journal":a.slot==STORY?"E    Return":id==STAFF&&readyItem(id)?"Ready":readyItem(id)?"E    Stow":"E    Equip";
+  const char *action=smith?"E    Commission":store?(readyItem(id)?"Equipped":owns(id)?"E    Equip":"E    Buy and equip"):id>=APPLE?"Use by an animal":id>=PEAR?"E    Eat":id==CORDIAL?"E    Drink":id==LOGBOOK?"E    Open journal":a.slot==STORY?"E    Return":id==STAFF&&readyItem(id)?"Ready":readyItem(id)?"E    Stow":"E    Equip";
   rect(788,541,325,42,0xaf9072);rect(791,544,319,36,0x261e25);
   center(response?11:12,950,562,response?response:action,response?MINT:CREAM);
  }else center(12,946,280,"No items here",SILVER);
@@ -262,7 +277,7 @@ static void inventory(){
  if(packHelp){
   box(0,0,W,H,0x0c0b12,198);rect(240,184,672,280,0x94806b);rect(244,188,664,272,0x221c24);
   center(13,576,236,smith?"The smith's craft":"Outfit June",GOLD);
-  wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to your name. Reforging replaces it and keeps its edge rune.":"Use the arrows or click an item. Press E or click again to confirm. A green diamond means equipped. Green ticks compare your gear. Use B after a parry or dodge.",585,30,CREAM,1);
+  wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to your name. Reforging replaces it and keeps its edge rune.":"E equips or stows the selected item. Click a worn piece to stow it. C turns June. A green diamond marks worn gear. P opens trade goods for refitting.",585,30,CREAM,1);
   center(11,576,426,"E    Return",GOLD);
  }
 }

@@ -23,7 +23,7 @@ static void enter(int id){
 static void choose(int j){
  for(int i=0;i<4;i++)frame(-1);
  while(j-->0)frame(DOWN);
- frame(ACT);
+ frame(ACT);if(menu==REFLECT){assert(thought&&*thought);frame(ACT);}
 }
 static void shot(int n){if(!music&&!getenv("NO_STILLS")){draw();grab(n);}}
 static void visit(int k){

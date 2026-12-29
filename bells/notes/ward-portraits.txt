@@ -1,0 +1,14 @@
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/halberdier.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/huntsman.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/ruffian.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/dark-adept+female.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/dark-adept.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/mage-silver.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/thug.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/longbowman.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/javelineer.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/heavy-infantry.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/swordsman-3.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/pikeman.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/master-bowman.webp
+https://raw.githubusercontent.com/wesnoth/wesnoth/a9a40567cd237ca0ce6f1842ebb06d9a6b23da76/data/core/images/portraits/humans/bandit.webp

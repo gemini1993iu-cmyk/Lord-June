@@ -49,6 +49,7 @@ static void ledgerGrid(){
  int id=browse?storeId*64+idx:(int)g.cargo[idx]-1;
  if(id<0){
   title(13,803,223,"Empty strap",GOLD);
+  if(reply[0])center(11,804,460,reply,MINT);
   wrap(11,629,302,"Buy a sealed lot, carry it to the other town and sell at the matching counter. These lots travel separately from equipped gear.",352,31,CREAM,1);
   center(11,804,556,viewCargo()?"P    Return to gear":"Tab    Shop stock",SILVER);return;
  }
@@ -62,8 +63,12 @@ static void ledgerGrid(){
  sprintf(b,"%s pays %s",places[14+paired(owner)],money(value+freight(id)));
  center(11,804,426,b,MINT);
  int edible=owner%5==3||!strcmp(goods[id].kind,"Tinctures")||!strcmp(goods[id].kind,"Herbs");
- center(11,804,458,edible?"Use from your bag to restore 1 heart":"Sealed trade goods    /    For resale",SILVER);
- const char *action=browse?"Buy trade lot":viewCargo()?(edible?"Use now":"For resale"):owner==storeId?"Return for refund":paired(owner)==storeId?"Sell this lot":"Offer to merchant";
+ int gear=refit(id);
+ if(gear&&(browse||viewCargo())){
+  sprintf(b,"Refit to %s    /    Uses lot",item(gear).name);
+  center(11,804,458,b,SILVER);
+ }else center(11,804,458,edible?"Use from your bag to restore 1 heart":"Sealed trade goods    /    For resale",SILVER);
+ const char *action=browse?"Buy trade lot":viewCargo()?(gear?"Refit and equip":edible?"Use now":"For resale"):owner==storeId?"Return for refund":paired(owner)==storeId?"Sell this lot":"Offer to merchant";
  ledgerBox(608,488,394,50,1);
  sprintf(b,"E    %s%s",confirmLot?"Confirm    /    ":"",action);
  center(11,805,513,b,CREAM);

@@ -51,7 +51,7 @@ static void showRelic(){
   wrap(16,466,272,a->life,516,30,CREAM,1);
   text(17,466,473,"Carved into the frame",SILVER);
   text(18,466,510,a->word,GOLD);
-  char count[80];sprintf(count,"High Gallery     /     %d of 4 portraits read          E    Close",portraitCount());
+  char count[80];sprintf(count,"High Gallery     /     %d of 4 portraits read          E    Continue",portraitCount());
   title(16,576,596,count,CREAM);return;
  }
  const char *names[]={"The four locks","The chapel lute","The death roll","The charred seal","Edrin's wheel","The royal coach","The King's game","A sailor's chest","The eighth traveller"};

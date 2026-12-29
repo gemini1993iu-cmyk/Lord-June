@@ -51,6 +51,7 @@ static Item customItem(int pattern){
 static Item item(int id){return id==CUSTOM?customItem(g.pattern):stock[id];}
 static int bitFor(int id){return id==OAK?4:id==OLDSTEEL?2:id==MANTLE?8:0;}
 static int owns(int id){
+ if(id<=0||id>=(int)countof(stock))return 0;
  switch(id){
  case APPLE:case FISH:case GRAIN:return g.feed[id-APPLE]>0;
  case PEAR:case CHEESE:case GRAPES:return g.snacks[id-PEAR]>0;
@@ -67,13 +68,21 @@ static int fitted(int slot){
  if(slot==CLOAK&&g.gear&8)return MANTLE;
  return g.fit[slot];
 }
-static int readyItem(int id){return id&&stock[id].slot<6&&fitted(stock[id].slot)==id;}
+static int readyItem(int id){return id>0&&id<countof(stock)&&stock[id].slot<6&&fitted(stock[id].slot)==id;}
 static void equipItem(int id){
+ if(!owns(id)||stock[id].slot>=6)return;
  int slot=stock[id].slot,old=fitted(slot);
  g.gear&=~bitFor(old);g.stowed|=bitFor(old);g.fit[slot]=0;
  if(old==id||id==STAFF)return;
  if(bitFor(id)){g.gear|=bitFor(id);g.stowed&=~bitFor(id);}
  else g.fit[slot]=id;
+}
+// Story awards must respect an explicitly stowed shield and a paid upgrade.
+static void grantKit(int id,int wear){
+ int bit=bitFor(id),slot=stock[id].slot;
+ if(owns(id))return;
+ if(bit)g.stowed|=bit;else g.owned|=1u<<id;
+ if(wear||!fitted(slot)||(slot==HAND&&fitted(slot)==STAFF))equipItem(id);
 }
 static int powerOf(int id){return item(id).power+!!(g.runes&(1u<<id))+(stock[id].slot==HAND&&fitted(CHARM)==RUBY);}
 static int heldArt(){return item(fitted(HAND)).art;}

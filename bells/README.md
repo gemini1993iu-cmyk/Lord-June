@@ -1,8 +1,8 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 5.9.0
+## The Soul Tithe · Build 6.0.0
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD590.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD600.md) · [Controls](#controls)
 
 Save the HTML and open it in Edge or Chrome. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
@@ -10,9 +10,21 @@ A chosen scene track takes priority. The playlist waits, then resumes when you r
 
 **Download my game** builds your personal Windows EXE in your browser. The recordings stay on your device.
 
-For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 5.8.0.
+For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 5.9.0.
 
-![The Music Room with the opening theme selected](tools/art/opening590.webp)
+![June and Mira in Aster](tools/art/aster600.webp)
+
+### The second knock
+
+Forty-two more people walk the streets, shops and halls. At the Brass Hart, the night porter swears he heard June come home twice. At the quay, the ferryman has stopped looking inside his cargo.
+
+Read a discovery and press **E** to hear June answer it. In the Book of Souls, select a page and press **E** to revisit his words. The six depths end with a choice at the Gate of Morada.
+
+![June reacts to a discovery in the kitchen](tools/art/witness600.webp)
+
+Open **I** to inspect June. **C** turns him, **E** equips or stows a piece, and **P** opens the trade bag. A fitting uses the selected lot. The game shows the result before asking for confirmation.
+
+![Equipment and worn gear](tools/art/gear600.webp)
 
 ### The story
 
@@ -65,7 +77,7 @@ Read the portrait inscriptions in the gallery, speak to Bess about the burial ro
 | F | Time a parry or hold to block ordinary cuts with the shield |
 | I | Open the inventory. Move with arrows or click a tile. Press E to equip, stow or consume |
 | 1 to 7 or Tab in inventory | Choose an item group |
-| B | Fire an equipped bow. In a lair you can select a target with C or the mouse |
+| B | Fire an equipped bow. C cycles targets on patrol. In a lair, you can also use the mouse |
 | Space in inventory | Add an edge rune to a bought or forged weapon for six copper |
 | P | Spirit organ. Use 1 through 0 to play, E for a rest and Space for playback |
 | Backspace, Left, Right | Remove the last beat or change the tempo in the chapel |
@@ -83,4 +95,4 @@ Choose **Journal** in the pause menu for the chapter objective, errands and clue
 
 ### Rebuilding the game
 
-See [the build notes](notes/BUILD590.md) for the source, save migration, media and test instructions.
+See [the build notes](notes/BUILD600.md) for the source, save migration, media and test instructions.

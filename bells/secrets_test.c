@@ -103,7 +103,7 @@ static void verify(){
    }
    assert(phase==MEMORY&&sealed(k));
   }
-  assert(foundTrace(i));frame(ACT);assert(!menu);
+  assert(foundTrace(i));frame(ACT);assert(menu==REFLECT&&thought==answerTrace(i));frame(ACT);assert(!menu);
   int money=g.copper;arrive(i);assert(phase==MEMORY&&money==g.copper);frame(ESC);
   assert(!menu&&traceCount()==i+1);
  }
@@ -161,7 +161,7 @@ static void check411(){
          (voices[3].id==scenes[z].bed&&voices[3].target>0));
  }
  titlepage();draw();assert(cover.p==art);shot(949);
- play(1);g=original;moveTo(10,pick[54]);frame(ACT);assert(menu==7);clickAt(561,528);assert(!menu);
+ play(1);g=original;moveTo(10,pick[54]);frame(ACT);assert(menu==7);clickAt(561,528);assert(menu==REFLECT);clickAt(561,528);assert(!menu);
  arrive(7);frame(ESC);frame(JOURNAL);assert(indexInBook(leaf,row)==7);
  clickAt(251,290);assert(row==3);int book=leaf;clickAt(560,572);assert(leaf==book);
  clickAt(244,576);assert(leaf==book);clickAt(875,579);assert(!menu);

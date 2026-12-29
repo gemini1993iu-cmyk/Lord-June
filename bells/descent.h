@@ -2,6 +2,8 @@
 // one piece of physical evidence that can disambiguate its repeated word.
 #include "deep_plan.h"
 enum {EXAMINE=8,CHART,DECIPHER,LAST_DOOR,CAVE_HELP,RECORD};
+enum {GATE_VOW=15,GATE_ANSWER};
+static float parting;
 typedef struct {
  const char *roman,*enemy,*find,*secret,*word,*etching,*body,*hidden;
  const char *question,*reply[3],*reading;
@@ -72,7 +74,7 @@ static int clearShot(float,float,float,float);
 static void resetDeep(){
  memset(&fight,0,sizeof fight);
  int i=g.zone-34;
- memset(&pit,0,sizeof pit);
+ memset(&pit,0,sizeof pit);parting=0;
  pit.x=deepSites[i][4][0];pit.y=deepSites[i][4][1];pit.rumble=4;
  if(!g.beastHP&&!(g.slain>>i&1))g.beastHP=below[i].hp;
  else g.beastHP=lo(g.beastHP,below[i].hp);
@@ -108,23 +110,35 @@ static int deepNear(int i){
   if(j==4&&!g.spoils)continue;
   float r=landmark(i,j);
   if(j==1&&fabsf(g.x-deepSites[i][j][0])<114&&fabsf(g.y-deepSites[i][j][1])<54)r=36;
-  if(j==5&&i==5&&fabsf(g.x-600)<210&&fabsf(g.y-356)<56)r=42;
+  if(j==5&&i==5){
+   // The two door leaves end at the pillars, well before the side walls.
+   if(fabsf(g.x-600)>119||g.y<320||g.y>417)continue;
+   r=42;
+  }
   if(r<best){closest=j;best=r;}
  }
  return closest;
 }
 static const char *deepGoal(int i){
  unsigned bit=1u<<i;
- if(g.solved&bit)return i==5?"The carved door remains shut.":"Take the northern descent.";
+ if(i==5&&(g.solved&31)!=31)return "Return and read the earlier seals.";
+ if(g.solved&bit)return i==5?(g.finished?"The watch is over. Return south.":"Face the voice at the door."):"Take the northern descent.";
  if(!(g.bones&bit))return "Follow the amber light. Examine the evidence.";
  if(!(g.glyphs&bit))return "Copy the strange marks on the wall.";
  if(!(g.slain&bit))return "Find the guardian of this depth.";
  return i==5?"Read the great door.":"Interpret the marks at the descent.";
 }
 static void deepClick(int x,int y){
- if(menu==DECIPHER&&!pit.reply){
+ if(menu==LAST_DOOR){
+  if(y>=514&&y<600&&x>=181&&x<971){choice=(y-514)/43;key[ACT]=1;}
+ }else if(menu==DECIPHER&&!pit.reply){
   if(x>=267&&x<885&&y>=342&&y<489){choice=(y-342)/49;key[ACT]=1;}
  }else key[ACT]=1;
+}
+static void faceGate(){
+ menu=LAST_DOOR;choice=walking=0;parting=0;
+ g.x=600;g.y=358;g.face=0;pit.reply=0;
+ sound(162,.38f);save(1);
 }
 static void deepInspect(int i,int j){
  unsigned bit=1u<<i;
@@ -136,8 +150,9 @@ static void deepInspect(int i,int j){
   return;
  }
  if(j==5){
+  if(i==5&&(g.solved&31)!=31){say((char*)deepGoal(i));return;}
   if(g.solved&bit){
-   if(i==5){menu=LAST_DOOR;g.x=600;g.y=358;g.face=0;}
+   if(i==5)faceGate();
    else enterDeep(i+1,0);
   }else if((g.glyphs&g.bones&g.slain)&bit){
    menu=DECIPHER;choice=pit.reply=0;sound(160,.25);
@@ -161,11 +176,27 @@ static void deepRead(int i){
   if(ok||cancel){menu=0;g.briefed=1;save(1);}
  }else if(menu==CHART){
   if(ok||cancel||key[JOURNAL])menu=0;
- }else if(menu==EXAMINE||menu==LAST_DOOR||menu==RECORD){
-  if(ok||cancel){menu=0;sound(18,.12);}
+ }else if(menu==EXAMINE||menu==RECORD){
+  if(cancel)menu=0;
+  else if(ok)reflect(menu==RECORD?scrapThought[pit.view]:deepThought[i][pit.view-1],0);
+ }else if(menu==LAST_DOOR){
+  if(cancel){menu=choice=0;return;}
+  cursor(2);
+  if(ok){menu=GATE_VOW;sound(56,.19);}
+ }else if(menu==GATE_VOW){
+  if(cancel){menu=LAST_DOOR;return;}
+  if(ok){
+   if(g.spoils)takeSpoils(i);
+   g.finished=choice+1;menu=GATE_ANSWER;parting=0;save(1);
+   soundAt(choice?159:160,.4,choice?.28:-.16)->speed=.71f;
+  }
+ }else if(menu==GATE_ANSWER){
+  parting+=dt;
+  if(parting>.8f&&(ok||cancel)){mode=ENDING;age=0;menu=choice=0;}
+
  }else if(menu==DECIPHER){
   if(pit.reply==2){
-   if(ok||cancel){menu=0;if(i==5){g.finished=1;menu=LAST_DOOR;sound(162,.59);save(1);}else enterDeep(i+1,0);}
+   if(ok||cancel){menu=0;if(i==5)faceGate();else enterDeep(i+1,0);}
   }else if(cancel)menu=0;
   else if(pit.reply){if(ok)pit.reply=0;}
   else{
@@ -173,7 +204,6 @@ static void deepRead(int i){
    if(ok){
     if(choice==below[i].answer){
      pit.reply=2;g.solved|=bit;g.hp=g.maxhp;
-     if(i==5){g.finished=1;g.x=600;g.y=358;g.face=0;}
      save(1);sound(160,.47);
     }else{pit.reply=1;sound(158,.15);}
    }
@@ -228,7 +258,7 @@ static void deepStep(int i){
   engage(i);return;
  }
  int j=deepNear(i);
- if(key[ACT]&&j>=0&&blade<=0&&fade<=0){
+ if(key[ACT]&&j>=0&&blade<=0){
   deepInspect(i,j);
  }
 }
