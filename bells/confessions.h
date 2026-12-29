@@ -11,7 +11,7 @@ static void finishThought(){
 }
 static const char *answerTrace(int i){
  static const char *lines[]={
-  "Pip. I haven't heard that name since I spat river mud onto my father's shirt. Who the hell put it here?",
+  "I pinned this to Dad's coat myself. Just before they put the lid on his coffin.",
   "Look at the fingers. It's trying to put the axe back under the bench.",
   "Hold still, lad. I'm trying to get the cork out. Damn these hands.",
   "He wrote 'start with mine' so hard the nib went through. It's the only line they crossed out.",
@@ -23,11 +23,11 @@ static const char *answerTrace(int i){
   "Gods, I can see the second one pulling against the stitches. It wants out.",
   "Loran helped me up the bank. I remember his hands. I wish I didn't.",
   "Somebody's collecting his death money while he pays for a bed.",
-  "Father knocked like that. I'd laugh and make him wait in the rain. He was scared, wasn't he?",
+  "Dad used to knock like that. I'd make him wait a bit longer if it was raining.",
   "I couldn't hold the collar and his hand. I was six. I was only six.",
   "Don't turn round. Let it say it again. Just once, I want it to be him.",
-  "Did I come back twice? Which one of us went home with Father?",
-  "Ansel saw us both come in. He's been pouring my ale for years and he never said a word.",
+  "That's our landing. I'd know that broken step anywhere.",
+  "Ansel drew this. He's been pouring my ale for years and he never said a word.",
   "I'm taking the chair tonight. With my back to the wall.",
   "My left hand. Mother used to tie it to my belt. She said I'd thank her one day.",
   "That smell won't come off my hands. I know it. It's in my pillow too.",
@@ -57,14 +57,14 @@ static const char *answerTrace(int i){
   "Easy, love. Spit it out. You're here. Take my hand if you need to.",
   "I'd forgotten what it felt like when Father looked past me. Now I know what he saw.",
   "How do I tell a widow I knew the boat would go down before I cut the thread?",
-  "He gave it freely. For years I thought I'd dragged him under.",
-  "Six. Brown hair. Yes, sir. I'll look for him. Where did you see him last?"
+  "Mum kept the other sleeve. She never took it out of her apron pocket.",
+  "I've got your ring, Dad. Look. It fits me now."
  };
  _Static_assert(countof(lines)==countof(traces),"One voice per trace");
- if(!i&&g.moth)return "All those nights I heard him outside. I used to cry because Mother wouldn't let him in. She sat against that door till morning.";
+ if(!i&&g.moth)return "The night we buried him, I heard two knocks. Mum sat with her back against the door till morning.";
  if(i==36&&g.meals[5])return "You daft little fool. You came all this way looking for me. Come here, then. We go back together.";
  if(i==47&&g.soulLaw==2)return "Again, Mara. Throw it again. I saw a hand by the rocks.";
- if(i==47&&g.soulLaw==3)return "She remembered he took honey. I couldn't tell her why I was crying.";
+ if(i==47&&g.soulLaw==3)return "Mara put honey in mine. That's how he took it.";
  return lines[i];
 }
 static const char *stoneThought[]={

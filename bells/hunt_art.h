@@ -82,6 +82,7 @@ static void patrolArt(int i,int pass){
   if(x< -99||x>rw+99||y< -40||y>rh+166)continue;
   if(dist(g.x,g.y,p->x,p->y)>95&&!clearShot(g.x,g.y,p->x,p->y))continue;
   Denizen d=kin[p->kind];
+  if(i==6){d.name=species[p->art];d.ranged=missiles(p->art);d.light=0xdba655;}
   if(p->hp)glow(x,y-47,78,d.light,p->wind>0?63:22);
   oval(x,y,37,12,0x120b15,147);
   if(p->wind>0){
@@ -91,16 +92,18 @@ static void patrolArt(int i,int pass){
    if(d.ranged){float f=smooth((q-.55)/.45);glow(x+(u-x)*f,y-66+(v-y+66)*f,27,d.light,208);}
   }
   foot=p->y;
-  caveCreature(p,x,y,clockgame+j);
+  if(i==6)hunter(p->art,x,y,fieldSize(p->art),clipFrame(p->gait,p->moving,p->wind,p->span,p->release,p->dead,clockgame+j),p->angle,p->hurt>.17);
+  else caveCreature(p,x,y,clockgame+j);
   foot=0;
   if(!p->hp&&p->dead>.09){
    int v=y-65-46*(.88-p->dead);
-   char msg[16];sprintf(msg,"+%d",2+i/2);
+   char msg[32];if(i==6){sprintf(msg,"+%d XP",outdoorXP(denLevel(j)));title(0,x,v,msg,GOLD);continue;}
+   sprintf(msg,"+%d",2+i/2);
    icon(6,x-15,v,28);title(0,x+15,v,msg,GOLD);
   }
-  if(j==closest&&p->hp&&(j==bowLock||p->memory>0||p->hp<p->max||p->wind>0)){
-   char s[48];sprintf(s,"%s   Lv %d",d.name,levelAt(i)-1);
-   int v=y-135,w=len(0,s)+17;
+  if(j==closest&&p->hp&&(i==6||j==bowLock||p->memory>0||p->hp<p->max||p->wind>0)){
+   char s[48];sprintf(s,"%s   Lv %d",d.name,i==6?denLevel(j):levelAt(i)-1);
+   int v=y-(i==6?117:135),w=len(0,s)+17;
    box(x-w/2,v-12,w,26,0x120a10,215);center(0,x,v,s,CREAM);
    rect(x-w/2,v+13,w,5,INK);rect(x-w/2,v+13,w*p->hp/p->max,4,0xf1603b);
   }
@@ -110,7 +113,7 @@ static void patrolArt(int i,int pass){
   int dx=X(scouts[arrowMark].x)-x,dy=Y(scouts[arrowMark].y)-49-y;
   line(x+dx*q,y+dy*q,x+dx*(q-.13),y+dy*(q-.13),GOLD,3);
  }
- if(!pass)for(int k=0;k<2;k++){
+ if(!pass&&i!=6)for(int k=0;k<2;k++){
   int x=X(stores[i][k][0]),y=Y(stores[i][k][1]);
   if(!(g.coffers>>(2*i+k)&1)&&x>0&&y>0&&x<rw&&y<rh){glow(x,y-32,89,GOLD,63);sparkle(x,y-66,6,GOLD);}
  }

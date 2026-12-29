@@ -36,6 +36,41 @@ static void testimony(const char *name,const char *line,const char *action){
  spoken(23,576,top,938,1,line,30,CREAM,1);
  title(20,576,621,action,MINT);
 }
+// Two knocks, then silence. Time is local to this line so skipping or
+// opening the menu cannot leave a delayed sound playing on the next shot.
+static void quayBody(){
+ if(dialog==91){
+  float kick=0;
+  for(int j=0;j<2;j++){
+   float t=since-quayKnock(j);
+   if(t<0||t>1.3f)continue;
+   kick+=6*expf(-10*t)*sinf(41*t);
+   for(int n=0;n<4;n++){
+    float r=t*131-n*12;
+    if(r<=0)continue;
+    for(int x=-r;x<=r;x++){
+     float h=.24f*sqrtf(hi(0,r*r-x*x));
+     for(int side=-1;side<=1;side+=2)
+      box(755+x,395+side*h,2,2,0x95d6ef,99*(1-t/1.3f));
+    }
+   }
+  }
+  doubleExposure(827,272-kick,2.47,1.33,1,0);
+  return;
+ }
+ // The stain returns at the corner of the lip. Track the same point
+ // in portrait space as the camera moves closer.
+ float zoom=smooth(since/2.5f),scale=2.58f+.54f*zoom,angle=1.33f;
+ int x=827-11*zoom,y=272-16*zoom;
+ doubleExposure(x,y,scale,angle,1,0);
+ int u=x-scale*(5*cosf(angle)+29*sinf(angle));
+ int v=y+scale*(29*cosf(angle)-5*sinf(angle));
+ float stain=smooth((since-.3f)/1.6f);
+ oval(u,v,4+4*stain,3+3*stain,0x710c1b,97+151*stain);
+ for(int k=0;k<22*stain;k++)oval(u-k/3,v+k,2,2,0x64091a,200);
+ oval(u-7*stain,v+22*stain,4*stain,6*stain,0x950c18,238);
+ oval(u-7*stain-1,v+22*stain-2,1,2,0xff8363,165*stain);
+}
 static void twoJunes(int quay,int gate){
  float q=gate?smooth((parting-.16f)/.56f):1;
  if(quay)riverside(mere);
@@ -44,7 +79,7 @@ static void twoJunes(int quay,int gate){
  glow(283,248,332,0xff8738,64*q);glow(869,241,320,0x1f8bbe,87*q);
  if(quay)firelight(588,212,247);
  actor(0,quay?304:278,quay?-23:8,quay?657:581,0,1.04f);
- if(quay)doubleExposure(827,272,2.47,1.33,1,0);
+ if(quay)quayBody();
  else doubleExposure(853+89*(1-q),221,2.55f,0,q,0);
  for(int k=0;k<47;k++){
   float t=fmodf(now*(.17f+.24f*rng(17*k))+rng(k+722),1);
@@ -66,8 +101,8 @@ static void gateAnswer(){
   actor(0,307,57,537,0,.85f);
   if(g.moth)token(0,410,383+4*sinf(now*3),48);
   testimony("Morada",g.soulLaw==3?
-   "Two knocks. June waits until daylight for the third. At the ford Mara has left him a cup of tea. This time he drinks it while it is hot.":
-   "Two knocks. June waits until daylight for the third. It never comes. He puts his forehead to the oak. 'I was six,' he says. 'I couldn't hold on.'",
+   "June sits against the door until daylight. At the ford, Mara has left him a cup of tea. This time he drinks it while it's hot.":
+   "June sits against the door till daylight. The third knock never comes. 'I was six,' he says into the wood. 'I couldn't hold on.'",
    parting>.8?"E    Return to title":"");
  }
 }
@@ -86,9 +121,29 @@ static void apparition(int x,int y,int d,int reverse,float opacity){
   *dst=mix(*dst,reverse?tint(c,.44,.82,1.18):c,k);
  }
 }
+// The same pin that was found on the hide now weighs down the register.
+static void burialRoll(){
+ box(0,0,W,H,0x030916,115);
+ glow(560,217,410,0xffba62,64);
+ plate(vellum,576,248,822);
+ center(10,576,110,"Burial register",0x661f12);
+ center(9,576,185,"South ford     /     One grave",0x3d2115);
+ box(371,218,410,2,0x5b2d1c,138);
+ center(9,576,257,"June, aged six",0x442218);
+ line(476,263,681,253,0x7b2216,2);
+
+ center(9,576,311,"His father, the huntsman",0x39180e);
+ box(371,354,410,2,0x5b2d1c,138);
+ center(9,562,384,"Paid in full",0x512819);
+ token(0,290,167,104);
+ float t=.5f+.5f*sinf(3*now);
+ glow(271,160,78,0x72ec99,44+54*t);
+
+}
 static void riverMemory(int i){
  riverside(i==32?mere:ford);
- if(i==32){
+ if(i==0)burialRoll();
+ else if(i==32){
   actor(0,241,32,537,0,1.09);
   glow(767,201,342,0x468fbd,104);
   token(32,775,252,437);
@@ -96,11 +151,11 @@ static void riverMemory(int i){
   glow(851,203,75,0x72d2ff,93);
  }else{
   glow(309,219,294,0xf8994b,65);glow(822,220,328,0x3889b6,99);
-  apparition(293,242,536,0,1);apparition(860,245,536,1,.91);
-  if(i==16)plate(lots[373],576,291,165);
-  else{plate(lots[373],567,264,179);token(0,617,303+6*sinf(3*now),72);}
+  float travel=now-visionStart;
+  apparition(293,242+74*smooth((travel-1.3f)/1.25f),536,0,1);
+  apparition(860,245,536,1,.91*smooth((travel-.22f)/.88f));
  }
- testimony(traces[i].title,memoryText(i),"E    Continue        Esc    Close");
+ testimony(i?traces[i].title:"The lining of the hide",memoryText(i),"E    Continue        Esc    Close");
 }
 static void fordVision(){
  riverside(ford);

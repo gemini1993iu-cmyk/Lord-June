@@ -9,7 +9,12 @@ static void shot(int n){
 int main(void){
  init();dt=1.f/24;play(1);g.watch=1;g.guard=2;g.mission=3;g.toll=1;
  for(int reply=0;reply<2;reply++){
-  talk(90);choice=reply;next();assert(dialog==91+reply);
+  talk(90);if(!reply)shot(2316);
+  choice=reply;next();assert(dialog==91+reply);
+  assert(!strstr(lines(dialog).s,"father")&&!strstr(lines(dialog).s,"pulled you out"));
+  assert(!since);
+  for(int n=0;n<(reply?54:25);n++)press(-1);
+  assert(dialog==91+reply);
   shot(reply?2312:2300);next();assert(dialog==93);shot(2301);
   next();assert(!dialog);
  }
@@ -26,13 +31,16 @@ int main(void){
  for(int i=0;i<48;i++){
   menu=5;readingId=i;phase=MEMORY;whisper[0]=0;
   if(i==47){g.finds[1]|=1u<<15;g.soulLaw=3;}
-  visionStart=now;draw();
+  visionStart=now;if(i==16)now+=3;draw();
   if(i==16)grab(2306);
   if(i==32)grab(2307);
   if(i==2)grab(2308);
   if(i==47)grab(2309);
  }
- g.moth=1;readingId=0;shot(2314);menu=0;
+ assert(strstr(answerTrace(0),"coffin")&&!strstr(memoryText(0),"register"));
+ g.moth=1;readingId=0;
+ assert(strstr(memoryText(0),"paid")&&!strstr(memoryText(0),"letter"));
+ shot(2314);menu=0;
  each(j,warrants)if(warrants[j].proof){
   g.jobs=j;dialog=READ_PROOF;draw();if(j==4)grab(2315);
  }

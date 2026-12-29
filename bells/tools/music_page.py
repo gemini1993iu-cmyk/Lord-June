@@ -5,11 +5,14 @@ from zipfile import ZipFile,ZIP_DEFLATED
 from PIL import Image
 from delta import make_patch,encode
 os.chdir(P(__file__).resolve().parents[1])
-name='Lord-June-Build-6.1.0.exe'
+name='Lord-June-Build-6.1.1.exe'
 meta=make_patch(name)
 assert meta['size']%4==0
 names=json.loads('['+P('main.c').read_text().split('static const char*places[]={')[1].split('};')[0]+']')
-assert len(names)==40
+assert len(names)==42
+# The Reach and the guild reuse the road and inn music slots. Boss
+# themes and custom soundtracks keep the same indices across versions.
+names=names[:40]
 names=[re.sub(r' +/ +',' · ',n) for n in names]
 names[4]="June’s attic"
 names+=['Title screen','Opening theme','The road duel']+re.findall(r'\{"[IV]+","([^"]+)"',P('descent.h').read_text())
@@ -70,10 +73,10 @@ def url(path,w):
 scenes=[dict(id=i,name=names[i],group=g,description=where[i],photo=url(f'out/still{1900+i}.webp',768)) for g,ids in groups.items() for i in ids]
 assert sorted(s['id'] for s in scenes)==list(range(49))
 shots=[[label,url(f'out/still{i}.webp',1152)] for i,label in [
- (2300,'The south quay'),(2200,'Aster · The market road'),(2303,'Talven’s heir'),
+ (2316,'Perrin at the Brass Hart'),(2300,'The south quay'),(2200,'Aster · The market road'),(2303,'Talven’s heir'),
  (2304,'The petition'),(2203,'A warning from the night porter'),(2309,'The last lamp'),
- (2201,'June’s equipment'),(2202,'The lower court'),(2211,'The mouth of Lorkarada'),
- (2310,'Cave bestiary'),(1947,'The fifth guardian'),(2206,'The Gate of Morada')]]
+ (2402,'The Drowned Reach'),(2404,'Trading at the guild'),(2406,'June’s equipment'),(2202,'The lower court'),(2211,'The mouth of Lorkarada'),
+ (2310,'Cave bestiary'),(1947,'The fifth guardian'),(2407,'The Gate of Morada')]]
 html=P('tools/music.html').read_text()
 def js(d):return json.dumps(d,separators=(',',':')).replace('<','\\u003c')
 for k,v in dict(sha=meta['sha256'],meta=js(meta),scenes=js(scenes),shots=js(shots),

@@ -50,7 +50,7 @@ typedef struct {int face;const char *name,*trade,*line,*answer;} Neighbour;
 static const Neighbour ward[]={
  {45,"Odran","Door warden","See the short nail in the King's chair? The prince scratched his height there. That was my grandfather's watch.","My father marked mine on the lintel. Had to stoop to get through it by sixteen."},
  {27,"Mavren","Purse keeper","I count out a penny for each man on the night watch. At dawn the coins are under the tongues of the hanged.","You still put your seal to that book? God help us, so would I. I owe three weeks' rent."},
- {46,"Harl","River guide","If a hand breaks the water, throw a rope. Last fool to lean down was found with his wrists worn to the bone.","I'll tie it round a tree. A drowning man has a hell of a grip."},
+ {46,"Harl","River guide","The guild buys teeth across the Reach. If a hand breaks the water, leave it. The last man they pulled out had no wrists.","My father wore his ring on a cord. If I see it down there, I'll need you to hold me back."},
  {34,"Sela","Road mender","Every mile I dig up another boot. Always the left one. The men at the gate have stopped asking me what's in them.","I'm sorry. I was about to ask the same damn thing."},
  {8,"Baro","Dairyman","Brindle used to kick the pail if I sang. I keep starting the song to hear it hit the boards.","Mara told me about that cow. I wish I could bring her back."},
  {24,"Marel","Hide cutter","I turned down a hide this morning. It had my husband's tattoo on the shoulder. I did the ink myself.","Sit with me a moment. Do you want me to fetch someone?"},
@@ -63,7 +63,7 @@ static const Neighbour ward[]={
  {35,"Senrik","Keeper of wills","A widow may claim a man's wages upon his death. But if his soul still serves the Crown, is he dead?","Give her the bloody money. Let the Crown come here and argue."},
  {48,"Enya","Copyist","One line in every ten must be scraped away. A mother came to me today with the missing line sewn in her sleeve.","I can stand by the door while you put it back."},
  {33,"Iria","Washer of the dead","There's a trick to keeping the eyes shut. You tell them the name of somebody who made it home.","Does it matter if it's true? I could use a name myself."},
- {49,"Morven","Bell keeper","The rope tugs twice at midnight. I let go once. A man dropped through the rafters with the bell still in his chest.","Let me take the weight a while. Your hands are bleeding."},
+ {49,"Morven","Lamp keeper","The rope tugs twice at midnight. I let go once. A man dropped through the rafters with a lamp burning in his chest.","Let me take the weight a while. Your hands are bleeding."},
  {24,"Vena","Scullion","The cook says I must save the fat for candles. I found a wedding ring when I strained it.","Don't light another one. Damn it, I've had one burning by my bed."},
  {47,"Orek","Salt boy","They sent us meat in a coffin. Cost less than a barrel. Funny what a man can get used to.","I was hungry when I came in here."},
  {51,"Tovan","Chain maker","A man asked for irons lined with wool. Said he couldn't bear to wake his wife while he put them on.","Tell me you turned him away. Tell me where he lives."},

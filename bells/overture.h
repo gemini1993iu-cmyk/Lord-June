@@ -2,23 +2,23 @@
 typedef struct {float t;int music,fx;const char *top,*bottom;} Cut;
 static const Cut cuts[]={
  {10,0,0,"",""},
- {3.8,0,66,"At dusk in Melior, each house set a lamp on the bank.","The living stood beside the lamps. The dead crossed alone."},
- {4,38,69,"Deep in Hell, the demon Hagaraga saw the light.","\"A fair land,\" he whispered. \"I shall have it for my own.\""},
- {3.5,38,62,"His host crossed the mountains before dawn.","By noon the sun was black with smoke."},
- {4.5,36,11,"At the ford, a ferryman brought seven villagers to safety.","Then he went back alone to hold the bridge."},
- {4,37,0,"\"Omnia, our Goddess, bless us,\" prayed a mother on the bank.","\"Keep my lad safe. He went back for the others.\""},
- {3.8,37,66,"A thousand voices took up her prayer.","Through a rent in the smoke, Omnia looked down."},
- {3.7,36,13,"\"These people are free, Hagaraga. And free they shall remain.\"","She took her place beside the spearmen."},
- {4,36,50,"For seven winters the war raged on.","Blood ran red in the mill race, and the wheel stood still."},
- {3.3,36,73,"Where claw met spear, the hills split open.","The sea poured in and swallowed whole cities."},
- {3.8,4,0,"Two thirds of the world lay in ruins.","Omnia heard that mother still calling for her son."},
- {3.8,37,74,"She laid aside her spear and gathered every prayer","into a single light, the Force of Amina."},
- {3.5,37,44,"Hagaraga raised a hand to shield his eyes.","The light slipped through his fingers."},
- {3.8,38,53,"It wound about his wrists like golden chains","and drew him and his host back into Hell."},
- {4,4,58,"Omnia set her seal upon the earth.","For seven nights the living called their dead by name."},
- {4.6,37,0,"By the ford, the seven built a village called Mondu.","They lit a lamp for Iven. His mother kept the first watch."},
- {3.9,0,66,"For generations, a new hand took the lamp at dawn.","Last night, eleven of twelve cows came to the gate."},
- {4.1,4,10,"A drover whistled for the twelfth. The hill whistled back.","Then it called him by the name his dead wife used."}
+ {3.8,0,66,"At dusk in Melior, each family lit a lamp by the river.","The living stayed on the bank. The dead crossed alone."},
+ {4,38,69,"One night, Hagaraga saw the lights from Hell.","The demon wanted Melior for himself."},
+ {3.5,38,62,"His army came over the mountains at dawn.","By midday, smoke hid the sun."},
+ {4.5,36,11,"Iven ferried seven people across the river.","Then he went back to hold the bridge."},
+ {4,37,0,"His mother knelt in the mud.","\"Omnia, please. Bring my boy home.\""},
+ {3.8,37,66,"Her prayer passed from mouth to mouth.","High above the smoke, the goddess heard."},
+ {3.7,36,13,"\"You won't take another soul, Hagaraga.\"","Omnia took a spear and stood beside Iven."},
+ {4,36,50,"Seven winters went by. The mill stopped turning.","Blood had frozen solid on the wheel."},
+ {3.3,36,73,"The fighting split the hills open.","The sea swept through the streets."},
+ {3.8,4,0,"Two thirds of the world lay in ruins.","At the ford, Iven's mother was still praying."},
+ {3.8,37,74,"Omnia gathered those prayers into a single light.","That's what we call the Force of Amina."},
+ {3.5,37,44,"Hagaraga covered his eyes.","Light slipped between his fingers."},
+ {3.8,38,53,"It wound round his wrists and pulled him down.","His whole army went back to Hell with him."},
+ {4,4,58,"Omnia sealed the way behind them.","For seven nights we read out the names of the dead."},
+ {4.6,37,0,"The seven Iven saved built Mondu by the ford.","His mother lit the first lamp for him."},
+ {3.9,0,66,"Mondu still keeps watch at the ford.","Last night, one of the cows didn't come home."},
+ {4.1,4,10,"The herdsman whistled. The hill whistled back.","Then he heard his dead wife call him in for supper."}
 };
 static int stopped;
 static void cutTo(int i){

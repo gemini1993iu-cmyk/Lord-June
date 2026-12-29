@@ -45,3 +45,9 @@ Foley comes from [Tinysized SFX](https://opengameart.org/content/fantasy-sound-e
 
 [Cinzel](https://fonts.google.com/specimen/Cinzel) is used for titles and [Spectral](https://fonts.google.com/specimen/Spectral) for narrative, dialogue and controls.
 
+
+## The Drowned Reach
+
+The river and moorings use the existing [LPC Forest](https://opengameart.org/content/lpc-forest) sheet in `pipeline/shadows/LPC_forest_0.zip`. Its credits and licence are in `LPC_forest/credits.txt` within that archive. The road, counting house, LPC clothing layers, patrols, soundtrack and ambient recordings come from the repository's existing collections.
+
+The [Horned Skull by Lorc](https://game-icons.net/1x1/lorc/horned-skull.html) is available under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The [source SVG](https://github.com/game-icons/icons/blob/master/lorc/horned-skull.svg) is preserved in `reach/horned-skull.svg`. Inkscape rasterised a 256 px mask. The game derives a distressed metal relief from it and divides it between the two leaves of Morada.

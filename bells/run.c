@@ -93,7 +93,7 @@ static void fence(){
 static void approach(int id){
  NPC a=obj[id];
  while(g.zone!=a.z){
-  int path[40]={0},again=1;path[a.z]=-1;
+  int path[countof(maps)]={0},again=1;path[a.z]=-1;
   while(again&&!path[g.zone]){
    again=0;
    each(i,doors)if(!path[doors[i].from]&&path[doors[i].to]){
@@ -151,7 +151,7 @@ static void story(){
  speak(23,653,354);ss(209);finish(0,0);assert(g.pass==3);waitfor(1.6);
  cross(1,801,341);walk(470,296);ss(210);speak(CART,802,306);finish(0,0);assert(g.byreKey);
  walk(928,301);if(dialog!=TOLL)fail("highwayman",dialog);ss(211);
- if(movie){finish(701,2);fence();}else{finish(0,0);assert(g.toll==1);}cross(2,1368,304);
+ if(movie){finish(701,2);fence();}else{finish(0,0);assert(g.toll==1);}cross(REACH,1368,304);cross(2,1368,304);
  walk(582,342);ss(212);
  if(movie){speak(CHIEF,582,342);waitfor(2);ss(213);return;}
  speak(CHIEF,582,342);finish(603,2);assert(g.news);

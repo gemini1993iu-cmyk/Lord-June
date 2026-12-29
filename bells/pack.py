@@ -17,6 +17,12 @@ with open(temp,'wb') as f:
     if len(name.encode())>=24:raise ValueError(name)
     s=arc.read(name)
     f.write(struct.pack('24sI',name.encode(),len(s)));f.write(s);f.write(bytes(-len(s)%4))
+ with ZipFile('pipeline/shadows/LPC_forest_0.zip') as arc:
+  s=arc.read('LPC_forest/forest_tiles.png')
+  f.write(struct.pack('24sI',b'reach.png',len(s)));f.write(s);f.write(bytes(-len(s)%4))
+ with open("reach/devourer.png","rb") as skull:
+  s=skull.read()
+  f.write(struct.pack('24sI',b'devourer.png',len(s)));f.write(s);f.write(bytes(-len(s)%4))
  f.write(bytes(28))
 
 os.replace(temp,'june.pak')

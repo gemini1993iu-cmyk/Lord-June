@@ -1,34 +1,5 @@
 #include "hunt_art.h"
-// World draws at 2x then resolves into the same 768 x 384 camera as Aster.
-// Sample only the existing wooden leaves and the engraved bull. The stone
-// surround and the actors stay fixed. Only the lower hinges can move.
-static void gateLight(){
- int cx=X(600);
- if(cx < -276||cx>=rw+276||Y(333)<0||Y(33)>=rh)return;
- sprite(morada,cx-276,Y(67),552,516,0,0,morada.w,morada.h,0,0);
- box(cx-2,Y(113),4,420,0x090610,203);
- float open=(menu==GATE_ANSWER||mode==ENDING)?(g.finished==2?smooth(parting/.92f):0):
-  (g.finished==2&&menu!=LAST_DOOR&&menu!=GATE_VOW);
- int gap=roundf(92*open);
- if(!gap)return;
- for(int y=hi(0,Y(134));y<Y(325);y++){
-  if(y<0||y>=rh)continue;
-  for(int side=-1;side<=1;side+=2){
-   for(int k=191;k>=0;k--){
-    int x=cx+side*k,from=cx+side*(k-gap)*192/(192-gap);
-    if((unsigned)x>=rw||(unsigned)from>=rw)continue;
-    U c=k<gap?0x070511:targetPixels[y*rw+from];
-    if(k<gap){
-     float rim=powf(k/(float)gap,6);
-     c=rgb(8+rim*164,4+rim*57,13+rim*18);
-    }
-    targetPixels[y*rw+x]=c;
-   }
-  }
- }
- glow(cx,Y(305),gap*2,0xeb4f24,96*open);
- if(open>.63f)figure(0,cx,Y(284+33*open),0,open<1?2+(int)(now*9)%8:0,0);
-}
+#include "morada.h"
 static void deepActor(int i,int pass){
  if(!pass&&i==5)gateLight();
  if(!pass){
@@ -82,9 +53,9 @@ static void deepGlow(int i){
   for(int j=0;j<6;j++){
    float a=(205+j*26)*PI/180;
    int lit=(g.solved>>j)&1;
-   glow(X(600+172*cosf(a)),Y(231+172*sinf(a)),lit?79:41,hue[j],lit?103+24*sinf(clockgame*2-j):18);
+   glow(X(600+172*cosf(a)),Y(231+172*sinf(a)),lit?79:41,hue[j],lit?53+15*sinf(clockgame*2-j):13);
   }
-  glow(X(600),Y(216),204,0xff8134,30+19*sin(clockgame*2));
+  glow(X(600),Y(216),234,0xef1f17,17+14*sin(now*2));
  }
 }
 static void deepFrame(int x,int y,int w,int h){
@@ -244,8 +215,8 @@ static void deepHud(int i){
  }
  if(menu==GATE_VOW){
   conversation(0,"June",choice?
-   "It's June. Your boy. If there's anything of you left behind that door, let me see you once.":
-   g.moth?"You learned the pause. You heard me say it through the door. You never heard what he whispered after.":
+   "June. My name's June. Now show me your face.":
+   g.moth?"You got the first two right. Dad always knocked the third one low, where I could reach.":
    "I know that cough. I heard it through the wall every winter. God help me, I nearly answered.",NULL,0,NULL);
   return;
  }
@@ -254,12 +225,12 @@ static void deepHud(int i){
   fog(0,128,INK,164,1);fog(310,338,0x03060e,252,0);
   center(0,576,35,"VI      /      MORADA",GOLD);
   wrap(1,175,428,g.hoard==63?
-   "Six bolts draw back. The seventh is in your hand. The oath forbids you to give your name. Then comes your father's cough. 'Pip? Is that you?'":
-   "Behind the oak, a man coughs twice and struggles for air. 'It's dark in here, lad. Tell me your name so I know it's you.'",812,31,MILK,1);
+   "Six bolts slide back. A ring rolls across the floor. 'Pip?' The chewing stops. 'What's your real name?'":
+   "Two knocks. A cough from inside the wood. A wet mouth forms round the keyhole. 'Give me your name.'",812,31,MILK,1);
   for(int j=0;j<2;j++){
    int y=514+43*j;
    if(choice==j){box(181,y,790,42,0xa06d32,78);diamond(210,y+21,6,GOLD);}
-   center(1,576,y+21,j?"Tell him your name and lift the bolt.":"Keep silent and bar the door.",choice==j?GOLD:CREAM);
+   center(1,576,y+21,j?"Say your name and lift the bolt.":"Keep silent and bar the door.",choice==j?GOLD:CREAM);
   }
   center(0,576,624,"Arrows    Choose       E    Speak       Esc    Step away",SILVER);return;
  }
@@ -279,7 +250,7 @@ static void deepHud(int i){
    "Each time I stop, a man takes one more step.",
    "A root draws back from the light of my lamp.",
    "The cage is empty. The chain still strains.",
-   "A voice at my ear says, 'Let me take thy watch.'"};
+   "A voice at my ear says, 'I'll take your watch.'"};
   int k=220*smooth(pit.cold/.58)*smooth((3.7-pit.cold)/.56);
   box(184,515,727,52,0x080718,k);
   center(1,547,541,echo[i],mix(0x120f19,0xf5e4ca,k));

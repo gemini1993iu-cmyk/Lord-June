@@ -21,9 +21,9 @@ static const char *results[]={
  "I open the sluice. The dead pass the lamp alone. In the jar a little hand lets go of mine. I find I can breathe again.",
  "The hound sniffs my palm and tears into the oak. It dies screaming in my voice. The hound runs ahead. Somehow I can keep pace.",
  "The woman gulps air and pulls a black thread from her throat. She leaves me the bitter root the watchers chew to keep their souls awake.",
- "I tighten the knots. Every boat comes in. From the stone my father asks if I will keep an eye out for his son. Six years old. Answers to Pip.",
- "I cut the threads. Father mouths my name once and crosses alone. A boat breaks on the rocks. From the bank I throw a rope. It comes back slack.",
- "I hold the lamp till dawn. Father crosses alone. When Mara relieves me she has brought two cups of tea. I spill mine trying to take it."
+ "I pull the knot tight. Every boat makes it home. On the far bank a man cups his hands round a lamp. I know that coat. I can't place the face.",
+ "I cut the threads. Dad's light goes out. A boat hits the rocks. I throw a rope. It comes back slack.",
+ "I take the lamp. One set of wet footprints leads away across the river. Mara comes at dawn with two cups of tea. My hands shake so badly I spill mine."
 };
 static const char *trialOptions[][3]={
  {"The King's kin","Willing wardens","Those lost at sea"},
@@ -183,10 +183,10 @@ static int nearestTrace(){
  if(n&&(dist(g.x,g.y,obj[n].x,obj[n].y)<reach+10||n==CAVE))return -1;
  return best;
 }
-static int atSteps(){return g.zone>=28&&fabsf(g.x-320)<56&&g.y>366;}
+static int atSteps(){return g.zone>=28&&g.zone<34&&fabsf(g.x-320)<56&&g.y>366;}
 static int useTrace(){
  if(atSteps()){
-  if(g.zone>=34)return 0;
+  if(underground(g.zone))return 0;
   Trace a=thresholds[g.zone-28];if(!palaceAllowed(&g,a.z)||!lodgingAllowed(&g,a.z)){checkAccess(&g);zone(g.zone,g.x,g.y,0);return 1;}
   zone(a.z,a.x,a.y,2);sound(56,.25);return 1;
  }
@@ -254,7 +254,7 @@ static void token(int i,int x,int y,int d){
 }
 static const char *memoryText(int i){
  static char b[270];
- if(i==0&&g.moth)return "A letter under the hide. 'Pip, I pulled you out. Something else came up wearing my face. I have seen it practise my knock. Keep the door barred. Father.'";
+ if(i==0&&g.moth)return "The paper cracks as I unfold it. I touch the word 'paid'. It leaves a wet red mark on my thumb.";
  if(i==36&&g.meals[5]){
   snprintf(b,sizeof b,"A drop of milk vanishes. A familiar paw print. %s has followed me all the way from Aster. I know that purr even in the dark.",petTitle(5));return b;
  }
@@ -305,7 +305,7 @@ static void discovery(int i,int x,int y,int d){
   case 35:plate(shades[5],x,y-9,d);plate(findings[IRON_CAGE],x,y,d*6/5);break;
   case 41:case 42:plate(exhibit[16],x-10,y,d);token(i,x+offset,y+8,d*3/5);break;
   case 44:case 45:plate(ford,x,y,d*4/3);token(i,x+offset,y+offset,d/2);break;
-  case 46:plate(findings[COFFER],x-8,y,d*6/5);plate(lots[373],x+offset,y+10,d/2);break;
+  case 46:plate(findings[COFFER],x-8,y,d*6/5);plate(findings[BAND],x+offset,y+10,d/2);break;
   case 47:plate(shades[FATHER],x,y,d);break;
   default:token(i,x,y,d*4/5);
  }
@@ -386,7 +386,7 @@ static void traceDraw(){
  rule(576,203,367);
  glow(260,318,110,0x46bda2,38);
  discovery(i,260,314,154);
- wrap(1,381,246,phase==KNOCK?"Something shifts under the hide. I remember the watchman's warning. Two knocks, a pause, then one. A spirit cannot bear the wait.":phase==CONFIRM_LAW?terms[choice]:memoryText(i),584,32,MILK,1);
+ wrap(1,381,246,phase==KNOCK?"There's a hollow under the lining. I tap the wood with my knuckle. The same sound as the gate. Two knocks, a pause, then one.":phase==CONFIRM_LAW?terms[choice]:memoryText(i),584,32,MILK,1);
  if(phase==KNOCK){
   for(int j=0;j<3;j++)petal(498+j*60+(j==2?35:0),425,15,j<played?MINT:0x635962);
   title(1,576,481,played==2&&now-knockAt<.62?"Wait...":"E    Knock",GOLD);

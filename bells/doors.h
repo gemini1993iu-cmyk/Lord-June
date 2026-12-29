@@ -24,8 +24,8 @@ static const Passage doors[]={
  {11,18,349,10,1705,318,1,"Aster market"},
  {11,814,349,1,86,306,3,"The King's Way"},
  {1,18,304,11,747,351,1,"Return to the city"},
- {1,1390,304,2,89,346,3,"Mondu"},
- {2,18,339,1,1323,304,1,"The King's Way"},
+ {1,1390,304,REACH,82,304,3,"The Drowned Reach"},
+ {2,18,339,REACH,1323,304,1,"The Drowned Reach"},
  {2,1200,351,3,400,642,0,"Climb to Lorkarada"},
  {3,400,709,2,1121,349,1,"Return to Mondu"},
  {10,170,701,14,320,333,0,"Enter Moon Apothecary"},
@@ -55,7 +55,11 @@ static const Passage doors[]={
  {24,320,422,5,160,209,2,"High gallery"},
  {25,320,422,17,515,210,2,"Brass Hart reception"},
  {26,320,422,22,123,210,2,"Grey Mare reception"},
- {27,320,422,22,515,210,2,"Grey Mare reception"}
+ {27,320,422,22,515,210,2,"Grey Mare reception"},
+ {REACH,18,304,1,1323,304,1,"The King's Way"},
+ {REACH,1390,304,2,89,346,3,"Mondu"},
+ {REACH,241,233,HALL,320,352,0,"Merchants' Guild"},
+ {HALL,320,422,REACH,241,302,2,"The Drowned Reach"}
 };
 static int gateNear(){
  each(i,doors){
@@ -76,7 +80,7 @@ static int travel(int z){
  if(z==0&&g.guard==1){say("Finish the lesson with Sir Alden");return 1;}
  if(z==11&&a.to==1&&(!g.mission||g.guard!=2||g.pass!=3)){say(g.pass==1?"Speak with Hugh by the gate":"Show your writ to Captain Brann");return 1;}
  if(z==2&&a.to==3&&g.mission<3){say("Hear Chief Kirodu by the village well first");return 1;}
- if(z==1&&a.to==2&&g.mission<2)g.mission=2;
+ if(z==REACH&&a.to==2&&g.mission<2)g.mission=2;
  zone(a.to,a.u,a.v,a.dir);
  if((z==12&&a.to>=5&&a.to!=7)||(a.to==12&&(z==5||z==13)))sound(75,.56);
  else if(z==11||a.to==11)sound(96,.31);

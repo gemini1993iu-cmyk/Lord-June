@@ -18,6 +18,11 @@ static void cavernMix(int i){
  caveSend=menu?.08:battle?.13:(float[]){.21,.14,.28,.17,.24,.33}[i];
  caveTail=battle?.62f:(float[]){.76,.61,.83,.7,.82,.87}[i];
  if(battle||menu)return;
+ if(i==5&&pit.rumble<=dt&&dist(g.x,g.y,600,358)<220){
+  soundAt(145,.25,.57)->speed=.59;
+  soundAt(160,.23,-.48)->speed=.67;
+  return;
+ }
  float d=landmark(i,4);
  if(!pit.impact&&g.beastHP&&d<282){
   pit.impact=1;

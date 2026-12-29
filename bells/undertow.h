@@ -20,7 +20,7 @@ static const Denizen kin[]={
  {"Marl husk","Clay closes over the face first. It spits across a channel. Keep moving after it draws its arm back.",1,5,7,165,-5,1,0xe0ac58},
  {"Hush","A voice trapped in a cast of river silt. Its cry goes straight through oak. Step clear or catch it with a timed parry.",3,3,0,165,0,1,0x84e6ed},
  {"Night flenser","Look for the white mask above the rags. It learned to scrape names off the wall before it learned to use those fingers on us.",2,2,5,156,16,0,0xb3cdff},
- {"Weir eel","It crosses dry stone on its belly. I found a whole brass cattle bell in the skin it shed beside the weir.",1,6,0,158,12,0,0x73e0aa},
+ {"Weir eel","It crosses dry stone on its belly. I found a brass buckle from a cattle strap in the skin it shed beside the weir.",1,6,0,158,12,0,0x73e0aa},
  {"Toll reaper","The edge of its hook is sharp on the inside. On the outside somebody has cut a little notch for every boat.",3,12,0,136,6,0,0xb59af1},
  {"Cinder lung","It breathes through the cracks in the vault. The first puff lights the wick. The second is aimed at the hand that holds it.",2,3,6,140,2,1,0xff8c40}
 };

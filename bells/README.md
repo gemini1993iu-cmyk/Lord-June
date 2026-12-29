@@ -1,14 +1,14 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.1.0
+## The Soul Tithe · Build 6.1.1
 
-[**Download the Music Room and game launcher**](Download-Lord-June.html?raw=true) · [Scene guide and build notes](notes/BUILD610.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.1.1-Launcher.zip) · [Scene guide and build notes](notes/BUILD611.md) · [Controls](#controls)
 
-![At the south quay](tools/art/quay610.webp)
+![Perrin at the Brass Hart](tools/art/perrin611.webp)
 
 ### The last lamp
 
-Perrin spent last night sewing a shroud around a man with June’s face. This morning he has to give June a letter.
+Perrin comes to the Brass Hart before the streets have dried. He has a pass to the castle in his pocket. First he wants a good look at June’s face.
 
 In the King’s Hall, look on the west bench. Press **E** to inspect the doll, then **E** again to lift it. The petition underneath has a line someone tried to erase.
 
@@ -22,13 +22,15 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Save the HTML and open it in Edge or Chrome. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
+Extract the ZIP, then open **Lord-June-6.1.1.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+
+Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
 A chosen scene track takes priority. The playlist waits, then resumes when you reach an unassigned scene. With no playlist, unassigned scenes keep their original sound. Effects and ambience are separate.
 
 **Download my game** builds your personal Windows EXE in your browser. The recordings stay on your device.
 
-For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 6.0.0.
+Choose **Begin the tale** to see the new opening. Save your existing progress in a manual slot first. Continuing a save past the summons will keep your place.
 
 ![June and Mira in Aster](tools/art/aster600.webp)
 
@@ -44,13 +46,13 @@ Open **I** to inspect June. **C** turns him, **E** equips or stows a piece, and 
 
 ![Equipment and worn gear](tools/art/gear600.webp)
 
-### The story
+### From the inn to Mondu
 
-![Perrin visits June in the attic](tools/art/summons580.webp)
+The first night has already cost four copper. Leave the attic by the southern stair and take the high road west. Present the writ to the watch. Veyran can authorise work inside the keep.
 
-A man has washed up in Aster wearing June’s face. At the Brass Hart, a messenger is waiting for the tracker with a writ for the castle. In Mondu, cattle are following the voices of the dead.
+On the King’s Way, follow the road to the Drowned Reach. Maud buys trophies at the Merchants’ Guild on the west bank. Use **Up** and **Down** to pick a grade, **Left** and **Right** for the quantity or **Space** to sell a stack. Check her price before confirming. Cross the bridge to reach Mondu.
 
-Choose **Begin the tale** for the revised opening. The first night has already cost four copper. Leave the attic by the southern stair and take the high road west. Present the writ to the watch. Veyran can authorise work inside the keep.
+![The Drowned Reach](tools/art/bridge610.webp)
 
 **J** opens the Book of Souls. Only discoveries appear on its pages. In Chapter II the same key opens a chart of Lorkarada. Press **C** on the chart for the bestiary. The game keeps existing manual saves. Use a spare slot before starting again if you want to preserve your old route.
 
@@ -72,7 +74,7 @@ Continue a Chapter I save and choose **Descend** at the cave above Mondu. To sta
 
 **Guardian fights** · Press **I** to change gear. **Space** uses the weapon in June’s hand. **B** fires the equipped bow. Click a creature or press **C** to choose a target. Hold **V** for focus or **R** to retreat. The six command rows are clickable. Hold **V** to identify the flanker, hunter and guards. Watch the gravel when Goramad dives. The pack can field five escorts at once.
 
-**Chains** · Link strikes and arrows. Every third hit strengthens a melee finisher and every fifth restores one AP. A miss, an injury or a gap of 2.65 seconds breaks the chain. The bell costs three AP. Sound it with **E**.
+**Chains** · Link strikes and arrows. Every third hit strengthens a melee finisher and every fifth restores one AP. A miss, an injury or a gap of 2.65 seconds breaks the chain.
 
 **Chart** · Press **J** to read the six new cutaway maps. Each shows the paths of one floor projected onto a tiered stone cutaway. Small red diamonds reveal nearby patrols in sight. The blue-green star marks June. Some coffers hold weapons alongside the notes.
 
@@ -113,4 +115,4 @@ Choose **Journal** in the pause menu for the chapter objective, errands and clue
 
 ### Rebuilding the game
 
-See [the build notes](notes/BUILD610.md) for the source, save migration, media and test instructions.
+See [the build notes](notes/BUILD611.md) for the source, save migration, media and test instructions.

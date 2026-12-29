@@ -64,9 +64,9 @@ static int reading(){
    "The rack bears twelve hooks. The village has only two men at arms."
   })[n-52];
  }else switch(n){
- case SIGN:head="By order of Kirodu";body="Cave of Lorkarada, north beyond the fields.\nNo herd shall graze upon the hill.";break;
+ case SIGN:head="By order of Kirodu";body="Cave of Lorkarada, north beyond the fields.\nKeep all cattle off the hill.";break;
  case ROAD:head="East to Mondu";body="Lost, a brown calf called Clover.\nBring word to Mara at the cattle shed.";break;
- case 27:head="A warning";body="If I come back wet, keep the door barred. Ask me what Father called me.\n\n          June";break;
+ case 27:head="A warning";body="If I come back wet, keep the door barred. Wait for the third knock.\n\n          June";break;
  case 33:head="Royal decree";body="Seal the ford at dusk. Record the missing. Bury no body without a name.\n\n          The King";break;
  case 49:head="The smith's order";body="One axle pin for Edrin. No charge.\nKeep a sample of the red clay on the wheel.";break;
  case 30:head="At the Ford";body="D     F sharp     A     E";margin="Press P in the chapel to play the organ. Try 1, 3, 5, 2.";break;

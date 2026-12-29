@@ -11,7 +11,7 @@ static const Trace thresholds[]={
 };
 static const Trace traces[]={
  // The household
- {4,151,346,"A moth in the hide","Brass Hart attic  /  White fur","A green moth is sewn into the skin. The stitches spell Pip. My father called me that the night he pulled me out. I have never told the innkeeper."},
+ {4,151,346,"A moth in the hide","Brass Hart attic  /  White fur","A green moth pinned to the hide. The left wing is bent. Three tiny letters on the back. Pip."},
  {5,105,320,"The headsman's wage","Gallery  /  West bench","An axe lies under the bench. The blade is clean. The block is soaked through. His note says the man lies buried on the hill. The shadow is still here. It reaches for the handle."},
  {12,711,301,"The amber vial","Landing  /  East end of the runner","Amber runs up the glass towards the stair. In it a tiny man pounds against the stopper. His livery belongs to the night watch."},
  {0,190,486,"Talven's heir","Hall  /  West bench","Under the doll's head, a scroll sealed by Talven. 'Omnia, give my son another morning. Take a soul from each house. Start with mine.'"},
@@ -26,12 +26,12 @@ static const Trace traces[]={
  {14,114,319,"The listening plant","Moon Apothecary  /  West planter","A leaf folds round my finger. Through the roots I hear a woman naming the men who cut her throat. She starts with a name I know. Loran."},
  {25,534,302,"A key in the soil","Rose chamber  /  Little tree","Under the roots lies a key wrapped in a rent slip. The burial roll says Loran died on Tuesday. He paid for this bed on Friday. The ink is still damp."},
  // Road
- {11,186,387,"A private signal","East gate  /  West barricade","A hammer under the rail. A warning scratched into the wood. 'Two knocks, wait, then one. A spirit can mimic your face. It cannot bear the wait.'"},
+ {11,186,387,"A private signal","East gate  /  West barricade","A hammer under the rail. A warning scratched into the wood. 'Knock twice. Wait. Knock once more. Keep the bolt across until you hear the third.'"},
  {1,1152,229,"The listening oak","King's Way  /  North of the duel ground","A wet parcel is nailed inside the trunk. It contains a dog's collar and a lock of my hair. The tree asks why I left it alone in the river."},
  {1,691,363,"The green tooth","King's Way  /  South of the broken cart","The cart split a root. In the wound lies a green charm on a leather cord. As I reach for it a voice at my shoulder whispers, 'Pip.'"},
  {10,1623,393,"The price of passage","Aster  /  East end of the south benches","A tally charges each carter for the living souls in his cart. The road out is free. At the foot of the page the clerk has written my name twice."},
  // Pilgrims
- {22,540,344,"A second guest","Grey Mare  /  Drum","The skin of the drum is warm. Ansel's account of the rescue is tucked under its cord. 'The boy coughed up mud. The father was still on the bank. Something in the water had his face.'"},
+ {22,540,344,"A second guest","Grey Mare  /  Drum","Ansel's sketch is tucked under the strap. A boy on the bank, coughing up mud. His dad kneels beside him. In the water, the same man is still standing."},
  {26,152,316,"The notch in the post","Loft  /  West desk","Someone has carved the outline of a wrist into the bedpost. From the scratches, the iron went on whilst its owner was still asleep."},
  {23,461,289,"A left hand","Oak & Iron  /  Red shield","The grip is worn to the grain. My fingers fit it perfectly. A soldier's spirit trapped under the boss tells me I used to fight left-handed."},
  {21,415,350,"A shroud unpicked","Wool & Linen  /  Spinning wheel","Grey wool comes off the spindle as black hair. It smells of the river. A label says the cloth came from a boy who would not stay dead."},
@@ -51,7 +51,7 @@ static const Trace traces[]={
  {29,440,333,"A seam in the ore","Blue ore","The smith scratched his method in the blue crust. 'Two blows. Let the soul draw breath. A final blow to break the link.'"},
  {29,320,145,"The broken shackle","Inscribed stone","The anvil is warm. A face takes shape in the iron. 'Strike as the blind smith taught you. Hurry. I have forgotten my daughter's eyes.'"},
  // Water
- {30,135,310,"The boy in the jar","Blue bottles","The date on the jar is the day they pulled me out. A boy puts his face to the glass. As I watch, he grows up. The nick on his lip is still bleeding."},
+ {30,135,310,"The boy in the jar","Blue bottles","A boy presses his face to the glass. Six years old, going by the label. He grows a day's stubble while I watch. His lip starts to bleed."},
  {30,520,309,"The miller's widow","Two urns","She buried him above the mill. Every night the wheel called her down to the water in his voice. She burned it. Look at the ash in these jars."},
  {30,454,342,"A return address","Jar by the steps","The glaze bears a warning. 'At the last lamp the living turn back. Raise the sluice. Let the dead cross alone. Never open the channel to the houses.'"},
  {30,320,117,"The sluice keeper","Under the arch","Pale shapes knock against the bars. The keeper offers me his lever. 'Which way do I turn the water when the last lamp is lit?'"},
@@ -68,6 +68,6 @@ static const Trace traces[]={
  // Choir
  {33,143,168,"The cost of safety","West crystal","The crystal shows the ford. Every boat comes home. A girl takes her father's hand and asks the stranger to help her find her father."},
  {33,509,169,"The cost of mercy","East crystal","A woman slashes the threads. The dead cross alone. Fog closes over the river. By morning the banks are strewn with broken oars."},
- {33,455,345,"The white thread","Chest by the steps","My father's thread is still white. He gave his last years for my first breath. There is another way. The living can take turns at the ford."},
- {33,320,179,"A soul for the ford","Under the arch","My father's face forms in the stone. 'I promised them one night, Pip. I've forgotten how many mornings I've seen. Will you take the lamp?'"}
+ {33,455,345,"The white thread","Chest by the steps","A white thread runs from a child's torn sleeve to Dad's wedding ring. Underneath lies the old watch list. A different name for every night. Then just one, over and over."},
+ {33,320,179,"A soul for the ford","Under the arch","There's a groove in the stone where the lamp used to hang. A handprint in the soot. A bare strip of skin where the wedding ring should be."}
 };

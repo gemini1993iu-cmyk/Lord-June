@@ -51,7 +51,7 @@ static const Warrant warrants[]={
  {"Two wages","Ask Roen in the gallery who draws the porter's second wage. Mind who hears the answer.",102,0,0,
  "His pay goes to a widow in Mondu. His wife in Aster draws it too. Both women sent the same wedding ring.",
  "Honour both claims.","Hold the extra pay as evidence.",
- {"I shall pay both out of my purse. You may search the royal archives.","I sealed the coin with the rings. You have earned a key to the archives."}},
+ {"I'll pay both out of my purse. You may search the royal archives.","I sealed the coin with the rings. You have earned a key to the archives."}},
  {"A scratched line","Read the register in the archives and ask Master Orin who changed it.",17,48,
  "Under a scraped line the paper is thin as glass. Held to a lamp, the old letters spell out a toll for crossing the ford.",
  "A copper for each hoof. A memory for each man. The last clerk tried to scrape the price away.",

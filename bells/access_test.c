@@ -15,7 +15,7 @@ static void option(int i){
 static void reloadHere(){
  Save state;
  assert(storeRecord(1,&g)&&readRecord(1,&state)==1);
- state.version=5700;assert(decodeRecord(&state,sizeof state)&&validRecord(&state));g=state;play(0);fade=0;
+ state.version=6100;assert(decodeRecord(&state,sizeof state)&&validRecord(&state));g=state;play(0);fade=0;
 }
 int main(){
  init();dt=1.f/24;play(1);g.watch=1;

@@ -54,7 +54,7 @@ static void gearTest(){
  g.gear=g.fit[COAT]=0;
  for(int d=0;d<4;d++){
   g.fit[BOW]=0;unsigned bare=model(d,1);
-  g.fit[BOW]=SHORTBOW;assert(model(d,1)!=bare);g.fit[BOW]=0;
+  g.fit[BOW]=SHORTBOW;if(model(d,1)==bare)fprintf(stderr,"Shortbow hidden in direction %d\n",d);assert(model(d,1)!=bare);g.fit[BOW]=LONGBOW;assert(model(d,1)!=bare);g.fit[BOW]=0;
   for(int f=0;f<16;f++){
    g.fit[HAND]=AXE;unsigned axe=model(d,f);
    g.fit[HAND]=GREAT;
