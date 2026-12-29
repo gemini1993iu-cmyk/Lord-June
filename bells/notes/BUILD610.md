@@ -1,6 +1,6 @@
 # The Drowned Reach · Build 6.1.0
 
-[Save the launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/build-6.1.0-the-drowned-reach/bells/Download-Lord-June.html), open it in Chrome or Edge and choose **Download for Windows**. The launcher includes twelve in-game previews and the Music Room. It fetches the verified 5.6 base parts on the first download. The resulting game runs offline. The original x64 EXE is unsigned, 90,882,560 bytes, SHA-256 `bc7d70fcf34f358b3288c49d2398236cdf00407360830745d945fe38666661de`.
+[Save the launcher](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/build-6.1.0-the-drowned-reach/bells/release/Lord-June-6.1.0-Launcher.zip), extract the HTML from the ZIP, open it in Chrome or Edge and choose **Download for Windows**. The launcher includes twelve in-game previews and the Music Room. It fetches the verified 5.6 base parts on the first download. The resulting game runs offline. The original x64 EXE is unsigned, 90,882,560 bytes, SHA-256 `bc7d70fcf34f358b3288c49d2398236cdf00407360830745d945fe38666661de`.
 
 ## Play
 

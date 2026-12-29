@@ -2,9 +2,9 @@
 
 ## The Drowned Reach · Build 6.1.0
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/build-6.1.0-the-drowned-reach/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD610.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/build-6.1.0-the-drowned-reach/bells/release/Lord-June-6.1.0-Launcher.zip) · [Scene guide and build notes](notes/BUILD610.md) · [Controls](#controls)
 
-Save the HTML and open it in Edge or Chrome. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
+Extract the HTML from the ZIP and open it in Edge or Chrome. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
 A chosen scene track takes priority. The playlist waits, then resumes when you reach an unassigned scene. With no playlist, unassigned scenes keep their original sound. Effects and ambience are separate.
 
