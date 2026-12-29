@@ -8,7 +8,7 @@ static const Sitter sitters[]={
  {"Dame Nerys","THE KNIGHT OF THE LEAT",
  "The Crown bade Nerys guard the mint. She spent her pay cutting a channel to the mill instead. When drought came, Aster ground grain for three towns. Her sword still hangs above the sluice.","THE"},
  {"King Talven","THE KING OF THE TITHE",
- "When his son drowned, Talven made a bargain at the ford. A sliver of each subject's soul would buy the boy another day. His son has been six years old for a century.","CROWN"}
+ "While his son lay between breaths, Talven made a bargain at the ford. A sliver of each subject's soul would buy the boy another day. His son has been six years old for a century.","CROWN"}
 };
 static const char *relicBody(int n){
  switch(n){

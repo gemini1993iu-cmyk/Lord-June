@@ -77,7 +77,7 @@ static int reading(){
  case 28:head="The charter leaf";ex=1;break;
  case 29:case 829:head="The ferryman's coin";item=6;break;
  case 32:head="A broken blade";item=22;break;
- case 34:head="The silver token";ex=3;break;
+ case 34:head="The silver token";item=6;break;
  case 35:head="The dealer's scales";ex=2;break;
  case 36:head="The eighth stroke";ex=10;break;
  case 50:head="Water of Aster";ex=5;body="Iven of the Ford stands to the west. Dame Nerys stands to the east. In their honour, all may drink here for free.";break;
@@ -114,7 +114,10 @@ static int reading(){
   center(10,575,194,head,0x722412);wrap(9,350,262,body,454,34,0x341b11,1);
  }else{
   glow(576,244,254,0xc3975a,54);
-  if(n==303)token(5,576,226,196);else showArt(ex>=0?exhibit[ex]:icons[item],576,226,222);
+  if(n==303)plate(findings[BRASS_KEY],576,226,316);
+  else if(n==34)showArt(coins[1],576,226,168);
+  else if(n==TRACE){plate(findings[STRAW],526,232,246);plate(findings[BRASS_KEY],653,244,236);}
+  else showArt(ex>=0?exhibit[ex]:icons[item],576,226,222);
   if(ex==0){
    int px=576+12*sin(now*3.14);
    line(576,210,px,282,0xbb8945,4);oval(px,282,8,9,GOLD,255);oval(px-2,280,3,3,MILK,255);

@@ -1,5 +1,5 @@
-case 90:dialog=j?91:92;return;
- case 91:dialog=92;return;
+case 90:dialog=j?92:91;soundAt(42,.17f,.44f)->speed=.69f;return;
+ case 91:case 92:dialog=93;sound(15,.2f);return;
  case 17:if(g.page==2){g.page=3;g.clue=1;g.copper=lo(9999,g.copper+8);sound(39,.41);say("Charter restored    +8 copper    Road below the well");}else if(!j&&!g.page){g.page=1;sound(15,.34);say("The lost leaf    Search the kitchen");}break;
  case 18:case 821:if(!j&&g.song!=2){dialog=818;g.song=1;melody=0;return;}break;
  case 818:case 819:return;

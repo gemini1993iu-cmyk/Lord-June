@@ -31,6 +31,36 @@ static void hunter(int art,int x,int y,int size,int frame,float rad,int hurt){
  }
  actorImage(hunters[art],x-size/2,y-size*pivot/192,size,192*frame,192*row,192,hurt);
 }
+// The actor pivots are those of a centred hex, including oversize attack frames.
+// Never use a battle escort's Flare animation or its index for a cave scout.
+static int cavePose(const Scout *p,float t){
+ Denizen d=kin[p->kind];
+ if(!p->hp)return d.fall?d.rest+d.attack+(int)clamp((1-p->dead/.88f)*d.fall,0,d.fall-1):0;
+ if(p->wind>0||p->release>0){
+  float u=p->wind>0?.45f*(1-p->wind/p->span):1-.55f*p->release/.26f;
+  return d.rest+(int)clamp(u*d.attack,0,d.attack-1);
+ }
+ if(p->hurt>0&&d.rest>1)return 1;
+ if(p->kind==HUSH||p->kind==REAPER)return (int[]){0,1,2,1}[(int)(t*6)&3];
+ if(p->moving&&d.rest>1)return (int[]){0,1,0,d.rest-1}[(int)(p->gait*.46f)&3];
+ return 0;
+}
+static void caveCreature(const Scout *p,int x,int y,float t){
+ int k=p->kind;
+ Denizen d=kin[k];Img a=tracks[k][cavePose(p,t)];
+ int flying=k==GAUNT||k==HUSH||k==REAPER||k==CINDER;
+ float fade=p->hp?1:smooth(p->dead/(d.fall?.24f:.82f));
+ float lift=flying?17+6*sinf(t*3):p->moving?5*fabsf(sinf(p->gait*.7f)):0;
+ float scale=d.scale*.01f*fade;
+ int w=hi(1,roundf(a.w*scale)),h=hi(1,roundf(a.h*scale));
+ int pivot=(int[]){18,29,27,26,29,27,30,28,36,30}[k];
+ int top=y-h/2-roundf((pivot+lift/d.scale*100)*scale);
+ int stride=p->release>0?14*sinf(PI*p->release/.26f):0;
+ int left=x-w/2+roundf(stride*cosf(p->angle));
+ int flip=cosf(p->angle)<0;
+ if(k==EEL&&a.w==132)left+=flip?48:-48;
+ sprite(a,left,top,w,h,0,0,a.w,a.h,flip,p->hurt>.17?0xffdbc0:0);
+}
 static void patrolArt(int i,int pass){
  int n=patrolCount(i),idx[32];
  int closest=-1;float best=220;
@@ -51,17 +81,17 @@ static void patrolArt(int i,int pass){
   int x=X(p->x),y=Y(p->y);
   if(x< -99||x>rw+99||y< -40||y>rh+166)continue;
   if(dist(g.x,g.y,p->x,p->y)>95&&!clearShot(g.x,g.y,p->x,p->y))continue;
-  int size=fieldSize(p->art);
+  Denizen d=kin[p->kind];
+  if(p->hp)glow(x,y-47,78,d.light,p->wind>0?63:22);
   oval(x,y,37,12,0x120b15,147);
   if(p->wind>0){
    float q=1-p->wind/p->span;
    int u=X(p->u),v=Y(p->v);
    glow(x,y-54,46,0xdba655,62*q);
-   if(missiles(p->art)){float f=smooth((q-.55)/.45);glow(x+(u-x)*f,y-66+(v-y+66)*f,27,0xff8041,208);}
+   if(d.ranged){float f=smooth((q-.55)/.45);glow(x+(u-x)*f,y-66+(v-y+66)*f,27,d.light,208);}
   }
   foot=p->y;
-  int f=clipFrame(p->gait,p->moving,p->wind,p->span,p->release,p->dead,clockgame+j);
-  hunter(p->art,x,y,size,f,p->angle,p->hurt>.17);
+  caveCreature(p,x,y,clockgame+j);
   foot=0;
   if(!p->hp&&p->dead>.09){
    int v=y-65-46*(.88-p->dead);
@@ -69,8 +99,8 @@ static void patrolArt(int i,int pass){
    icon(6,x-15,v,28);title(0,x+15,v,msg,GOLD);
   }
   if(j==closest&&p->hp&&(j==bowLock||p->memory>0||p->hp<p->max||p->wind>0)){
-   char s[48];sprintf(s,"%s   Lv %d",species[p->art],levelAt(i)-1);
-   int v=y-117,w=len(0,s)+17;
+   char s[48];sprintf(s,"%s   Lv %d",d.name,levelAt(i)-1);
+   int v=y-135,w=len(0,s)+17;
    box(x-w/2,v-12,w,26,0x120a10,215);center(0,x,v,s,CREAM);
    rect(x-w/2,v+13,w,5,INK);rect(x-w/2,v+13,w*p->hp/p->max,4,0xf1603b);
   }

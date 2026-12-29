@@ -67,9 +67,9 @@ static const Neighbour ward[]={
  {24,"Vena","Scullion","The cook says I must save the fat for candles. I found a wedding ring when I strained it.","Don't light another one. Damn it, I've had one burning by my bed."},
  {47,"Orek","Salt boy","They sent us meat in a coffin. Cost less than a barrel. Funny what a man can get used to.","I was hungry when I came in here."},
  {51,"Tovan","Chain maker","A man asked for irons lined with wool. Said he couldn't bear to wake his wife while he put them on.","Tell me you turned him away. Tell me where he lives."},
- {58,"Dran","Lighterman","Under the quay there's a second set of steps. I watched my brother climb them after we sank his coffin.","Did he see you? I think I'd have gone after him."},
+ {58,"Dran","Lighterman","Under the quay there's a second set of steps. My brother drowned there. Something still tries his whistle. It gets the last note wrong.","My father used to miss that note too. Sit here. I'll wait with you."},
  {48,"Ilva","Vinegar seller","I wash the ferry money in vinegar. Some mornings, when I tip it out, I find a row of tiny teeth.","Here. Take the whole purse. I don't want change."},
- {52,"Askel","Lamp lighter","I leave one lamp dark. The drowned come up to warm their hands, and it's better if you can't see their faces.","I used to sleep under that lamp when I had no coin for a room."},
+ {52,"Askel","Lamp lighter","The last lamp stays on the bank. That's where we stop. My wife crossed last winter. I stood there till the oil ran out.","I remember. You had both hands round the glass. I thought you were cold."},
  {34,"Nara","Seamstress","The levy pays double for shrouds with pockets. A dead man must carry his own papers to the ford.","Two pockets on mine, then. I lose every scrap of paper I'm given."},
  {27,"Lorik","Tax clerk","A ferryman's widow brought me a sack of wet copper. It was still warm from the mouths she took it from.","How much did you leave her? No, look me in the eye."},
  {53,"Dalen","Porter","The last cask begged me to set it down. I told myself it was just the slop of the beer.","I know that lie. I told it to myself all the way up from the river."},
@@ -83,7 +83,7 @@ static const Neighbour ward[]={
  {48,"Dara","Herb wife","This root will keep you awake for three days. On the fourth you'll see the worst thing you ever did.","I've no need of a root for that."},
  {51,"Venno","Riveter","I took a man's mail apart to mend it. Three rings had grown right through his ribs.","Don't tell me he was still in it."},
  {34,"Rhela","Dyer","The river runs red at the turn of the wheel. I get a fine scarlet. My hands won't come clean.","I liked that colour. Now I'll see your hands every time."},
- {47,"Tarin","Night porter","I heard you come in twice last night, June. The second time I kept my head down. I knew that wet step.","I slept in my boots. They were dry when I took them off. I checked."},
+ {47,"Tarin","Night porter","You went upstairs with a candle. Then the door swung wide and there you stood again. I could see the first flame through the boards over my head.","I bolted the door. In the morning the wet prints were on my side of it."},
  {45,"Ilar","Quartermaster","The armour comes back empty. Every buckle still fastened. I put my son's away before they could sell it again.","Show me the mark. I'll look for it on the road."},
  {49,"Ravan","Bone setter","I put a shoulder back in for a man from the hill. His arm reached across the table and tried to choke him.","He was holding it down when I saw him. I thought he was cold."},
  {58,"Keld","Ore buyer","A tooth with a gold filling turned up in the ore. We used to play dice with the man it came out of.","Edric? Gods, I was hoping he'd run."},
@@ -133,5 +133,8 @@ static void greetWard(int i){
 }
 static void wardSpeech(){
  const Neighbour *a=&ward[visitor];
+ if(visitor==35&&!answering){
+  twoJunes(0,0);testimony("Tarin    /    Night porter",a->line,"E    Continue");return;
+ }
  conversation(a->face,answering?"June":a->name,answering?a->answer:a->line,NULL,0,a->trade);
 }

@@ -1,6 +1,7 @@
-case 90:S(16,"June, bolt your door. A man was found in the river with your face. He had no soul. Veyran wants a tracker. Here's his writ.","Did you see the body?","Will he pay me?");
-case 91:S(16,"Aye. Down to that scar on your lip. Take the writ to the castle gate, west along the high road. Veyran pays on each report.");
-case 92:S(16,"He pays in coin, on each report. Go down through the taproom and head north. Follow the road west to the lower court. Ask for Veyran.");
+case 90:S(16,"June. Please say something. I spent half the night down at the quay sewing you into a shroud.","Perrin, who did you bury?","How did you know it was me?");
+case 91:S(16,"Nobody yet. When I pulled the last stitch tight, he knocked twice against the boards. I waited for the third. So did he.");
+case 92:S(16,"That nick on your lip. You got it biting through the line when we pulled you out of the river. I still have the other half.");
+case 93:S(16,"Veyran wants a tracker. Take his writ. Down through the taproom, then west on the high road to the castle. He pays for every report. June, let me hear you bolt that door.");
 case 16:S(16,"Veyran wears the blue coat. Look to the left of the broad stair in the lower court.");
 case 17:
  if(g.page==2)S(17,"Aye, that is the leaf! Look here. A cattle road ran under the village square. The entrance lay beneath a well.");
@@ -35,11 +36,11 @@ case 23:
  if(!(g.pass&1))S(23,"Captain Brann must see your writ first. He stands west of me.");
  if(g.pass&2)S(23,g.word==1?"The shade. Good. I knew you by your voice, but I gave my word to ask.":"The ferryman. Well remembered, June. I have kept your word safe.");
  S(23,"A beast at the gate once spoke with my own voice. Since then each traveller chooses a word for his return. What will yours be?","The shade.","The ferryman.");
-case 825:S(23,g.word==1?"The shade, then. Should a second June come calling, I shall ask him what walks at dusk.":"The ferryman. My mother sang of him. I shall remember. The gate is open.");
+case 825:S(23,g.word==1?"The shade, then. If I see that hood again I shall ask what walks at dusk.":"The ferryman. My mother sang of him. I shall remember. The gate is open.");
 case 24:
  if(g.ballad)S(24,"My mother taught me the last verse in Mondu. The children there still sing it at the well.");
  S(24,"Two songs survived the siege, June. One was banned by the Crown. The other is sung at the well.","Sing the forbidden verse.","Sing me the truth.");
-case 826:S(24,"When the tide ran black, the prince came back. He tapped on the lid of a sailor's chest. His mother knew him by his ring.");
+case 826:S(24,"When the tide ran black they hauled him back. One breath left in the prince. His mother heard his ring tap the lid of the chest.");
 case 827:S(24,"The eighth man could have crossed the ford. He chose to hold the line. The seven lived to tell his tale. No stone shall bear his name.");
 case 25:S(25,"The archives lie east of the infirmary. One floor down, the King's Hall faces the chapel. The smith and the cook share the lower court.","And the capital?","My thanks.");
 case 828:S(25,"Take both flights down, June. South of the lower court, the steps open onto Aster market.");

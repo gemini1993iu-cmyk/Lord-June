@@ -258,6 +258,7 @@ static void audio(short*out,int n){
 
 #include "cast.h"
 #include "portrait.h"
+#include "undertow.h"
 
 static void init(){
 #ifndef _WIN32
@@ -287,7 +288,7 @@ static void init(){
  int clothes[]={2,33,34,40,41,48,50,51};
  each(i,clothes)worn[clothes[i]]=gearCut(icons[clothes[i]]);
  mounts[1]=gearCut(mounts[1]);
- dressCourt();loadPortraits();garb=load("garb.png");people=load("people.png");steel=load("steel.png");loadPrints();
+ dressCourt();loadPortraits();loadUndertow();garb=load("garb.png");people=load("people.png");steel=load("steel.png");loadPrints();
  each(i,maps){sprintf(b,"zone%d.png",i);maps[i]=load(b);sprintf(b,"solid%d.png",i);masks[i]=load(b);if(depth[i].p&&(depth[i].w!=maps[i].w||depth[i].h!=maps[i].h))exit(9);}
  for(int i=0;i<SOUNDS;i++){sprintf(b,"s%d.ogg",i);Asset*a=get(b);int sr,ch;
  clips[i].n=stb_vorbis_decode_memory(a->data,a->size,&ch,&sr,&clips[i].p);clips[i].ch=ch;
@@ -329,7 +330,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.0.0",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.1.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -545,9 +546,9 @@ static Speech lines(int n){
  if(!g.mission&&(g.judgements&(1u<<14)))S(1,"Veyran brought me a coat. My guard put it on and remembered every street in Aster. Yet he could not find his own door.");
  if(g.mission)S(1,"Seek Chief Kirodu by the well in Mondu. Go south past Sir Alden and cross the capital.");
  S(1,"Loran came to me at dawn, June. He had the key to his house. He knew every street in Aster. Yet he could not find his door.");
- case 101:S(1,"A dead man on my payroll. A dead man with your face. Now the herds in Mondu follow the voices of dead kin into the hills. Go there, June. Find out who is taking them.");
+ case 101:S(1,"Loran is alive. The clerk buried his name to sell his wages. And the body on the quay? It has no name at all. Go to Mondu. Find out what is calling the herd.");
  case 102:S(0,"I shall go to Mondu, my liege.","I swear to guard the folk with my life.","Who brought you word?","Might I have provisions for the journey?");
- case 103:S(1,"Take my shield. If you meet a man wearing your face, do not let him draw first.");
+ case 103:S(1,"Take my shield. Whatever spoke from that shroud, it knew when to wait. Keep the shield high.");
  case 104:S(1,"A herder named Mara. Her calf was taken last night. She heard a voice she knew, yet dared not name it here.");
  case 105:S(1,"I gave her my word that you would hear her in private. Find her by the cattle shed.");
  case 106:S(1,"Take two flasks of the court physician's cordial. A sip will mend a cut. The east road has its share of thieves.");
@@ -575,7 +576,7 @@ static Speech lines(int n){
  case 705:S(6,g.potion?"My son needs that more than coin. Keep your purse. I shall go to him.":"The King's own seal? I know better than to cross the watch. Pass, June.");
  case 706:S(6,"Enough. I yield. Look at my hands, June. I promised my boy I would be home before dark.");
  case 708:S(0,"The knife falls. His blood soaks the dust.","Bind his wound. Ask about the cart.","Bind his hands. Send for the watch.","Leave him to bleed.");
- case 709:S(6,"The cart went by at dawn. I heard my brother begging from inside it. I buried him last winter.");
+ case 709:S(6,"The cart went by at dawn. It begged in my brother's voice. I buried him last winter. He never begged in his life.");
  case 710:S(6,"Tell the captain where I hid the coin. Under the dead oak. Tell him I meant to bring it back.");
  case 711:S(0,"I walk on. For fifty paces I hear him call for his mother. Then I hear only my boots.");
  case 707:S(3,"Easy, June. The carter stitched your side with gut. He held you down while I drew the steel out. Take a breath.");
@@ -609,7 +610,7 @@ static Speech lines(int n){
  if(g.news)S(2,"Have you found anything, June? My hands shake so that I can scarce hold the keys.");
  S(2,"J-June? Kirodu, chief of Mondu. Forgive me. I have dropped my keys again.");
  case 601:S(2,"We blamed the wolves. We barred the shed and set a watch. Two more cows were gone by dawn.");
- case 602:S(2,"My wife made me tie a string from our bed to the front door. I laughed. Come morning I was outside, holding the cut end.");
+ case 602:S(2,"My wife made me tie a string from our bed to the front door. Something tugged from outside till dawn. She held my hand. Neither of us opened that door.");
  case 603:S(0,"Steady now, Kirodu.",g.witness?"Mara heard a voice below the ground.":g.tracks?"The hoofprints end inside the shed.":g.page==3?"There is a road beneath the well.":g.clue?"A man on the road heard a hollow cart.":g.byreKey?"I found Clover's key on the road.":"Tell me what you saw that night.","Gather your folk. I shall stand by you.","Let me speak with your people first.");
  case 604:S(2,"A voice? Then I heard it too. It called my name from the well. My own mother's voice, and she has been dead these twenty years.");
  case 605:S(2,"The old cattle road! It runs beneath the hillside. My father shut it when I was a boy.");
@@ -617,9 +618,9 @@ static Speech lines(int n){
  case 607:S(2,"I saw a light on the hillside. Then all the dogs crept under the tables. Even now, I see that light when I shut my eyes.");
  case 608:S(2,"I shall set a watch. I kept this to myself for fear they would think me mad. All this time my wife was afraid of the very same thing.");
  case 609:S(2,"Find Mara by the shed. Look at the straw while you are there. I shall wait by the well.");
- case 610:S(2,"Go east, then north to the cave. Look for six petals on the west side of the hill. Beneath them lies the ward. Our dead once kept the ford safe. Now they want something back.");
- case 611:S(0,"When I was six, I followed my father's voice into the fog. My father was asleep beside the fire. Keep your folk together, Kirodu.");
- case CAVE:S(14,g.moth?"The little moth goes first. My father's voice calls from the dark. This time I wait. Two knocks, a pause, then one. I knock back. 'I know the way, Father.'":pipTrail(&g)?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the hide at the Hart.":g.soulLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.soulLaw==2?"The spirits have gone. Far out on the water a man begs for a light. Under the hill a calf drags its chain.":g.soulLaw==3?"Mara hands the thread to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.byreKey==2?"A key turns inside the rock. Its twin lies in Mara's hands.":"A dead man's voice seeps through the rock. He is calling the cattle by name. A hoof scrapes in the dark.","Chapter II   /   Descend.","Return to the village.");
+ case 610:S(2,"Go east, then north to the cave. Look for six petals on the west side of the hill. Beneath them lies the ward. Our fathers kept the watch there. Now the hill steals their voices.");
+ case 611:S(0,"Once I heard my father call from the fog. He was asleep beside the fire. Wake your folk, Kirodu. Make them count heads in the light.");
+ case CAVE:S(14,g.moth?"The moth settles on my thumb. Two knocks, a pause, then one. It has learned the wait. I close my fist around the light and keep my name to myself.":pipTrail(&g)?"A child calls me Pip. I know his voice. I was six when I drew that moth door. Two knocks, a pause, then one. I must try it on the hide at the Hart.":g.soulLaw==1?"Boats slide safely in. Inside the cave a man asks the way home. I try to tell him. Why can I no longer picture the castle gate?":g.soulLaw==2?"The dead have crossed. Out on the water a boatman begs for a light. Under the hill a calf drags its chain.":g.soulLaw==3?"Mara hands the thread to the next watcher. Her call fades. From under the stone comes a real sound at last. A calf sneezes.":g.witness?"From the dark comes Mara's voice. It calls once for Clover. Then, very softly, it calls for you.":g.byreKey==2?"A key turns inside the rock. Its twin lies in Mara's hands.":"The hill borrows a dead man's voice. He is calling the cattle by name. A hoof scrapes in the dark.","Chapter II   /   Descend.","Return to the village.");
  }
  S(0,"The path lies east.");
 }
@@ -666,7 +667,7 @@ static void next(){
  case 708:dialog=709+j;return;
  case 709:case 710:case 711:
   g.judgment=n-708;g.toll=3;if(n==709)g.clue=1;sound(n==709?14:10,.34);
-  say(n==709?"A dead man's voice within the cart":n==710?"The watch has a prisoner":"Blood on the King's Way");break;
+  say(n==709?"A stolen voice inside the cart":n==710?"The watch has a prisoner":"Blood on the King's Way");break;
  case MARA:if((g.witness&&g.soulLaw)||g.byreKey==2||(!g.byreKey&&g.witness))break;
  if(g.byreKey==1){dialog=j?402:401;return;}dialog=j?404:402;return;
  case 401:g.byreKey=2;g.potion=lo(3,g.potion+1);sound(10,.23);dialog=402;return;
@@ -719,6 +720,10 @@ static void hit(float x,float y){
 #include "pause.h"
 #include "tending.h"
 static void conversation(int,const char *,const char *,const char **,int,const char *);
+static void twoJunes(int,int);
+static void testimony(const char *,const char *,const char *);
+static void gateAnswer(void),fordVision(void),proof(void),riverMemory(int);
+static double visionStart;
 #include "ward.h"
 #include "secrets.h"
 #include "soundscape.h"
@@ -1157,7 +1162,19 @@ static void world(){
   }
  }
  if(z>=34){deepActor(z-34,0);person(0);deepActor(z-34,1);}
- else drawCast(z);
+ else{
+  if(!z){
+   int x=X(traces[3].x-39),y=Y(traces[3].y)-29;
+   glow(x,y,91,0xda9746,54);doll(x,y,93);
+  }
+  if(z==5)plate(findings[AXE_HEAD],X(105),Y(324),91);
+  if(z==13)plate(findings[BRASS_KEY],X(326),Y(364),86);
+  if(z==9)plate(findings[MALLET],X(516),Y(282),88);
+  if(z==12)plate(findings[AMBER],X(711),Y(289),88);
+  if(z==11)plate(findings[MALLET],X(186),Y(376),89);
+  if(z==25)plate(findings[BRASS_KEY],X(534),Y(300),76);
+  drawCast(z);
+ }
  if(z>=34)deepGlow(z-34);else sky(z);
  if(g.moth){
   int mx=X(g.x)+55*cosf(now*1.83f),my=Y(g.y)-99+12*sinf(now*3.8f),mw=12+13*fabsf(sinf(now*9));
@@ -1201,7 +1218,7 @@ static const char*goal(){
  }
  if(g.zone==7)return "P   Play the spirit organ     E   Speak or read";
  if(pipTrail(&g)&&!g.moth&&g.zone<28)return "The last knock    /    White hide in the Brass Hart attic";
- if(g.zone>=28)return "Listen for the dead    /    E at the south steps to return";
+ if(g.zone>=28)return "Listen for the echoes    /    E at the south steps to return";
  if(g.zone==24)return "South to the High Gallery";
  if(g.zone>=25)return "E by the bed to rest    South to reception";
  if(g.zone==17)return !g.mission?"South to Aster. Go north, then west to court.":"Your key admits one room    South to Aster";
@@ -1339,6 +1356,7 @@ static void answerArea(int x,int y,int w,int h){
  if(answerCount<countof(answers))answers[answerCount++]=(AnswerRect){x,y,w,h};
 }
 #include "speech.h"
+#include "witness.h"
 #include "pause_art.h"
 static void ending(){
  world();box(0,0,W,H,0,smooth(age/.88)*256);

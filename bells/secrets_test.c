@@ -80,6 +80,7 @@ static void verify(){
  arrive(47);frame(UP);frame(ACT);assert(phase==TRIAL&&!g.soulLaw);frame(ESC);
  for(int i=0;i<48;i++){
   arrive(i);if(menu!=5||readingId!=i)fprintf(stderr,"failed at %d menu %d id %d dialog %d nearby %d\n",i,menu,readingId,dialog,nearest());assert(menu==5&&readingId==i);
+  if(i==3){assert(phase==LIFT&&!foundTrace(3));frame(ACT);assert(phase==MEMORY);}
   if(phase==TRIAL){
    int k=groupId(i);
    if(k==4){
@@ -104,7 +105,7 @@ static void verify(){
    assert(phase==MEMORY&&sealed(k));
   }
   assert(foundTrace(i));frame(ACT);assert(menu==REFLECT&&thought==answerTrace(i));frame(ACT);assert(!menu);
-  int money=g.copper;arrive(i);assert(phase==MEMORY&&money==g.copper);frame(ESC);
+  int money=g.copper;arrive(i);if(i==3)frame(ACT);assert(phase==MEMORY&&money==g.copper);frame(ESC);
   assert(!menu&&traceCount()==i+1);
  }
  arrive(0);assert(phase==KNOCK);frame(ACT);frame(ACT);frame(ACT);assert(!g.moth&&!played);

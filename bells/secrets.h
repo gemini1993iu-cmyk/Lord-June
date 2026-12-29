@@ -5,7 +5,7 @@ _Static_assert(countof(traces)==48&&countof(thresholds)==6,"Book layout");
 static int hudX(int),hudY(int);
 static void mark(int,int,const char*);
 static int leaf,row,readingId,phase,played;
-enum {MEMORY,TRIAL,CONFIRM_LAW,KNOCK};
+enum {MEMORY,TRIAL,CONFIRM_LAW,KNOCK,LIFT};
 static double knockAt;
 static const char *gifts[]={
  "Clock glass    /    See distant marks",
@@ -18,17 +18,17 @@ static const char *gifts[]={
 static const char *results[]={
  "Anwen's ghost unlocks the clock. Through its glass I see the marks that spirits leave on stone. Talven knew the price of his son's life. He sent the bill to us.",
  "The iron splits. A soldier remembers his daughter and weeps. I can feel the stillness between a blow and its answer.",
- "I raise the sluice. As the souls slip free the boy in the jar draws a breath. I feel it settle in my own lungs. He has lent me his last.",
+ "I open the sluice. The dead pass the lamp alone. In the jar a little hand lets go of mine. I find I can breathe again.",
  "The hound sniffs my palm and tears into the oak. It dies screaming in my voice. The hound runs ahead. Somehow I can keep pace.",
  "The woman gulps air and pulls a black thread from her throat. She leaves me the bitter root the watchers chew to keep their souls awake.",
- "I tighten the knots. Every boat reaches the bank. My father looks straight through me and asks whether I have seen his son.",
- "I cut the threads. My father knows me at once. Before he can speak a boat hits the rocks. We run to the water.",
- "I give my spirit until dawn. Mara takes the next watch. At last my father can die. I stay beside him until the current takes his hand from mine."
+ "I tighten the knots. Every boat comes in. From the stone my father asks if I will keep an eye out for his son. Six years old. Answers to Pip.",
+ "I cut the threads. Father mouths my name once and crosses alone. A boat breaks on the rocks. From the bank I throw a rope. It comes back slack.",
+ "I hold the lamp till dawn. Father crosses alone. When Mara relieves me she has brought two cups of tea. I spill mine trying to take it."
 };
 static const char *trialOptions[][3]={
  {"The King's kin","Willing wardens","Those lost at sea"},
  {"Three quick blows","One, wait, then two","Two, wait, then one"},
- {"To their first home","To the royal mint","Into the grave"},
+ {"Out past the last lamp","To the royal mint","Into the grave"},
  {"Call louder","Offer him my hand","Throw him my cloak"},
  {0},
  {"Bind the spirits","Sever the threads","Share the watch"}
@@ -36,7 +36,7 @@ static const char *trialOptions[][3]={
 static const char *terms[]={
  "Keep the tithe. The boats will come in safely. Each crossing will strip another memory from a living soul.",
  "Free the dead. The tithe will end, but without the ward some boats will never make it through the fog.",
- "Give your spirit for one night. Each dawn, someone must freely choose to follow you or the ward will fail."
+ "Keep the lamp on this bank until dawn. Each morning another living hand must take it freely, or the ward fails."
 };
 static char whisper[148];
 static int traceCount(){
@@ -97,7 +97,7 @@ static void traceClick(int x,int y){
   }
   return;
  }
- if(phase==MEMORY){key[ACT]=1;return;}
+ if(phase==MEMORY||phase==LIFT){key[ACT]=1;return;}
  if(phase==KNOCK){if(y>=452&&y<=508)key[ACT]=1;return;}
  if(phase==CONFIRM_LAW){
   if(y>=505&&y<=555&&x>=310&&x<=840)key[x<576?ACT:ESC]=1;
@@ -125,6 +125,10 @@ static void traceInput(){
   return;
  }
  int k=groupId(readingId);
+ if(phase==LIFT){
+  if(key[ACT]){remember(3);phase=MEMORY;visionStart=now;sound(15,.24);}
+  return;
+ }
  if(phase==MEMORY){if(key[ACT])reflect(answerTrace(readingId),0);return;}
  if(phase==KNOCK){
   if(!key[ACT]&&!key[HIT])return;
@@ -156,7 +160,7 @@ static void traceInput(){
    sound(21,.18);return;
   }
  }
- remember(readingId);phase=MEMORY;
+ remember(readingId);phase=MEMORY;visionStart=now;
 }
 // Search around the actual mark. Gates retain first use. A person standing
 // directly in front of June also takes precedence over a secret behind them.
@@ -198,7 +202,9 @@ static int useTrace(){
   return 1;
  }
  bookmarkZone=g.zone;readingId=i;bookSelect(i);choice=played=walking=0;menu=5;phase=MEMORY;whisper[0]=0;
- if(!i&&pipTrail(&g)&&!g.moth)phase=KNOCK;
+ visionStart=now;
+ if(i==3)phase=LIFT;
+ else if(!i&&pipTrail(&g)&&!g.moth)phase=KNOCK;
  else if(i>=24&&i%4==3&&!foundTrace(i))phase=TRIAL;
  else remember(i);
  return 1;
@@ -222,7 +228,7 @@ static int traceMarks(int portal){
  }
  each(i,traces)if(traces[i].z==z&&(!foundTrace(i)||(!i&&pipTrail(&g)&&!g.moth))){
   Trace a=traces[i];
-  int x=hudX(a.x),y=hudY(a.y)-19;
+  int x=hudX(a.x-(i==3?39:0)),y=hudY(a.y)-(i==3?64:19);
   if(dist(a.x,a.y,g.x,g.y)<(sealed(0)?195:88)&&x>23&&x<W-23&&y>101&&y<H-12){
    glow(x,y,22,0x66eac5,80);
    sparkle(x,y,6+2*sinf(now*3+i),MINT);
@@ -248,16 +254,95 @@ static void token(int i,int x,int y,int d){
 }
 static const char *memoryText(int i){
  static char b[270];
- if(i==0&&g.moth)return "A letter under the hide. 'Pip, I gave my soul to bring you back. The man who came out of the river beside you has my face. Never let him through this door. Father.'";
+ if(i==0&&g.moth)return "A letter under the hide. 'Pip, I pulled you out. Something else came up wearing my face. I have seen it practise my knock. Keep the door barred. Father.'";
  if(i==36&&g.meals[5]){
   snprintf(b,sizeof b,"A drop of milk vanishes. A familiar paw print. %s has followed me all the way from Aster. I know that purr even in the dark.",petTitle(5));return b;
  }
  if(i>=24&&i%4==3&&foundTrace(i))return results[groupId(i)+(i==47&&g.soulLaw?g.soulLaw-1:0)];
  return traces[i].story;
 }
+static void doll(int x,int y,int d){
+ // The doll rests on the ribbon. Leave the seal and both curled ends visible.
+ plate(lots[373],x+d/10,y+d/4,d*4/5);
+ token(3,x-d/12,y-d/5,d*4/5);
+}
+static void discovery(int i,int x,int y,int d){
+ int offset=d/4;
+ switch(i){
+  case 0:plate(findings[MOTH_PIN],x,y,d*4/5);break;
+  case 1:plate(shades[IMPOSTOR],x-12,y-9,d);plate(findings[AXE_HEAD],x+offset,y+offset,d);break;
+  case 2:
+   token(2,x,y,d);
+   sprite(folk[3],x-d/4,y-d/5+2*sinf(now*7),d/2,d/2,64*((int)(now*6)%2),128,64,64,0,0x492114);
+   break;
+  case 3:doll(x,y,d);break;
+  case 5:plate(findings[STRAW],x-9,y-8,d);plate(findings[BRASS_KEY],x+offset,y+offset,d);break;
+  case 6:plate(findings[CHAIN_COAT],x,y,d*4/5);break;
+  case 7:case 24:case 25:case 26:
+   plate(findings[i==25?RED_SCROLL:BLACK_BOOK],x-10,y-6,d*3/4);
+   plate(i==26?findings[GOLD_PILE]:lots[373],x+offset,y+offset,d*3/5);break;
+  case 9:token(6,x-10,y-8,d*4/5);token(9,x+offset,y+10,d*2/3);break;
+  case 11:plate(findings[SILVER_KEY],x-6,y+8,d*2/3);plate(findings[FLOWER],x+offset,y-offset,d);break;
+  case 12:plate(findings[MALLET],x,y,d*3/2);break;
+  case 13:token(13,x-14,y-8,d*3/4);plate(icons[53],x+offset,y+offset,d*2/3);break;
+  case 14:plate(icons[50],x,y,d*4/5);break;
+  case 15:
+   plate(vellum,x,y,d*4/3);
+   if(d>100){center(9,x,y-16,"June",0x351210);center(9,x,y+12,"June",0x641717);}
+   break;
+  case 16:plate(findings[ALE_LETTER],x,y,d*3/4);break;
+  case 17:plate(exhibit[16],x-offset,y,d);plate(exhibit[3],x+offset,y+8,d*3/4);break;
+  case 18:plate(shades[5],x-offset,y-10,d);plate(findings[WOOD_SHIELD],x+offset,y+10,d*2/3);break;
+  case 20:token(20,x-18,y,d*4/5);firelight(x+offset,y+6,d);break;
+  case 21:plate(exhibit[13],x,y+d/5,d*3/4);plate(icons[36],x,y-d/5,d*2/3);break;
+  case 22:plate(findings[BAND],x,y+10,d*2/3);plate(findings[WISP],x+offset,y-offset+6*sinf(now*3),d);break;
+  case 23:plate(icons[74],x,y+offset,d*2/3);for(int p=0;p<3;p++)plate(shades[5],x+(p-1)*d/3,y-20+6*sinf(p+now*2),d/2);break;
+  case 27:plate(exhibit[0],x-12,y,d);plate(shades[IMPOSTOR],x+offset,y-6,d*3/4);break;
+  case 28:plate(exhibit[13],x-10,y,d*4/5);plate(exhibit[3],x+offset,y+d/5,d*2/3);break;
+  case 31:plate(findings[ANVIL],x-8,y,d*3/2);plate(exhibit[3],x+offset,y+d/5,d*2/3);break;
+  case 33:token(33,x-offset,y,d*2/3);token(33,x+offset,y+7,d*3/4);break;
+  case 34:token(34,x-18,y,d*3/4);firelight(x+offset,y,d);break;
+  case 35:plate(shades[5],x,y-9,d);plate(findings[IRON_CAGE],x,y,d*6/5);break;
+  case 41:case 42:plate(exhibit[16],x-10,y,d);token(i,x+offset,y+8,d*3/5);break;
+  case 44:case 45:plate(ford,x,y,d*4/3);token(i,x+offset,y+offset,d/2);break;
+  case 46:plate(findings[COFFER],x-8,y,d*6/5);plate(lots[373],x+offset,y+10,d/2);break;
+  case 47:plate(shades[FATHER],x,y,d);break;
+  default:token(i,x,y,d*4/5);
+ }
+}
+static void petition(){
+ int lift=phase==LIFT;
+ glow(300,290,320,0xeca950,54);
+ if(lift){
+  title(3,576,104,"Talven's heir",MILK);rule(576,151,366);
+  doll(334,335,284);
+  wrap(23,553,252,"A milk tooth rattles inside the head. The wax on the ribbon bears the royal seal.",390,34,CREAM,1);
+  text(1,553,405,"E    Lift the head and break the seal",GOLD);
+  rule(576,519,366);title(0,576,566,"Esc    Leave it where it lies",SILVER);
+ }else{
+  float t=smooth((now-visionStart)*2.6f);
+  token(3,264,277-32*t,209);plate(lots[373],269,386,147);
+  int x=714;
+  sprite(vellum,x-360,75,720,454,0,0,vellum.w,vellum.h,0,0);
+  center(10,x,181,"A petition to Omnia",0x742817);
+  center(9,x,271,"Give my son another morning.",0x37190e);
+  center(9,x,318,"Take a soul from each house.",0x37190e);
+  center(9,x,359,"Start with mine.",0x37190e);
+  int w=len(9,"Start with mine.")/2+6;
+  line(x-w,362,x+w,356,0x722312,3);line(x-w+3,356,x+w-6,363,0x742516,1);
+  center(10,x,429,"Talven",0x53200d);
+  title(0,576,555,*whisper?whisper:"Hall    /    West bench",GOLD);
+  title(0,576,602,"E    Continue        Esc    Close",CREAM);
+ }
+}
 static void traceDraw(){
+ if(menu==5&&phase==MEMORY){
+  if(readingId==47){fordVision();return;}
+  if(readingId==16||readingId==32||(!readingId&&g.moth)){riverMemory(readingId);return;}
+ }
  defocus();box(0,0,W,H,0x080b18,164);
  if(menu==7){stonePanel();return;}
+ if(menu==5&&readingId==3){petition();return;}
  char b[130];
  if(menu==6){
   ribbon(46,36,1060,576,244);
@@ -266,7 +351,7 @@ static void traceDraw(){
   if(!traceCount()){
    petal(576,260,36,MINT);
    title(2,576,363,"The pages are blank.",CREAM);
-   title(0,576,420,"What the dead tell you will be written here.",SILVER);
+   title(0,576,420,"The things you find will be written here.",SILVER);
    title(0,576,576,"J    Close",CREAM);return;
   }
   title(1,280,165,thresholds[leaf].title,GOLD);
@@ -281,7 +366,7 @@ static void traceDraw(){
   int i=indexInBook(leaf,row);
   title(0,790,155,"E    Recall June's words",SILVER);
   box(496,157,1,353,GOLD,77);
-  token(i,791,203,81);title(2,791,266,traces[i].title,MILK);
+  discovery(i,791,206,73);title(2,791,266,traces[i].title,MILK);
   wrap(1,545,308,memoryText(i),501,30,CREAM,1);
   const char *laws[]={"Awaiting a choice","Bind the spirits","Sever the threads","Share the watch"};
   if(leaf==5&&sealed(leaf))sprintf(b,"The ford    /    %s",laws[g.soulLaw]);
@@ -300,7 +385,7 @@ static void traceDraw(){
  title(3,576,167,phase==KNOCK?"The last knock":phase==CONFIRM_LAW?"Give your word":traces[i].title,CREAM);
  rule(576,203,367);
  glow(260,318,110,0x46bda2,38);
- token(i,260,314,132);
+ discovery(i,260,314,154);
  wrap(1,381,246,phase==KNOCK?"Something shifts under the hide. I remember the watchman's warning. Two knocks, a pause, then one. A spirit cannot bear the wait.":phase==CONFIRM_LAW?terms[choice]:memoryText(i),584,32,MILK,1);
  if(phase==KNOCK){
   for(int j=0;j<3;j++)petal(498+j*60+(j==2?35:0),425,15,j<played?MINT:0x635962);

@@ -236,8 +236,9 @@ static void scoutChecks(){
  assert(screened(-176,-64,0,-64)&&!screened(-176,0,0,0));
  for(int i=0;i<6;i++){
   enterDeep(i,0);hold(26);int mask=0;
-  for(int j=0;j<patrolCount(i);j++)mask|=1<<scouts[j].art;
-  assert(bitCount6(mask)>=3);
+  for(int j=0;j<patrolCount(i);j++)mask|=1<<scouts[j].kind;
+  int native=0;each(t,habitat[i])native|=1<<habitat[i][t];
+  assert(mask==native&&__builtin_popcount(mask)==4);
   Scout q=scouts[0];hold(24);
   assert(dist(q.x,q.y,scouts[0].x,scouts[0].y)>1);
   for(int n=0;n<100;n++){

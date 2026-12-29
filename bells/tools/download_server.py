@@ -4,7 +4,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from download_page import movies, out, release, tools
-exe="Lord-June-Build-6.0.0.exe"
+exe="Lord-June-Build-6.1.0.exe"
 
 folder = out / 'downloads'
 routes = {'/':folder/'index.html', '/index.html':folder/'index.html'}

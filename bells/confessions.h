@@ -12,9 +12,9 @@ static void finishThought(){
 static const char *answerTrace(int i){
  static const char *lines[]={
   "Pip. I haven't heard that name since I spat river mud onto my father's shirt. Who the hell put it here?",
-  "If a man can walk home without his shadow, what did we bury on the hill?",
+  "Look at the fingers. It's trying to put the axe back under the bench.",
   "Hold still, lad. I'm trying to get the cork out. Damn these hands.",
-  "I'd have begged her too. Then I'd have looked the next man in the eye and asked for his boy.",
+  "He wrote 'start with mine' so hard the nib went through. It's the only line they crossed out.",
   "I ate here yesterday. Bess, what do you do with the filings?",
   "That's the sound a cow makes when she can't get up. I can't even see the poor thing.",
   "I was at that burial. They told us the chains were an honour.",
@@ -22,7 +22,7 @@ static const char *answerTrace(int i){
   "There's a purse full of these in the ferry house. All that time I thought I heard the water.",
   "Gods, I can see the second one pulling against the stitches. It wants out.",
   "Loran helped me up the bank. I remember his hands. I wish I didn't.",
-  "That bastard's still paying rent. Who comes up here at night to collect it?",
+  "Somebody's collecting his death money while he pays for a bed.",
   "Father knocked like that. I'd laugh and make him wait in the rain. He was scared, wasn't he?",
   "I couldn't hold the collar and his hand. I was six. I was only six.",
   "Don't turn round. Let it say it again. Just once, I want it to be him.",
@@ -44,9 +44,9 @@ static const char *answerTrace(int i){
   "Two blows and a breath. I can do that. Wait. Let me breathe too.",
   "What colour were her eyes? Tell me. If it happens again I'll remember for you.",
   "That's my face against the glass. If I break this thing, which side will I be on?",
-  "She carried him all that way. And he still wanted the house that burned.",
-  "Home. The lintel, the cracked blue cup, the nail for his coat. I can still see it.",
-  "I should give that breath back. I don't know how. I'm too much of a coward to try.",
+  "She burnt the only thing that earned her bread so she could sleep.",
+  "Mother made me carry the lamp home. She knew if I had both hands full I couldn't reach for him.",
+  "There's a little patch of glass where his fingers were. It's still warm.",
   "Warm little paws. I didn't know how badly I wanted something alive beside me.",
   "She used to call me in for supper. For a heartbeat I could smell the onions frying.",
   "I used to curse that dog for nosing my pockets. Tonight I'd give him everything in them.",
@@ -58,13 +58,13 @@ static const char *answerTrace(int i){
   "I'd forgotten what it felt like when Father looked past me. Now I know what he saw.",
   "How do I tell a widow I knew the boat would go down before I cut the thread?",
   "He gave it freely. For years I thought I'd dragged him under.",
-  "Father? It's me. It's Pip. We can go home now. Please look at me."
+  "Six. Brown hair. Yes, sir. I'll look for him. Where did you see him last?"
  };
  _Static_assert(countof(lines)==countof(traces),"One voice per trace");
- if(!i&&g.moth)return "I sat at supper with that thing. I called it Father. And I let it tuck me in.";
+ if(!i&&g.moth)return "All those nights I heard him outside. I used to cry because Mother wouldn't let him in. She sat against that door till morning.";
  if(i==36&&g.meals[5])return "You daft little fool. You came all this way looking for me. Come here, then. We go back together.";
- if(i==47&&g.soulLaw==2)return "Throw me the rope! There's a hand by the rocks. I did this. I have to get him out.";
- if(i==47&&g.soulLaw==3)return "I thought there'd be time to tell him about my life. I spent the whole night holding his hand.";
+ if(i==47&&g.soulLaw==2)return "Again, Mara. Throw it again. I saw a hand by the rocks.";
+ if(i==47&&g.soulLaw==3)return "She remembered he took honey. I couldn't tell her why I was crying.";
  return lines[i];
 }
 static const char *stoneThought[]={

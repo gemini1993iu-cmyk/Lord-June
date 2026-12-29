@@ -118,6 +118,20 @@ static void conversation(int face,const char *name,const char *line,const char *
 }
 static void speech(){
  Speech s=lines(dialog);
+ if(dialog==93){
+  defocus();box(0,0,W,H,0x080b18,177);
+  actor(16,269,44,575,0,1.07);
+  plate(vellum,784,231,642);
+  center(10,784,131,"By order of Veyran",0x742817);
+  center(9,784,221,"Admit the bearer to the lower court.",0x381c10);
+  center(9,784,264,"June, tracker of Aster",0x381c10);
+  plate(lots[373],506,329,152);
+  testimony("Perrin",s.s,"E    Continue");return;
+ }
+ if(dialog==91||dialog==92){
+  twoJunes(1,0);testimony("Perrin    /    The south quay",s.s,"E    Continue");return;
+ }
+ if(dialog==READ_PROOF&&g.jobs<15&&warrants[g.jobs].proof){proof();return;}
  int cast=human(speaker)?speaker:human(s.who)?s.who:0;
  const char *who=s.who==0?"June":cast>=CHAMBERLAIN?obj[cast].label:cast?names[cast]:"June";
  if(dialog==818||dialog==819){

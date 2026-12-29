@@ -7,7 +7,7 @@ static void gateLight(){
  if(cx < -276||cx>=rw+276||Y(333)<0||Y(33)>=rh)return;
  sprite(morada,cx-276,Y(67),552,516,0,0,morada.w,morada.h,0,0);
  box(cx-2,Y(113),4,420,0x090610,203);
- float open=menu==GATE_ANSWER||mode==ENDING?smooth(parting/.92f):
+ float open=(menu==GATE_ANSWER||mode==ENDING)?(g.finished==2?smooth(parting/.92f):0):
   (g.finished==2&&menu!=LAST_DOOR&&menu!=GATE_VOW);
  int gap=roundf(92*open);
  if(!gap)return;
@@ -27,6 +27,7 @@ static void gateLight(){
   }
  }
  glow(cx,Y(305),gap*2,0xeb4f24,96*open);
+ if(open>.63f)figure(0,cx,Y(284+33*open),0,open<1?2+(int)(now*9)%8:0,0);
 }
 static void deepActor(int i,int pass){
  if(!pass&&i==5)gateLight();
@@ -106,6 +107,33 @@ static void mapJewel(int x,int y,U c,int radius){
  diamond(x,y,radius+2,0x2c1a17);diamond(x,y,radius+1,0xe7d3a3);diamond(x,y,radius,c);
  diamond(x-1,y-2,1,MILK);
 }
+static void bestiary(int floor){
+ int k=habitat[floor][pit.specimen];
+ Denizen d=kin[k];
+ defocus();box(0,0,W,H,0x030812,211);
+ ribbon(56,51,1040,544,228);
+ glow(326,327,305,d.light,45);
+ text(21,98,97,"LORKARADA    /    FIELD JOURNAL",GOLD);
+ text(20,599,99,places[34+floor],SILVER);
+ int alive=0,total=0;
+ for(int j=0;j<patrolCount(floor);j++)if(scouts[j].kind==k){total++;alive+=!!scouts[j].hp;}
+ if(k==CINDER)plate(tracks[k][(int[]){0,1,2,3,4,3,2,1}[(int)(now*5)%8]],329,314,344);
+ else plate(shades[k],323,313,385);
+ for(int j=0;j<19;j++){
+  float t=fmodf(now*.16+rng(41*j),1);
+  glow(137+366*rng(8*j+51)+12*sinf(7*t),497-t*334,7,d.light,129*sinf(t*PI));
+ }
+ text(3,596,169,d.name,MILK);
+ char b[96];sprintf(b,"%s    /    %d of %d remain",d.ranged?"Ranged":"Close quarters",alive,total);
+ text(20,599,216,b,d.light);rect(599,246,425,1,0x886341);
+ wrap(23,599,286,d.note,417,32,CREAM,1);
+ for(int j=0;j<4;j++){
+  int x=641+j*107,id=habitat[floor][j];
+  if(j==pit.specimen){glow(x,473,70,d.light,67);rect(x-36,521,72,2,d.light);}
+  plate(tracks[id][0],x,474,82);
+ }
+ center(0,576,557,"Left / Right    Turn page          C    Return to chart          J    Close",GOLD);
+}
 static void deepChart(int i){
  const Below *b=below+i;char buf[128];int mask=1<<i;
  sprite(charts[i],0,0,822,H,0,0,822,H,0,0);
@@ -152,15 +180,23 @@ static void deepChart(int i){
  sprintf(buf,"Nearby patrols     /     %d of %d slain",clearedCount(i),patrolCount(i));
  text(20,162,610,buf,MILK);
  mapJewel(46,610,0x00cabc,8);text(20,67,610,"June",MILK);
+ center(20,653,610,"C     Cave bestiary",GOLD);
  text(20,856,611,"J     Close chart",GOLD);
 }
 static void deepHud(int i){
  char buf[180];const Below *b=below+i;
  if(menu==CHART){deepChart(i);return;}
+ if(menu==BESTIARY){bestiary(i);return;}
  if(menu==RECORD){
-  deepFrame(175,172,802,289);title(2,576,230,"A scrap of oilcloth",GOLD);
-  wrap(2,237,282,records[pit.view],684,38,CREAM,1);
-  center(0,576,407,"E    Continue       Esc    Fold the scrap",SILVER);return;
+  box(0,0,W,H,0x070919,180);
+  sprite(vellum,192,72,768,484,0,0,vellum.w,vellum.h,0,0);
+  center(10,576,185,"A scrap of oilcloth",0x682316);
+  wrap(9,335,284,records[pit.view],498,37,0x351c11,1);
+  if(!pit.view)plate(findings[BRASS_KEY],316,425,204);
+  if(pit.view==5)plate(findings[GOLD_PILE],350,429,152);
+  if(pit.view==6)plate(findings[FLOWER],359,425,242);
+  if(pit.view==9)firelight(299,417,207);
+  center(0,576,591,"E    Continue       Esc    Fold the scrap",SILVER);return;
  }
  if(menu==CAVE_HELP){
   deepFrame(120,70,912,505);title(3,576,140,"The Descent",GOLD);
@@ -208,21 +244,15 @@ static void deepHud(int i){
  }
  if(menu==GATE_VOW){
   conversation(0,"June",choice?
-   "It's June, Father. It's your boy. You took my place once. Come out and let me take yours.":
-   g.moth?"You can knock all night. My father told me what would come back wearing his face.":
-   "I know that cough. I used to hear it through the wall. Forgive me, Father. I have to slide the bolt.",NULL,0,NULL);
+   "It's June. Your boy. If there's anything of you left behind that door, let me see you once.":
+   g.moth?"You learned the pause. You heard me say it through the door. You never heard what he whispered after.":
+   "I know that cough. I heard it through the wall every winter. God help me, I nearly answered.",NULL,0,NULL);
   return;
  }
  if(menu==LAST_DOOR||menu==GATE_ANSWER){
+  if(menu==GATE_ANSWER){gateAnswer();return;}
   fog(0,128,INK,164,1);fog(310,338,0x03060e,252,0);
   center(0,576,35,"VI      /      MORADA",GOLD);
-  if(menu==GATE_ANSWER){
-   wrap(1,134,448,g.finished==2?
-    "A man squeezes through the gap. He has June's wet boots, his scar, his voice. At the village well, Mara hears two men call her name.":
-    "The bolt falls. Something takes a long time to die behind the oak. When the knocking stops, June sits on the steps and cries until dawn.",886,38,CREAM,1);
-   if(parting>.8)center(0,576,603,"E    Return to title       /       Watch recorded",GOLD);
-   return;
-  }
   wrap(1,175,428,g.hoard==63?
    "Six bolts draw back. The seventh is in your hand. The oath forbids you to give your name. Then comes your father's cough. 'Pip? Is that you?'":
    "Behind the oak, a man coughs twice and struggles for air. 'It's dark in here, lad. Tell me your name so I know it's you.'",812,31,MILK,1);

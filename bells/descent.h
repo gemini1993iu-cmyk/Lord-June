@@ -2,7 +2,7 @@
 // one piece of physical evidence that can disambiguate its repeated word.
 #include "deep_plan.h"
 enum {EXAMINE=8,CHART,DECIPHER,LAST_DOOR,CAVE_HELP,RECORD};
-enum {GATE_VOW=15,GATE_ANSWER};
+enum {GATE_VOW=15,GATE_ANSWER,BESTIARY};
 static float parting;
 typedef struct {
  const char *roman,*enemy,*find,*secret,*word,*etching,*body,*hidden;
@@ -51,7 +51,7 @@ static const Below below[]={
 static U hue[]={0x81ffda,0xff9a69,0x77dfff,0xc1f677,0xd5a1ff,0xffc265};
 static struct {
  float x,y,shock,rumble,snare,cold;
- int view,fighting,reply,impact,whispered;
+ int view,fighting,reply,impact,whispered,specimen;
 } pit;
 static int bitCount6(unsigned v){int n=0;for(int j=0;j<6;j++)n+=(v>>j)&1;return n;}
 static float skillFlash;
@@ -129,7 +129,11 @@ static const char *deepGoal(int i){
  return i==5?"Read the great door.":"Interpret the marks at the descent.";
 }
 static void deepClick(int x,int y){
- if(menu==LAST_DOOR){
+ if(menu==BESTIARY){
+  if(y>=430&&y<=525&&x>=588&&x<1016)pit.specimen=(x-588)/107;
+  else key[AIM]=1;
+ }else if(menu==CHART&&x>=470&&x<=819&&y>=574)key[AIM]=1;
+ else if(menu==LAST_DOOR){
   if(y>=514&&y<600&&x>=181&&x<971){choice=(y-514)/43;key[ACT]=1;}
  }else if(menu==DECIPHER&&!pit.reply){
   if(x>=267&&x<885&&y>=342&&y<489){choice=(y-342)/49;key[ACT]=1;}
@@ -176,6 +180,13 @@ static void deepRead(int i){
   if(ok||cancel){menu=0;g.briefed=1;save(1);}
  }else if(menu==CHART){
   if(ok||cancel||key[JOURNAL])menu=0;
+  else if(key[AIM]){menu=BESTIARY;sound(15,.16);}
+ }else if(menu==BESTIARY){
+  if(key[JOURNAL])menu=0;
+  else if(ok||cancel||key[AIM])menu=CHART;
+  else if(key[RIGHT]||key[LEFT]){
+   pit.specimen=(pit.specimen+(key[RIGHT]?1:3))%4;sound(15,.16);
+  }
  }else if(menu==EXAMINE||menu==RECORD){
   if(cancel)menu=0;
   else if(ok)reflect(menu==RECORD?scrapThought[pit.view]:deepThought[i][pit.view-1],0);
