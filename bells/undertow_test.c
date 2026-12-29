@@ -1,7 +1,8 @@
 #include "grab.h"
 #include <assert.h>
 static void press(int k){
- key[k]=1;update();memset(key,0,sizeof key);
+ if(k>=0)key[k]=1;
+ update();memset(key,0,sizeof key);
 }
 static void shot(int n){
  fade=notice=headtime=0;draw();grab(n);

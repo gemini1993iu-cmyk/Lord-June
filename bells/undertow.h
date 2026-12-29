@@ -39,6 +39,13 @@ static void loadUndertow(){
  }
  each(i,shades){sprintf(path,"shade%d.png",i);shades[i]=load(path);}
  each(i,findings){sprintf(path,"find%d.png",i);findings[i]=load(path);}
+ // The ring arrived on a black, grey-edged inventory tile. Expose
+ // the gold and the opening so the cord and paper can show through.
+ Img ring=findings[BAND];
+ for(int y=0;y<ring.h;y++)for(int x=0;x<ring.w;x++){
+  U *a=ring.p+y*ring.w+x;
+  if(x<5||y<5||x>=ring.w-5||y>=ring.h-5||(*a>>16&255)<29)*a=0;
+ }
  ford=load("ford.jpg");mere=load("mere.jpg");
 }
 static void plate(Img a,int x,int y,int size){

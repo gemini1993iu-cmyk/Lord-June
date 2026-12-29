@@ -132,9 +132,15 @@ static void burialRoll(){
  center(9,576,257,"June, aged six",0x442218);
  line(476,263,681,253,0x7b2216,2);
 
- center(9,576,311,"His father, the huntsman",0x39180e);
+ center(24,475,311,"Torven",0x39180e);
+ center(24,705,311,"Huntsman",0x39180e);
  box(371,354,410,2,0x5b2d1c,138);
- center(9,562,384,"Paid in full",0x512819);
+ float rub=smooth((now-visionStart-.52f)/1.45f);
+ // Ink lifts from the receipt. Leave the crossing out untouched.
+ for(int j=1;j<=9*rub;j++)
+  text(9,433+j,375+j/2,"Paid",mix(0xd2ad68,0x913524,122-j*9));
+ text(9,433,375,"Paid",mix(0x512819,0x9b3321,182*rub));
+ text(9,443+len(9,"Paid"),375,"in full",0x512819);
  token(0,290,167,104);
  float t=.5f+.5f*sinf(3*now);
  glow(271,160,78,0x72ec99,44+54*t);
@@ -143,6 +149,34 @@ static void burialRoll(){
 static void riverMemory(int i){
  riverside(i==32?mere:ford);
  if(i==0)burialRoll();
+ else if(i==46){
+  box(0,0,W,H,0x030914,85);
+  plate(vellum,675,235,807);
+  center(10,674,103,"Watch at the south ford",0x592012);
+  box(480,140,391,2,0x762d1b,126);
+  const char *names[]={"Iven","Della","Ors","Torven","Torven","Torven"};
+  for(int j=0;j<6;j++){
+   int x=521+225*(j/3),y=185+64*(j%3);
+   text(24,x,y,names[j],j<3?0x4d342a:0x351709);
+   if(j==4)box(x+8,y+19,104,1,0x562614,155);
+  }
+  glow(253,266,202,0xf1ae66,66);
+  plate(findings[COFFER],232,226,302);
+  // Loop the cord over the lid and through the centre of the band.
+  for(int k=0;k<2;k++){
+   int x=179+13*k,y=155;
+   for(int s=1;s<=40;s++){
+    float t=s*.025f;
+    int u=179+13*k+(158-13*k)*t,v=155+152*t+sin(t*PI)*(31+18*k);
+    line(x,y,u,v,0x170f10,5);line(x-1,y,u-1,v,0x51362a,1);
+    x=u;y=v;
+   }
+  }
+  plate(findings[BAND],334,310,118);
+  line(336,306,317,266,0x160f13,6);
+  line(335,306,316,266,0x53362b,1);
+  line(315,268,323,265,0x54627a,3);
+ }
  else if(i==32){
   actor(0,241,32,537,0,1.09);
   glow(767,201,342,0x468fbd,104);

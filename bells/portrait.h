@@ -1,8 +1,9 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 // Portraits are generic unit paintings. The ink and cloth palette are applied at draw time.
-static Img faces[59],scenery[9];
+static Img faces[75],scenery[9],mindscapes[12];
 static void loadPortraits(void){
  char name[32];
+ each(i,mindscapes){sprintf(name,"echo%d.jpg",i);mindscapes[i]=load(name);}
  each(i,scenery){sprintf(name,"view%d.jpg",i);scenery[i]=load(name);}
  each(i,faces)if(i<=8||i>=16){
   sprintf(name,"face%d.png",i);
@@ -32,7 +33,11 @@ static const Crop framing[]={
  {451,20,724},
  {485,33,713},
  {492,23,685},
- {455,26,674}
+ {455,26,674},
+ {392,203,680},{432,150,732},{402,110,674},{410,110,670},
+ {450,10,731},{510,27,692},{787,142,706},{605,27,695},
+ {355,44,702},{485,86,696},{601,132,677},{468,69,711},
+ {584,5,711},{502,12,680},{544,7,728},{392,98,657}
 };
 static U inks(U c,int id,int active,int u,int v){
  int r=c>>16&255,g=c>>8&255,b=c&255;
@@ -41,8 +46,10 @@ static U inks(U c,int id,int active,int u,int v){
  // Coordinates here are source pixels in the 410px mage painting.
  int face=v>=68 && u>=156 && u<242 && u+v>258 && sq((u-202)/45.f)+sq((v-116)/52.f)<1;
  int staff=v>=177&&fabsf(u-(162-(v-196)*.478f))<(v<211?11:6);
- if(!id && !face && !staff && r<128 && r>b && r-g>3){
-   r=light*.45;g=light*1.61;b=light*1.59;
+ if(!id && !face && !staff && r>=b && r>g){
+   float dye=smooth((r-g)/7.f)*(1-smooth((r-105)/65.f));
+   if(v>=172&&v<223)dye*=smooth((fabsf(u-(162-(v-196)*.478f))-10)/9);
+   r+=dye*(light*.45f-r);g+=dye*(light*1.61f-g);b+=dye*(light*1.59f-b);
  }
  if(id==6&&r<115&&r>g+5){r=light*1.9;g=light*.60;b=light*.60;}
  float shade=active?1.06:.97;

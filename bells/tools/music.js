@@ -207,7 +207,19 @@ async function checked(bytes,hash,size){
  if(hex!==hash)throw Error('The game checksum does not match.');
  return bytes;
 }
-const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+// Avoid an intermediate JS array of nearly 100 million single-character
+// strings on each offline export. Older browsers get a bounded scratch buffer.
+function decode(s){
+ if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(s);
+ const pad=s.endsWith('==')?2:s.endsWith('=')?1:0;
+ const result=new Uint8Array(s.length/4*3-pad);
+ let pos=0;
+ for(let i=0;i<s.length;i+=262144){
+  const block=atob(s.slice(i,i+262144));
+  for(let j=0;j<block.length;j++)result[pos++]=block.charCodeAt(j);
+ }
+ return result;
+}
 async function stock(file){
  if(!window.crypto?.subtle)throw Error('Open in a current version of Edge or Chrome on your PC.');
  if(!file&&$('offline').textContent.length)return checked(decode($('offline').textContent),info.sha256,info.size);
@@ -217,6 +229,8 @@ async function stock(file){
    if(res.ok)return await checked(new Uint8Array(await res.arrayBuffer()),info.sha256,info.size);
   }catch{ /* The small launcher can also retrieve the immutable shared parts. */ }
  }
+ if(file&&file.size===info.size)
+  return checked(new Uint8Array(await file.arrayBuffer()),info.sha256,info.size);
  let old=new Uint8Array(info.base.bytes);
  if(file){
   if(file.size!==old.length)throw Error('Use the original 5.6.0 Windows game.');
@@ -231,8 +245,17 @@ async function stock(file){
   }
  }
  await checked(old,info.base.sha256,info.base.bytes);
- const gz=decode(info.data);
- const bytes=new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const blocks=[];
+ if(info.supplemental){
+  const part=info.supplemental;
+  const local=Array.from($('base').files).find(f=>f.size===part.bytes);
+  report('Checking the new artwork…');
+  const source=local||await fetch(part.url,{signal:AbortSignal.timeout(90000)});
+  if(!local&&!source.ok)throw Error('The 6.2.0 game data is unavailable.');
+  blocks.push(await checked(new Uint8Array(await source.arrayBuffer()),part.sha256,part.bytes));
+ }
+ blocks.push(decode(info.data));
+ const bytes=new Uint8Array(await new Response(new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
  const game=new Uint8Array(info.size);
  let at=0,extra=0;
  for(const [i,n] of info.runs){
@@ -272,7 +295,12 @@ async function download(personal,file){
   report('No game was saved. '+err.message,true);fallbackPersonal=personal;$('fallback').hidden=false;
  }finally{lock(false)}
 }
-$('base').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)download(fallbackPersonal,f)};
+$('base').onchange=async e=>{
+ const f=Array.from(e.target.files).find(f=>f.size===info.size||f.size===info.base.bytes);
+ if(f)await download(fallbackPersonal,f);
+ else report('Select the original game executable.',true);
+ e.target.value='';
+};
 $('export').onclick=()=>download(true);$('get').onclick=()=>download(false);
 // Playlist edits are one IndexedDB transaction, including the current order.
 // The string key can't collide with the 49 numeric scene IDs from 5.8.0.

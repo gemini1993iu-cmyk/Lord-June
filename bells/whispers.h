@@ -31,7 +31,7 @@ static const Trace traces[]={
  {1,691,363,"The green tooth","King's Way  /  South of the broken cart","The cart split a root. In the wound lies a green charm on a leather cord. As I reach for it a voice at my shoulder whispers, 'Pip.'"},
  {10,1623,393,"The price of passage","Aster  /  East end of the south benches","A tally charges each carter for the living souls in his cart. The road out is free. At the foot of the page the clerk has written my name twice."},
  // Pilgrims
- {22,540,344,"A second guest","Grey Mare  /  Drum","Ansel's sketch is tucked under the strap. A boy on the bank, coughing up mud. His dad kneels beside him. In the water, the same man is still standing."},
+ {22,540,344,"A second guest","Grey Mare  /  Drum","Ansel's sketch is tucked under the strap. A boy on the bank, coughing up mud. Torven bends over him, a black cord between his teeth. Out in the water, Torven is still standing."},
  {26,152,316,"The notch in the post","Loft  /  West desk","Someone has carved the outline of a wrist into the bedpost. From the scratches, the iron went on whilst its owner was still asleep."},
  {23,461,289,"A left hand","Oak & Iron  /  Red shield","The grip is worn to the grain. My fingers fit it perfectly. A soldier's spirit trapped under the boss tells me I used to fight left-handed."},
  {21,415,350,"A shroud unpicked","Wool & Linen  /  Spinning wheel","Grey wool comes off the spindle as black hair. It smells of the river. A label says the cloth came from a boy who would not stay dead."},
@@ -46,7 +46,7 @@ static const Trace traces[]={
  {28,546,232,"The copied names","East desk","A payment to the undertaker for a list of names. A second payment to put those names on the muster roll. Loran is still drawing his wage."},
  {28,319,160,"The clerk's oath","Clerk's table","A shadow leaves the clock and leans across the desk. 'Before Talven changed the law, whose souls could we take?'"},
  // Furnace
- {29,183,217,"A pot of black iron","Black pot","Each link in the chain carries a name. When the metal cools the man it belongs to forgets a face. My father forgot mine first."},
+ {29,183,217,"A pot of black iron","Black pot","Each link in the chain carries a name. When the metal cools the man it belongs to forgets a face. Torven's link is cold. I try to picture his face. All I get is the shape of his hat."},
  {29,447,225,"The smith's confession","Copper vessel","A spirit will slip between blows if the smith leaves room for a breath. Talven had the smith blinded. His hands still knew the way."},
  {29,440,333,"A seam in the ore","Blue ore","The smith scratched his method in the blue crust. 'Two blows. Let the soul draw breath. A final blow to break the link.'"},
  {29,320,145,"The broken shackle","Inscribed stone","The anvil is warm. A face takes shape in the iron. 'Strike as the blind smith taught you. Hurry. I have forgotten my daughter's eyes.'"},
@@ -68,6 +68,6 @@ static const Trace traces[]={
  // Choir
  {33,143,168,"The cost of safety","West crystal","The crystal shows the ford. Every boat comes home. A girl takes her father's hand and asks the stranger to help her find her father."},
  {33,509,169,"The cost of mercy","East crystal","A woman slashes the threads. The dead cross alone. Fog closes over the river. By morning the banks are strewn with broken oars."},
- {33,455,345,"The white thread","Chest by the steps","A white thread runs from a child's torn sleeve to Dad's wedding ring. Underneath lies the old watch list. A different name for every night. Then just one, over and over."},
+ {33,455,345,"The white thread","Chest by the steps","I pick the stitches out of a child's cuff. A ring falls into my palm. There's still a loop of black cord through it."},
  {33,320,179,"A soul for the ford","Under the arch","There's a groove in the stone where the lamp used to hang. A handprint in the soot. A bare strip of skin where the wedding ring should be."}
 };

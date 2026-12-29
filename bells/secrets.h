@@ -22,7 +22,7 @@ static const char *results[]={
  "The hound sniffs my palm and tears into the oak. It dies screaming in my voice. The hound runs ahead. Somehow I can keep pace.",
  "The woman gulps air and pulls a black thread from her throat. She leaves me the bitter root the watchers chew to keep their souls awake.",
  "I pull the knot tight. Every boat makes it home. On the far bank a man cups his hands round a lamp. I know that coat. I can't place the face.",
- "I cut the threads. Dad's light goes out. A boat hits the rocks. I throw a rope. It comes back slack.",
+ "I cut the threads. Torven's light goes out. A boat hits the rocks. I throw a rope. It comes back slack.",
  "I take the lamp. One set of wet footprints leads away across the river. Mara comes at dawn with two cups of tea. My hands shake so badly I spill mine."
 };
 static const char *trialOptions[][3]={
@@ -121,7 +121,7 @@ static void traceInput(){
    int r=(row+8+(key[DOWN]?j:-j))%8;
    if(foundTrace(indexInBook(leaf,r))){row=r;sound(16,.11);break;}
   }
-  if(key[ACT]&&traceCount())reflect(answerTrace(indexInBook(leaf,row)),6);
+  if(key[ACT]&&traceCount())recallTrace(indexInBook(leaf,row),6);
   return;
  }
  int k=groupId(readingId);
@@ -129,13 +129,13 @@ static void traceInput(){
   if(key[ACT]){remember(3);phase=MEMORY;visionStart=now;sound(15,.24);}
   return;
  }
- if(phase==MEMORY){if(key[ACT])reflect(answerTrace(readingId),0);return;}
+ if(phase==MEMORY){if(key[ACT])recallTrace(readingId,0);return;}
  if(phase==KNOCK){
   if(!key[ACT]&&!key[HIT])return;
   sound(57,.38);
   if(played==2&&now-knockAt<.62){played=0;strcpy(whisper,"Too soon. Let the second knock fade first.");return;}
   knockAt=now;whisper[0]=0;
-  if(++played==3){g.moth=1;phase=MEMORY;strcpy(whisper,"Pip's light    /    The green moth will follow you.");save(1);chime(7);}
+  if(++played==3){g.moth=1;visionStart=now;phase=MEMORY;strcpy(whisper,"Pip's light    /    The green moth will follow you.");save(1);chime(7);}
   return;
  }
  if(phase==CONFIRM_LAW){
@@ -254,7 +254,7 @@ static void token(int i,int x,int y,int d){
 }
 static const char *memoryText(int i){
  static char b[270];
- if(i==0&&g.moth)return "The paper cracks as I unfold it. I touch the word 'paid'. It leaves a wet red mark on my thumb.";
+ if(i==0&&g.moth)return "I rub the line through my name. The ink stays put. The word 'paid' comes off on my thumb.";
  if(i==36&&g.meals[5]){
   snprintf(b,sizeof b,"A drop of milk vanishes. A familiar paw print. %s has followed me all the way from Aster. I know that purr even in the dark.",petTitle(5));return b;
  }
@@ -338,7 +338,7 @@ static void petition(){
 static void traceDraw(){
  if(menu==5&&phase==MEMORY){
   if(readingId==47){fordVision();return;}
-  if(readingId==16||readingId==32||(!readingId&&g.moth)){riverMemory(readingId);return;}
+  if(readingId==46||readingId==16||readingId==32||(!readingId&&g.moth)){riverMemory(readingId);return;}
  }
  defocus();box(0,0,W,H,0x080b18,164);
  if(menu==7){stonePanel();return;}

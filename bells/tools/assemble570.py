@@ -1,10 +1,10 @@
-"""Reconstruct the exact 5.7.0 release (5.8.0 with --580, 5.9.0 with --590, 6.0.0 with --600, 6.1.1 with --latest) offline in an existing checkout."""
+"""Reconstruct the exact 5.7.0 release (5.8.0 with --580, 5.9.0 with --590, 6.0.0 with --600, 6.1.1 with --611, 6.2.0 with --latest) offline in an existing checkout."""
 from pathlib import Path
 import base64, gzip, hashlib, json, os
 os.chdir(Path(__file__).resolve().parents[1])
 import sys
 latest='--latest' in sys.argv
-version='6.1.1' if latest else '6.0.0' if '--600' in sys.argv else '5.9.0' if '--590' in sys.argv else '5.8.0' if '--580' in sys.argv else '5.7.0'
+version='6.2.0' if latest else '6.1.1' if '--611' in sys.argv else '6.0.0' if '--600' in sys.argv else '5.9.0' if '--590' in sys.argv else '5.8.0' if '--580' in sys.argv else '5.7.0'
 s=Path('Download-Lord-June.html' if latest else f'release/Launcher-{version}.html').read_text()
 meta=json.loads(s.split('<script type="application/json" id="patch">',1)[1].split('</script>',1)[0])
 def check(b,h,n):
@@ -12,7 +12,9 @@ def check(b,h,n):
  return b
 base=meta['base']
 original=check(b''.join(Path('release',f['file']).read_bytes() for f in base['parts']),base['sha256'],base['bytes'])
-raw=gzip.decompress(base64.b64decode(meta['data']))
+extra=meta.get('supplemental')
+prefix=check(Path('release',extra['file']).read_bytes(),extra['sha256'],extra['bytes']) if extra else b''
+raw=gzip.decompress(prefix+base64.b64decode(meta['data']))
 out=bytearray();pos=0
 for i,n in meta['runs']:
  if i<0:out.extend(raw[pos:pos+n]);pos+=n
@@ -20,5 +22,5 @@ for i,n in meta['runs']:
 check(out,meta['sha256'],meta['size'])
 Path('out').mkdir(exist_ok=True)
 dest=Path(f'out/Lord-June-Build-{version}.exe')
-dest.write_bytes(out)
+if not dest.exists() or dest.read_bytes()!=out:dest.write_bytes(out)
 print('Verified',dest,meta['sha256'])

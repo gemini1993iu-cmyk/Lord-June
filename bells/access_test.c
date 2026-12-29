@@ -77,11 +77,19 @@ int main(){
   U sharp[72*72];for(int x=0;x<72;x++)for(int y=0;y<72;y++)sharp[x+72*y]=pix[x+685+(y+146)*W];
   defocus();
   U crop[72*72];for(int x=0;x<72;x++)for(int y=0;y<72;y++)crop[x+72*y]=pix[x+685+(y+146)*W];
+  // Perrin stands in the warm key and June in blue spill. Rebuild
+  // those two light passes on the independently blurred crop.
+  for(int x=685;x<757;x++)for(int y=146;y<218;y++){
+   int f=clamp(232-72*(sq((x-W*.50f)/(W*.5f))+sq((y-H*.33f)/(H*.6f))),100,230);
+   pix[x+y*W]=mix(0x060a10,crop[x-685+(y-146)*72],f);
+  }
+  glow(399,193,355,0xf08c52,49);glow(753,207,393,0x3977ac,39);
+  U lit[72*72];
+  for(int x=0;x<72;x++)for(int y=0;y<72;y++)lit[x+72*y]=pix[x+685+(y+146)*W];
   int cx=camx,cy=camy;
   talk(90);draw();assert(camx==cx&&camy==cy);
   for(int x=685;x<757;x++)for(int y=146;y<218;y++){
-   int f=clamp(212-48*(sq((x-W*.50f)/(W*.5f))+sq((y-H*.33f)/(H*.6f))),96,214);
-   if(pix[x+y*W]==mix(0x060a10,crop[x-685+(y-146)*72],f))checked++;
+   if(pix[x+y*W]==lit[x-685+(y-146)*72])checked++;
   }
   assert(checked>4700);assert(memcmp(sharp,crop,sizeof crop));closeTalk();
  }

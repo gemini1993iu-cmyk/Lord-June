@@ -2,16 +2,17 @@
 // or quest code, even when the player returns via the journal.
 enum {REFLECT=14};
 static const char *thought;
-static int afterThought;
+static int afterThought,recall=-1,personalCue=-1;
+static double thoughtStart;
 static void reflect(const char *s,int back){
- thought=s;afterThought=back;menu=REFLECT;walking=choice=0;
+ personalCue=recall=-1;thoughtStart=now;thought=s;afterThought=back;menu=REFLECT;walking=choice=0;
 }
 static void finishThought(){
  if(key[ACT]||key[ESC]||key[JOURNAL])menu=key[JOURNAL]?0:afterThought;
 }
 static const char *answerTrace(int i){
  static const char *lines[]={
-  "I pinned this to Dad's coat myself. Just before they put the lid on his coffin.",
+  "I bent that wing. The lid caught it when they shut the coffin. I tried to tell Mum.",
   "Look at the fingers. It's trying to put the axe back under the bench.",
   "Hold still, lad. I'm trying to get the cork out. Damn these hands.",
   "He wrote 'start with mine' so hard the nib went through. It's the only line they crossed out.",
@@ -23,7 +24,7 @@ static const char *answerTrace(int i){
   "Gods, I can see the second one pulling against the stitches. It wants out.",
   "Loran helped me up the bank. I remember his hands. I wish I didn't.",
   "Somebody's collecting his death money while he pays for a bed.",
-  "Dad used to knock like that. I'd make him wait a bit longer if it was raining.",
+  "Two up high... Go on. Do the low one. I'm here.",
   "I couldn't hold the collar and his hand. I was six. I was only six.",
   "Don't turn round. Let it say it again. Just once, I want it to be him.",
   "That's our landing. I'd know that broken step anywhere.",
@@ -53,15 +54,15 @@ static const char *answerTrace(int i){
   "Good lad. Come here. I know what you heard in there. I heard it too.",
   "If I take the spoon away, will she stop? No. Oh, mercy.",
   "I told the last watchman to get some rest. How long has he been sitting there?",
-  "My father tapped that tune on my chest when I couldn't sleep. Was he counting my breaths?",
+  "Two fingers on my chest, keeping time. I used to lie very still to make him start again.",
   "Easy, love. Spit it out. You're here. Take my hand if you need to.",
-  "I'd forgotten what it felt like when Father looked past me. Now I know what he saw.",
+  "'Tell your mum I'm home, lad.' He said it straight to me. Then he asked me where his boy was.",
   "How do I tell a widow I knew the boat would go down before I cut the thread?",
-  "Mum kept the other sleeve. She never took it out of her apron pocket.",
-  "I've got your ring, Dad. Look. It fits me now."
+  "Mum used to mend that cord with her teeth. There's still a bit of her blue thread in the knot.",
+  "Look, Da. All the way over the knuckle. You said it would fit one day."
  };
  _Static_assert(countof(lines)==countof(traces),"One voice per trace");
- if(!i&&g.moth)return "The night we buried him, I heard two knocks. Mum sat with her back against the door till morning.";
+ if(!i&&g.moth)return "I wrote that T for you, Da. You had your hand over mine. Why's it on this page?";
  if(i==36&&g.meals[5])return "You daft little fool. You came all this way looking for me. Come here, then. We go back together.";
  if(i==47&&g.soulLaw==2)return "Again, Mara. Throw it again. I saw a hand by the rocks.";
  if(i==47&&g.soulLaw==3)return "Mara put honey in mine. That's how he took it.";
@@ -71,7 +72,7 @@ static const char *stoneThought[]={
  "Seven of us owe him our lives. I didn't even know his name.",
  "She paid them herself? My wages are three weeks late. I know which of them I'd follow.",
  "I'd have torn the pipes out with my hands.",
- "He remembered the knots. Father could tie a bowline long after he forgot who I was.",
+ "He remembered the knots. A bowline, one handed. Then he'd turn to me and ask whose rope it was.",
  "Those dents are on the inside. I've been looking at the wrong side of the chain.",
  "She saved their names. I'll speak as many as I can before I go.",
  "I would have cut it too. God forgive me, I know I would.",
@@ -80,7 +81,7 @@ static const char *stoneThought[]={
 };
 static void reflectRelic(int k){
  static const char *lines[]={
-  "My father waited on that bank too. No one ever put his face in a frame.",
+  "Where's Torven? He stood in that same bloody water. Where's his frame?",
   "Three fingers. And the clerk still made her sign the order.",
   "The hands that dug that ditch must be dust. I drank from it this morning.",
   "A hundred years in a six-year-old body. Has anybody asked the boy if he wants another day?",
@@ -94,7 +95,7 @@ static void reflectRelic(int k){
   "It's still warm. It fits my little finger.",
   "Iven. There you are. They painted you out and kept the boat."
  };
- if(known(k))reflect(lines[k],0);
+ if(known(k)){reflect(lines[k],0);personalCue=k;}
 }
 static const char *deepThought[6][3]={
  {"I can hear my own breath coming back a little early.","She'd have walked straight up to Mara. I hope it was quick, old girl.","Twelve. Someone took the trouble to count them before a single stall was opened."},
@@ -110,7 +111,7 @@ static const char *scrapThought[]={
  "I used to swim under that wheel.","Some poor bastard worked his last day for nothing.",
  "She came here to tend his grave. Who taught her what to feed it?","She must have heard him. Why didn't she stop?",
  "I can feel the pick in my hands. I haven't slept since the gate.","Six lamps. I'm not going to count the shadows.",
- "Father gave me a name too. I wish he'd told me what it was for.","If it was my father on the other side, could I slide the bolt?"
+ "Pip. I used to hate it. Just once more, I'd like to hear him say it.","If he knocks down low... will I draw the bolt?"
 };
 // Earlier finds have their own flags, outside the Book of Souls.
 static void reflectField(int n){
@@ -119,7 +120,7 @@ static void reflectField(int n){
  case 27:line="That's my hand. I always spoil the tail on the J. I don't remember writing a word of it.";break;
  case 28:line="I know two families on that hill. I ought to warn them before I hand this over.";break;
  case 829:line="Whoever cut that last little face into the coin wanted him to get home too.";break;
- case 30:line="Father could whistle that last note through the gap in his teeth. I can't get it right.";break;
+ case 30:line="A finger to the gap in his teeth, and out came that note. All I get is spit.";break;
  case 31:line="They made room in the book for a piece of silver. They could have left the man his name.";break;
  case 32:line="I've seen those numbers on the shrouds. They knew who was going to die before they made his sword.";break;
  case 33:line="No body without a name. What do they do when two of us turn up with the same one?";break;
@@ -129,4 +130,9 @@ static void reflectField(int n){
  case 49:line="Red clay. I'd better clean my boots before somebody comes asking about mine.";break;
  }
  if(line)reflect(line,0);
+}
+
+static void recallTrace(int i,int back){
+ reflect(answerTrace(i),back);
+ recall=i;
 }

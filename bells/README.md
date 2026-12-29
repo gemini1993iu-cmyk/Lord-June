@@ -1,10 +1,20 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.1.1
+## The Soul Tithe · Build 6.2.0
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.1.1-Launcher.zip) · [Scene guide and build notes](notes/BUILD611.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.2.0-Launcher.zip) · [Scene guide and build notes](notes/BUILD620.md) · [Controls](#controls)
 
-![Perrin at the Brass Hart](tools/art/perrin611.webp)
+![Perrin at the Brass Hart](tools/art/perrin620.webp)
+
+[Watch the dialogue reel](release/June-6.2.0.mp4?raw=true) · 25 seconds, silent · [Previous build](notes/BUILD611.md)
+
+### The bent wing
+
+There’s a moth pinned to the white fur in June’s attic. Turn it over. Three letters are cut into the back.
+
+| The attic | The blue bottles | The wood |
+| --- | --- | --- |
+| ![June and the pin](tools/art/wing620.webp) | ![Through the glass](tools/art/glass620.webp) | ![A familiar sound](tools/art/paws620.webp) |
 
 ### The last lamp
 
@@ -22,7 +32,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.1.1.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.2.0.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
@@ -115,4 +125,4 @@ Choose **Journal** in the pause menu for the chapter objective, errands and clue
 
 ### Rebuilding the game
 
-See [the build notes](notes/BUILD611.md) for the source, save migration, media and test instructions.
+See [the build notes](notes/BUILD620.md) for the source, save migration, media and test instructions.

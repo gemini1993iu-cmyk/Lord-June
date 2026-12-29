@@ -216,7 +216,7 @@ static void deepHud(int i){
  if(menu==GATE_VOW){
   conversation(0,"June",choice?
    "June. My name's June. Now show me your face.":
-   g.moth?"You got the first two right. Dad always knocked the third one low, where I could reach.":
+   g.moth?"Too high. He always knocked the last one down here. So I could knock back.":
    "I know that cough. I heard it through the wall every winter. God help me, I nearly answered.",NULL,0,NULL);
   return;
  }

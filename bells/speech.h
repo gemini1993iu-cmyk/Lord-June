@@ -15,49 +15,7 @@ static int actorFace(int id){
 static int merchantFace(){
  return ((int[]){42,36,43,38,39,35,40,44,5,37})[storeId];
 }
-static void actor(int id,int mid,int top,int tall,int reverse,float light){
- Img a=faces[id];Crop p=framing[id];
- float scale=1000.f*tall/(p.extent*a.h),dx=(reverse?-1:1)/scale;
- float cy=a.h*.001f*p.y,cx=a.w*.001f*p.cx;
- for(int y=0;y<H;y++){
-  float v=cy+(y-top)/scale;
-  if(v<0||v>=a.h-1)continue;
-  int row=(int)v*a.w,ky=(v-(int)v)*256;
-  float s=light*(1.01f-.32f*smooth((y-290)/320.f));
-  for(int x=0;x<W;x++){
-   float u=cx+dx*(x-mid);
-   if(u<0||u>=a.w-1)continue;
-   int q=row+(int)u,kx=(u-(int)u)*256;
-   U *c=a.p+q;
-   if(!((c[0]|c[1]|c[a.w]|c[a.w+1])>>24))continue;
-   int alpha=((((c[0]>>24)*(256-kx)+(c[1]>>24)*kx)*(256-ky)+((c[a.w]>>24)*(256-kx)+(c[a.w+1]>>24)*kx)*ky)>>16);
-   U color=mix(mix(c[0],c[1],kx),mix(c[a.w],c[a.w+1],kx),ky);
-   if(!id||id==6)color=inks(color,id,light>.86f,u,v);
-   // Warm window light falls off toward the near shoulder.
-   float edge=1.f-.18f*smooth((x-650)/420.f);
-   U lit=tint(color,s*edge*1.08f,s*edge,s*.95f);
-   U *dst=&pix[y*W+x];*dst=mix(*dst,lit,alpha+1);
-  }
- }
-}
-static void composeShot(int npc,int reverse){
- // Only the lit world goes through the lens. Faces and type are drawn later.
- defocus();
- for(int y=0;y<H;y++)for(int x=0;x<W;x++){
-  int fade=clamp(212-48*(sq((x-W*.50f)/(W*.5f))+sq((y-H*.33f)/(H*.6f))),96,214);
-  pix[y*W+x]=mix(0x060a10,pix[y*W+x],fade);
- }
- if(npc&&reverse){
-  actor(0,392,47,451,0,1.07f);
-  actor(npc,1118,-52,843,1,.54f);
- }else if(npc){
-  actor(npc,382,npc==31?142:67,493,0,1.05f);
-  actor(0,1114,-42,725,1,.65f);
- }else actor(0,389,62,450,0,1.04f);
- fog(373,275,0x040508,239,0);
- fog(0,90,0x0b0b0f,98,1);
-
-}
+#include "performance.h"
 static void subtitle(int f,int x,int y,const char*s,U c){
  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)if(i||j)text(f,x+i,y+j,s,0x0b0705);
  text(f,x,y,s,c);

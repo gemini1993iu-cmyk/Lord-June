@@ -79,8 +79,8 @@ static Img morada,trainer,raider,tempered,mounts[72],icons[75],exhibit[20],relic
 static int foot,depthX,depthY,behind;
 static Img occlusion;
 static float bearing,received;
-static Img fonts[24],mantle,garb,people,steel,maps[42],masks[42];
-static byte *widths[24];
+static Img fonts[25],mantle,garb,people,steel,maps[42],masks[42];
+static byte *widths[25];
 static inline U mix(U a,U b,int k){
  U s=256-k;
  return ((((a&0xff00ff)*s+(b&0xff00ff)*k)>>8)&0xff00ff)|((((a&0xff00)*s+(b&0xff00)*k)>>8)&0xff00);
@@ -145,7 +145,7 @@ static void text(int f,int x,int y,const char*s,U c){
  int h=fonts[f].h/6;
  for(;*s&&*s!='\n';s++){
  int j=(int)*s-32;if((unsigned)j>=96)continue;
- if(j)sprite(fonts[f],x-3,y-h/2,h,h,(j%16)*h,(j/16)*h,h,h,0,c);
+ if(j)sprite(fonts[f],x-(f==24?9:3),y-h/2,h,h,(j%16)*h,(j/16)*h,h,h,0,c);
  x+=widths[f][j];}}
 static void center(int f,int x,int y,const char*s,U c){text(f,x-len(f,s)/2,y,s,c);}
 static void title(int f,int x,int y,const char*s,U c){center(f,x+2,y+3,s,0x180e20);center(f,x,y,s,c);}
@@ -275,7 +275,7 @@ static void init(){
 #endif
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
- for(int i=9;i<24;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
+ for(int i=9;i<25;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
  each(i,wardFrames){sprintf(b,"ward%03d.png",i);wardFrames[i]=load(b);}
  each(i,lots){sprintf(b,"good%03d.png",i);lots[i]=load(b);}
  each(i,coins){sprintf(b,"coin%d.png",i);coins[i]=load(b);}
@@ -337,7 +337,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.1.1",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.2.0",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -619,9 +619,9 @@ static Speech lines(int n){
  if(g.soulLaw==3)S(2,"My mother used to sing while she rowed. I sang her song out there tonight. This time it was my voice. Go find that calf.");
  if(g.mission==3)S(2,"East past the cattle shed, then north up the hill. Take care, June. The cave swallows sound.");
  if(g.news)S(2,"Have you found anything, June? I can barely hold these keys.");
- S(2,"June? Kirodu, chief of Mondu. Give me a moment. I can't stop my hands shaking.");
+ S(2,"June? Kirodu. I'll have the shed open in a... Damn it. Third key I've dropped.");
  case 601:S(2,"We blamed wolves. Then we found a wolf dead at the fence. It had chewed off its paw trying to get away.");
- case 602:S(2,"We locked the herd in. At dawn two were gone. My wife found me at the well, spitting up their hair.");
+ case 602:S(2,"I locked the herd in myself. Come dawn, two gone. See this between my teeth? Still pulling it out.");
  case 603:S(0,"Steady now, Kirodu.",g.witness?"Mara heard a voice below the ground.":g.tracks?"The hoofprints end inside the shed.":g.page==3?"There is a road beneath the well.":g.clue?"A man on the road heard a hollow cart.":g.byreKey?"I found Clover's key on the road.":"Tell me what you saw that night.","Get everyone together. I'll stay with you.","Let me speak with your people first.");
  case 604:S(2,"A voice? Then I heard it too. It called my name from the well. It was my mum. We buried her twenty years ago.");
  case 605:S(2,"The old cattle road! It runs beneath the hillside. My father shut it when I was a boy.");
@@ -829,7 +829,7 @@ static void update(){
  if(dialog){
  if(dialog==WARD_TALK){
   if(key[ESC]||(answering&&key[ACT]))closeTalk();
-  else if(key[ACT])answering=1;
+  else if(key[ACT]){answering=1;since=0;}
   return;
  }
  if(dialog>=READ_RELIC&&key[ESC]){closeTalk();return;}

@@ -28,7 +28,7 @@ static void huntTick(void){
  if(secondsInField>=1){secondsInField-=1;g.huntClock++;}
  if(!wilds(g.zone))return;
  if(g.zone==REACH&&!g.readBank&&g.x>=590&&g.x<=815){
-  g.readBank=1;say("A hand breaks the surface. It wears your father's ring.");
+  g.readBank=1;say("A fist breaks the water. A gold band swings from a black cord.");
   soundAt(145,.18,.42);
  }
  for(int j=0;j<4;j++){
