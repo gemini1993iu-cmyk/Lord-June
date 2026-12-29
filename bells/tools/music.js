@@ -251,7 +251,7 @@ async function stock(file){
   const local=Array.from($('base').files).find(f=>f.size===part.bytes);
   report('Checking the new artwork…');
   const source=local||await fetch(part.url,{signal:AbortSignal.timeout(90000)});
-  if(!local&&!source.ok)throw Error('The 6.2.0 game data is unavailable.');
+  if(!local&&!source.ok)throw Error('The 6.2.1 game data is unavailable.');
   blocks.push(await checked(new Uint8Array(await source.arrayBuffer()),part.sha256,part.bytes));
  }
  blocks.push(decode(info.data));

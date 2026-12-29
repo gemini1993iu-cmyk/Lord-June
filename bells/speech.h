@@ -8,12 +8,10 @@ static void bubbleRound(int x,int y,int w,int h,int rad,U c,int a){
 // uses an eye-level portrait. The near edge is the other side of the exchange.
 static int speechTop=648;
 static int actorFace(int id){
- if(id==104)return 41;
- if(id>=CHAMBERLAIN&&id<countof(obj))return 27+id-CHAMBERLAIN;
- return id>0&&id<27&&faces[id].p?id:0;
+ return human(id)?likeness[obj[id].who]:0;
 }
 static int merchantFace(){
- return ((int[]){42,36,43,38,39,35,40,44,5,37})[storeId];
+ return likeness[FIRST_SHOP+storeId];
 }
 #include "performance.h"
 static void subtitle(int f,int x,int y,const char*s,U c){
@@ -78,7 +76,7 @@ static void speech(){
  Speech s=lines(dialog);
  if(dialog==93){
   defocus();box(0,0,W,H,0x080b18,177);
-  actor(16,269,44,575,0,1.07);
+  actor(actorFace(16),269,44,575,0,1.07);
   plate(vellum,784,231,642);
   center(10,784,131,"By order of Veyran",0x742817);
   center(9,784,221,"Admit the bearer to the lower court.",0x381c10);
@@ -90,10 +88,10 @@ static void speech(){
   twoJunes(1,0);testimony("Perrin    /    The south quay",s.s,"E    Continue");return;
  }
  if(dialog==READ_PROOF&&g.jobs<15&&warrants[g.jobs].proof){proof();return;}
- int cast=human(speaker)?speaker:human(s.who)?s.who:0;
+ int cast=human(s.who)?s.who:human(speaker)?speaker:0;
  const char *who=s.who==0?"June":cast>=CHAMBERLAIN?obj[cast].label:cast?names[cast]:"June";
  if(dialog==818||dialog==819){
-  composeShot(18,dialog==819);
+  composeShot(actorFace(18),dialog==819);
   title(21,576,401,dialog==818?"Sister Linnet":"June",GOLD);
   title(23,576,449,dialog==818?s.s:"Play the prayer with the arrow keys or WASD.",CREAM);
   for(int i=0;i<4;i++){
@@ -122,6 +120,6 @@ static void feedConversation(){
  char b[3][84];const char *o[]={b[0],b[1],b[2],"Leave"};
  for(int i=0;i<3;i++)snprintf(b[i],sizeof b[i],"%s   -   1 copper   (own %d)",item(APPLE+i).name,g.feed[i]);
  const char *uses[]={"For horses, cattle, sheep and pigs","For cats and hounds","For hens and wild birds",""};
- conversation(g.zone==13?36:g.zone==10?38:40,"Feed merchant",answer,o,4,uses[choice]);
+ conversation(likeness[FIRST_VENDOR+feedStand],stands[feedStand].name,answer,o,4,uses[choice]);
  wallet(46,51,78,24);
 }

@@ -79,7 +79,7 @@ static void drawCounter(){
  int job=sheet==JOB,inn=sheet==OUTSIDE,street=sheet==PRODUCE,k=dialog-64;
  int n=sheet==HELLO?5:inn?3:2;
  char request[176],label[128];
- const char *host=street?streetName[k]:keepers[storeId].name;
+ const char *host=street?stands[k].name:keepers[storeId].name;
  const char *line=street?streetLine[k]:keepers[storeId].greeting;
  const char *first=keepers[storeId].service;
 
@@ -105,6 +105,6 @@ static void drawCounter(){
  const char *opts[]={first,n==2?"Decline":"Browse trade goods","Sell or return goods",g.parcel?"Discuss the parcel":"Ask for paid work","Leave"};
  if(inn){opts[1]=dialog==930?"Rose chamber   /   6 copper":"Pilgrim chamber   /   3 copper";opts[2]="Leave";}
  const char *item=job?goods[consignment()].name:NULL;
- conversation(street?((int[]){8,19,34})[k]:merchantFace(),host,line,opts,n,reply[0]?reply:item);
+ conversation(street?likeness[FIRST_VENDOR+k]:merchantFace(),host,line,opts,n,reply[0]?reply:item);
  wallet(46,51,78,24);
 }

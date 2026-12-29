@@ -11,9 +11,10 @@ with open(temp,'wb') as f:
   s=open(override if os.path.isfile(override) else file,'rb').read()
   f.write(struct.pack('24sI',name.encode(),len(s)));f.write(s);f.write(bytes(-len(s)%4))
  from zipfile import ZipFile
- for archive in ('pipeline/ward.zip','pipeline/undertow.zip','pipeline/echoes.zip'):
+ for archive in ('pipeline/ward.zip','pipeline/undertow.zip','pipeline/echoes.zip','pipeline/ensemble.zip'):
   with ZipFile(archive) as arc:
    for name in arc.namelist():
+    if name.startswith("ward") or name in {"face%d.png"%k for k in (68,69,70,71,72,73,74)}:continue
     if len(name.encode())>=24:raise ValueError(name)
     s=arc.read(name)
     f.write(struct.pack('24sI',name.encode(),len(s)));f.write(s);f.write(bytes(-len(s)%4))

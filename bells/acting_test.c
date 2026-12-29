@@ -3,34 +3,85 @@
 static void still(int number){
  fade=notice=headtime=0;draw();grab(number);
 }
-static unsigned faceSample(int mood,float t){
+static unsigned faceSample(int f,int mood,float t,int speaks){
  memset(pix,0,sizeof pix);
- perform(0,430,-117,824,0,1.04f,cueActor(0,mood,t,1));
+ perform(f,432,237,2,0,1.04f,cueActor(mood,t,speaks));
  unsigned hash=7;
- for(int y=142;y<370;y++)for(int x=382;x<572;x++)
+ for(int y=151;y<370;y++)for(int x=339;x<531;x++)
   hash=hash*31+pix[y*W+x];
  return hash;
+}
+static void registerCast(int *seen, int costume, int face){
+ Img painting=faces[face],walk=folk[costume];
+ assert(face>0&&face<countof(faces)&&painting.p&&!seen[face]++);
+ assert(walk.p&&walk.w==(costume<FIRST_WALKER?64:576)&&walk.h==256);
+ for(int d=0;d<4;d++)for(int step=0;step<walk.w/64;step++){
+  int body=0;
+  for(int y=0;y<64;y++)for(int x=0;x<64;x++)body+=(walk.p[(d*64+y)*walk.w+step*64+x]>>24)>128;
+  assert(body>=320);
+ }
+ for(int i=1;i<countof(faces);i++)if(seen[i]&&i!=face){
+  Img other=faces[i];
+  assert(other.w!=painting.w||other.h!=painting.h||memcmp(other.p,painting.p,4*painting.w*painting.h));
+ }
 }
 int main(void){
  init();dt=1.f/24;play(1);g.watch=1;
  int seen[countof(faces)]={0};
+ // A new wardrobe cannot accidentally give two people the same map
+ // silhouette and colours, even if the two use different portrait IDs.
+ each(i,folk)if(folk[i].p)for(int j=1;j<i;j++)if(folk[j].p){
+  int different=0;
+  for(int y=128;y<192;y++)
+   if(memcmp(folk[i].p+y*folk[i].w,folk[j].p+y*folk[j].w,64*sizeof(U)))different=1;
+  assert(different);
+ }
+ each(i,obj)if(human(i))registerCast(seen,obj[i].who,actorFace(i));
+ each(i,stands){
+  assert(stallOf(stands[i].id)==i);
+  registerCast(seen,FIRST_VENDOR+i,likeness[FIRST_VENDOR+i]);
+ }
+ each(i,keepers){
+  greet(37+i);assert(storeId==i);
+  registerCast(seen,FIRST_SHOP+i,merchantFace());
+ }
+ greet(0);
  each(i,ward){
-  int n=ward[i].face;
-  assert(n>0&&n<countof(faces)&&faces[n].p&&!seen[n]);seen[n]++;
+  registerCast(seen,FIRST_WALKER+i,likeness[FIRST_WALKER+i]);
   assert(villagers[i][0]<FEELINGS&&villagers[i][1]<FEELINGS);
+  for(int j=0;j<i;j++)assert(strcmp(ward[i].name,ward[j].name));
  }
- each(i,landmarks){
-  Features a=landmarks[i];
-  if(a.x)assert(a.x<faces[i].w&&a.y<faces[i].h);
-  if(a.r)assert(a.r<faces[i].w&&a.s<faces[i].h&&a.r>a.x);
-  if(a.w)assert(a.m+a.w<faces[i].w&&a.n<faces[i].h);
+ int n=0;
+ each(i,faces)if(faces[i].p){
+  assert(i==0||seen[i]);n++;
+  assert(anchor[i].x>0&&anchor[i].x<faces[i].w&&anchor[i].y>0&&anchor[i].y<faces[i].h);
+  // A long hold must never replace a pupil, jitter a lip or restart a blink.
+  assert(faceSample(i,LISTEN,3.34f,0)==faceSample(i,LISTEN,4.66f,0));
+  assert(faceSample(i,PLEA,1.13f,1)==faceSample(i,PLEA,5.71f,1));
  }
+ assert(n==86);
  unsigned samples[FEELINGS];
  for(int j=0;j<FEELINGS;j++){
-  samples[j]=faceSample(j,1);
+  samples[j]=faceSample(0,j,1,1);
   for(int k=0;k<j;k++)assert(samples[k]!=samples[j]);
  }
- assert(faceSample(LISTEN,3.34f)!=faceSample(LISTEN,3.75f));
+ assert(faceSample(0,LOSS,0,1)!=faceSample(0,LOSS,1,1));
+ g.leave=1;g.jobs=15;
+ each(i,stands){
+  int id=stands[i].id;NPC a=obj[id];
+  int end=i==2||i==5;
+  zone(a.z,id==65?538:a.x,a.y+(end?-24:id==65?-54:38),end||id==65?2:0);
+  assert(solid(stands[i].x,stands[i].y));
+  still(2850+2*i);
+  if(i>=3){tendOpen(id);assert(feedStand==i);}else talk(id);
+  still(2851+2*i);menu=0;closeTalk();
+ }
+ zone(5,266,237,1);still(2862);courtTalk(FREE_TALK,104);still(2863);closeTalk();
+ zone(8,259,347,0);still(2864);courtTalk(FREE_TALK,99);still(2865);closeTalk();
+ zone(13,370,291,0);still(2866);courtTalk(FREE_TALK,97);still(2867);closeTalk();
+ zone(0,310,309,2);greetWard(0);still(2868);closeTalk();
+ zone(17,320,237,0);talk(40);still(2869);closeTalk();
+ play(1);g.watch=1;
  zone(4,287,255,2);talk(90);since=.63;still(2550);
  next();since=1.1;still(2551);next();next();assert(!dialog);
  Save before=g;
@@ -65,5 +116,5 @@ int main(void){
   since=1.2;draw();if(i==19)grab(2562);
   closeTalk();
  }
- puts("PASS 42 distinct residents and replies, 48 journal reactions, 11 expressions, 3 ford decisions, recollection and speaker changes");
+ puts("PASS 85 distinct NPCs and steady faces, 42 residents and replies, 48 journal reactions, 11 poses, 3 ford decisions, recollection and speaker changes");
 }

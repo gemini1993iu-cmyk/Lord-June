@@ -10,12 +10,15 @@ static const struct {const char *name,*greeting,*service;} keepers[]={
  {"Bryn","The levy took the long spears. I've kept a few good blades back for folk who have to walk home alone.","Buy and equip arms"},
  {"Sorrel","The well has tasted of iron since the cattle went. I boil spring water for every draught. You can watch me.","Fill a cordial"},
  {"Cedric","I still find black grit in the iron from the hill. I'll strike a fresh billet for you. What shall I make?","Commission a weapon"},
- {"Iona","My sister dyes with onion skins. That shade of amber will outlast the rain. Mind the clasp.","Try the amber mantle"},
+ {"Iona","My sister sent this from the looms beyond the wood. Onion skins for the gold. Mind the clasp.","Try the amber mantle"},
  {"Nell","The drovers stopped coming a week ago. Plenty of stew left. If you hear hooves after dark, leave the shutters closed.","Order supper"},
  {"Corin","A broad shield catches on the rock down there. I carry a buckler myself. Take your time with the weight.","Buy and equip arms"}
 };
-static const char *streetName[]={"Fenn","Bess","Merel"};
-static const char *streetLine[]={"The storm shook half the orchard down. Pick a firm pear. It'll keep till the gate.","I cut the rind off for the watch. Shall I wrap a wedge in linen for you?","We used to press these for wine. With the road so quiet, I'll sell you a bunch."};
+static const char *streetLine[]={
+ "First pears of the year. Have the one with the crooked stalk. I kept it for you.",
+ "Bess cuts the rind off for the watch. Shall I wrap a wedge in linen for you?",
+ "My first harvest since I came home from the levy. Try one, June. Still taste the frost?"
+};
 static void greet(int id){
  sheet=id>=930&&id<=931?OUTSIDE:id>=64&&id<=66?PRODUCE:HELLO;
  storeId=sheet==OUTSIDE?(id==930?3:8):id>=37&&id<=46?id-37:0;

@@ -1,17 +1,20 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 // Portraits are generic unit paintings. The ink and cloth palette are applied at draw time.
-static Img faces[75],scenery[9],mindscapes[12];
+static Img faces[110],scenery[9],mindscapes[12];
 static void loadPortraits(void){
  char name[32];
  each(i,mindscapes){sprintf(name,"echo%d.jpg",i);mindscapes[i]=load(name);}
  each(i,scenery){sprintf(name,"view%d.jpg",i);scenery[i]=load(name);}
- each(i,faces)if(i<=8||i>=16){
-  sprintf(name,"face%d.png",i);
-  faces[i]=load(name);
+ faces[0]=load("face0.png");
+ each(i,likeness)if(likeness[i]){
+  int f=likeness[i];
+  sprintf(name,"face%d.png",f);
+  if(f>=countof(faces)||faces[f].p)exit(7);
+  faces[f]=load(name);
  }
 }
 typedef struct {int cx,y,extent;} Crop;
-static const Crop framing[]={
+static const Crop framing[countof(faces)]={
  {481,50,566},{390,8,858},{462,0,682},{478,6,722},{454,20,666},
  {430,12,714},{486,0,696},{443,0,668},{440,0,691},
  [16]={539,0,653},{468,0,746},{423,0,740},{401,0,659},{362,128,727},

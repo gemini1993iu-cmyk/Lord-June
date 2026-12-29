@@ -70,7 +70,6 @@ static Img gearCut(Img a){
 static Img worn[75];
 static void loadPrints(void);
 #include "goods.h"
-static Img wardFrames[840];
 static Img lots[countof(goods)],coins[3];
 #include "life.h"
 static Img animals[countof(life)];
@@ -276,7 +275,6 @@ static void init(){
  char b[64];for(int i=0;i<7;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
 
  for(int i=9;i<25;i++){sprintf(b,"font%d.png",i);fonts[i]=load(b);sprintf(b,"font%d.dat",i);widths[i]=get(b)->data;}
- each(i,wardFrames){sprintf(b,"ward%03d.png",i);wardFrames[i]=load(b);}
  each(i,lots){sprintf(b,"good%03d.png",i);lots[i]=load(b);}
  each(i,coins){sprintf(b,"coin%d.png",i);coins[i]=load(b);}
  each(i,relic){sprintf(b,"relic%d.png",i);relic[i]=load(b);}
@@ -337,7 +335,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.2.0",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.2.1",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -473,6 +471,16 @@ static const char *encounter[]={
  "A muddy snout roots up a pear core.",
  "Cool water runs east beneath the mill. A trout slips under the lilies."
 };
+// The price prompt belongs to the goods. Keep the attendant's shoes
+// on the floor behind them, even when the player approaches from the side.
+enum {FIRST_VENDOR=9};
+static const struct {int id,x,y;const char *name;} stands[]={
+ {64,463,173,"Fenn"},{65,603,215,"Ludas"},{66,858,781,"Merel"},
+ {82,89,176,"Arven"},{83,697,171,"Kelvan"},{84,173,781,"Dasro"}
+};
+static int stallOf(int i){
+ return i>=64&&i<=66?i-64:i>=82&&i<=84?i-79:-1;
+}
 static int human(int i){return (i>0&&i<=8)||(i>=16&&i<=26)||(i>=CHAMBERLAIN&&i<countof(obj));}
 #include "market.h"
 #include "purse.h"
@@ -534,6 +542,8 @@ static int nearest(){
   if(fabsf(g.x-a.x)>56||g.y>286)continue;
   d-=16;
  }
+ int k=stallOf(i);
+ if(k>=0)d=lo(d,dist(g.x,g.y,stands[k].x,stands[k].y));
  if(petAt(i)>=0)d+=14;
  if(human(i)&&d<=55)d-=9;
  if(d<best){best=d;win=i;}}
@@ -711,6 +721,7 @@ static int solid(float x,float y){
  for(int j=(int)y-4;j<=(int)y+4;j+=2)
  for(int i=(int)x-8;i<=(int)x+8;i+=2)if((m.p[j*m.w+i]&255)==255)return 1;
  for(int i=1;i<(int)countof(obj);i++)if(human(i)&&visible(i)&&sq((x-obj[i].x)/20)+sq((y-obj[i].y)/14)<1&&(!duel||i!=TOLL))return 1;
+ each(k,stands)if(visible(stands[k].id)&&sq((x-stands[k].x)/18)+sq((y-stands[k].y)/11)<1)return 1;
  if(duel&&(dist(x,y,botx,boty)<21||x<760||x>1182))return 1;
  if(!underground(g.zone)&&animalBlocks(x,y))return 1;
  return 0;
@@ -908,12 +919,13 @@ static int Y(float y){return 2*((int)y-camy);}
 static void body(int id,int x,int y,int d,int index,int hurt){
  if(x< -128||x>rw+128||y< -70||y>rh+186)return;
  int fightingNpc=(!id&&(duel||g.guard==1))||(id==6&&duel)||(id==3&&g.guard==1);
+ if(id&&!fightingNpc)index=0;
  int stride=index<2?index:index<10?(int[]){0,1,2,1,0,-1,-2,-1}[index-2]:0;
  int armY=y-38+(index<2?index:abs(stride));
  // Right hand changes sides across the back. Side views put the far arm behind the torso.
  int right=d==0?1:d==2?-1:d==1?-1:1;
- int held=id==38||id==40||id==42?19:id==1?14:id==2?21:id==3?16:id==5?12:id==6?18:id==7?19:id==8?20:id==17?13:id==18?15:id==20?28:id==22?27:id==23?17:!id?heldArt():-1;
- int shield=!id?shieldArt():id==40||id==42?24:id==7?24:id==22?23:id==3?26:id==23?25:-1;
+ int held=id==38?17:id==40?19:id==42?16:id==1?14:id==2?17:id==3?16:id==5?12:id==6?21:id==7?19:id==8?20:id==17?13:id==18||id==43?15:id==20?28:id==22?27:id==23?17:!id?heldArt():-1;
+ int shield=!id?shieldArt():id==40||id==42||id==38?24:id==7?24:id==22?23:id==3?26:id==23?25:-1;
  if(rw!=256)oval(x,y-5,32,9,0x101729,86);
  int side=d&1;
  int drawing=!id&&rw!=168&&(duel||wilds(g.zone)||underground(g.zone))&&shooting&&blade>0;
@@ -926,10 +938,10 @@ static void body(int id,int x,int y,int d,int index,int hurt){
  for(int front=0;front<2;front++){
   if(front){
    if(!id)dressed(x,y,d,index,hurt);
-   else if(id==6){
+   else if(id==6&&duel){
     int row=(id?8:0)+index/10;
     sprite(people,x-128,y-186,256,256,index%10*128,128*(4*row+d),128,128,0,hurt?0xffdfbc:0);
-   }else sprite(folk[id],x-64,y-122,128,128,(index%2)*64,d*64,64,64,0,0);
+   }else sprite(folk[id],x-64,y-122,128,128,0,d*64,64,64,0,0);
 
   }
   if(!id&&front&&fitted(CHARM)&&d==2&&index<10){
@@ -1018,7 +1030,9 @@ static void person(int id){
  figure(0,X(g.x),Y(g.y),g.face,step,inv>1.12);
  return;}
  NPC a=obj[id];
- int d=a.dir,index=((int)(clockgame*1.19+id*.36f))%2;
+ int vendor=stallOf(id);
+ if(vendor>=0){a.x=stands[vendor].x;a.y=stands[vendor].y;a.dir=2;a.who=FIRST_VENDOR+vendor;}
+ int d=a.dir,index=0;
  if(dist(a.x,a.y,g.x,g.y)<81&&id!=KING)d=direction(g.x-a.x,g.y-a.y);
  if(id==TOLL&&(duel||won||dialog==706||(dialog>=708&&dialog<=711))){
  d=botdir;a.x=botx;a.y=boty;
@@ -1028,7 +1042,6 @@ static void person(int id){
  if(id==GUARD&&g.guard==1)index=flash>.10?12:warning>0?10+(warning<.33):0;
  if(id==GUARD&&guardtime>0){index=2+((int)(clockgame*9)%8);d=3;}
  int nx=X(a.x),ny=Y(a.y);
- if(id==CHIEF&&(fmodf(clockgame,3.83)<.46||dialog==CHIEF))nx+=2*roundf(sinf(clockgame*38));
  figure(a.who,nx,ny,d,index,id==TOLL&&duel&&flash>.11&&stagger>0);
 }
 static void sky(int z){
@@ -1137,6 +1150,7 @@ static float standingY(int id){
  if(!id)return g.y;
  if(id>=(int)countof(obj))return townsfolk[id-countof(obj)].y;
  if(id<0)return life[-id-1][2];
+ int k=stallOf(id);if(k>=0)return stands[k].y;
  if(id==TOLL&&(duel||won||dialog==706||(dialog>=708&&dialog<=711)))return boty;
  return obj[id].y;
 }
@@ -1145,7 +1159,7 @@ static void drawCast(int z){
  each(i,rounds)if(rounds[i].z==z)order[n++]=countof(obj)+i;
  order[n++]=0;
  each(i,life)if(life[i][0]==z)order[n++]=-1-i;
- for(int i=1;i<countof(obj);i++)if(human(i)&&visible(i))order[n++]=i;
+ for(int i=1;i<countof(obj);i++)if((human(i)||stallOf(i)>=0)&&visible(i))order[n++]=i;
  for(int i=1;i<n;i++){
   int id=order[i],j=i;
   while(j&&standingY(order[j-1])>standingY(id)){order[j]=order[j-1];j--;}
@@ -1158,7 +1172,9 @@ static void drawCast(int z){
    int x=X(w.x),y=Y(w.y);
    if(x>-65&&x<rw+65&&y>=0&&y-128<rh){
     foot=w.y;oval(x,y-5,30,8,INK,78);
-    sprite(wardFrames[20*n+w.cell],x-64,y-122,128,128,0,0,64,64,0,0);foot=0;
+    int d=w.cell<4?w.cell:rounds[n].dx?(w.cell<12?1:3):(w.cell<12?0:2);
+    int step=w.cell<4?0:1+(w.cell-4)%8;
+    sprite(folk[FIRST_WALKER+n],x-64,y-122,128,128,step*64,d*64,64,64,0,0);foot=0;
    }
    continue;
   }
@@ -1197,7 +1213,7 @@ static void world(){
  }
  if(z>=14&&z<24){
   int u=X(z<19?320:287);int baseline=(int[]){182,174,179,188,182,202,185,180,183,170}[z-14];foot=baseline;
-  sprite(folk[z+13],u-64,Y(baseline)-122,128,128,64*((int)(clockgame*1.1)%2),128,64,64,0,0);
+  sprite(folk[FIRST_SHOP+z-14],u-64,Y(baseline)-122,128,128,0,128,64,64,0,0);
   foot=0;
  }
  if(z==10){

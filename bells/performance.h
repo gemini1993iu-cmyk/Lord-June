@@ -1,173 +1,133 @@
-// Registration in the *packed* paintings, before framing or reflection.
-// Two pupils, lip centre, lip half-width, lip rise to the right. Zero means
-// obscured, never paint eyes through a visor or teeth through a scarf.
-typedef struct {int x,y,r,s,m,n,w,slope;} Features;
-static const Features landmarks[]={
- [0]={201,117,228,119,206,147,11,1}, [1]={188,157,208,156,199,187,9,-1},
- [2]={180,67,215,69,203,103,13,0}, [3]={187,112,211,115,198,142,10,0},
- [4]={171,73,198,76,184,104,10,-1}, [5]={198,59,217,56,203,90,10,1},
- [6]={211,64,230,65,226,98,11,0}, [7]={147,86,170,87,158,111,8,0},
- [8]={160,102,192,102,176,141,12,0},
- [16]={237,77,256,78,241,107,9,-1}, [17]={236,114,263,116,250,144,11,0},
- [18]={230,152,256,150,242,185,11,0}, [19]={218,93,237,95,226,122,9,1},
- [20]={159,113,191,118}, [21]={176,70,195,70,185,101,10,-1},
- [22]={217,103,235,99,229,127,7,-1}, [23]={223,82,246,80,237,119,9,-2},
- [24]={203,77,226,88,202,107,10,4}, [25]={144,86,164,82,161,112,10,-3},
- [26]={176,94,198,93,186,125,10,0}, [27]={140,76,161,75,151,98,11,0},
- [28]={0,0,0,0,232,103,8,1}, [29]={196,67,223,67,207,93,10,0},
- [31]={199,150,215,146,204,179,8,1}, [33]={211,92,239,89,224,121,12,0},
- [34]={274,71,299,77}, [35]={171,64,191,65,175,92,9,0},
- [36]={133,103,159,106,142,134,10,0}, [37]={222,86,241,87,225,114,8,0},
- [38]={137,70,157,69,149,97,10,-1}, [39]={202,104,226,108,211,132,8,0},
- [40]={221,85,246,96},[41]={194,97,215,100,211,130,8,-2},
- [42]={160,105,188,105,177,137,12,0},[43]={185,96,210,99,195,136,11,1},
- [44]={136,127,0,0,130,156,7,1},[46]={148,52,165,51},
- [47]={203,73,223,76,208,97,9,1},[48]={118,85,137,85,126,113,9,0},
- [49]={156,76,180,76,166,105,9,0},[50]={125,75,138,73,135,99,7,0},
- [51]={137,52,156,52,144,75,9,0},[52]={122,79,0,0,123,102,6,1},
- [53]={147,76,161,74,157,100,7,0},[56]={95,132,0,0,109,151,7,0},
- [57]={140,55,156,55},[58]={168,43,183,46},
- [59]={152,139,180,144,161,172,11,2},[60]={169,124,195,125},
- [61]={156,104,184,106,171,136,10,1},[62]={153,114,182,114,169,147,11,0},
- [64]={204,77,226,78,215,106,11,0},[65]={402,134,422,137,407,161,10,2},
- [66]={261,84,0,0,270,116,7,2},[67]={132,97,164,97,144,127,11,1},
- [68]={182,92,213,90,199,124,12,0},[69]={229,117,263,117,244,155,12,0},
- [70]={181,68,202,75},
- [71]={258,67,0,0,261,97,9,0},[72]={198,75,227,81,208,119,11,3},
- [73]={203,61,233,62,219,95,10,0},[74]={164,155,189,159,173,192,9,0}
+// The nose bridge or visor centre is the camera anchor. Facing is recorded
+// on the source painting. Expressions are lit and posed as a single piece.
+typedef struct {int x,y,left;} Anchor;
+static const Anchor anchor[countof(faces)]={
+ [37]={232,86,0},[57]={148,55,0},[96]={160,131,0},[98]={161,124,0},
+ [106]={184,133,0},[108]={169,117,0},
+ [0]={214,118,0},
+ [1]={198,156,0},
+ [2]={197,68,0},
+ [3]={199,113,0},
+ [4]={184,74,0},
+ [5]={207,57,0},
+ [6]={220,64,0},
+ [7]={158,86,0},
+ [8]={176,102,0},
+ [16]={246,77,0},
+ [17]={249,115,0},
+ [18]={243,151,0},
+ [19]={227,94,0},
+ [20]={175,115,0},
+ [21]={185,70,0},
+ [22]={226,101,0},
+ [23]={234,81,0},
+ [24]={214,82,0},
+ [25]={154,84,0},
+ [26]={187,93,1},
+ [27]={150,75,0},
+ [28]={230,86,0},
+ [29]={209,67,0},
+ [30]={209,135,0},
+ [31]={207,148,0},
+ [32]={217,91,0},
+ [33]={225,90,1},
+ [34]={286,74,0},
+ [35]={181,64,0},
+ [36]={146,104,1},
+ [38]={147,69,0},
+ [42]={174,105,0},
+ [43]={197,97,0},
+ [44]={136,127,0},
+ [45]={104,118,0},
+ [46]={156,51,0},
+ [47]={213,74,0},
+ [48]={127,85,0},
+ [49]={168,76,0},
+ [50]={131,74,0},
+ [51]={146,52,0},
+ [53]={154,75,0},
+ [54]={133,89,0},
+ [55]={135,39,0},
+ [56]={95,132,0},
+ [58]={175,44,1},
+ [59]={166,141,0},
+ [60]={182,124,0},
+ [61]={170,105,0},
+ [62]={167,114,1},
+ [63]={184,90,0},
+ [64]={215,77,1},
+ [65]={393,94,0},
+ [66]={261,84,0},
+ [67]={148,97,1},
+ [75]={180,140,0},
+ [77]={122,140,1},
+ [79]={148,132,0},
+ [80]={104,132,1},
+ [81]={210,142,0},
+ [83]={192,140,0},
+ [84]={184,152,0},
+ [86]={154,104,1},
+ [87]={158,88,1},
+ [88]={164,98,0},
+ [89]={122,92,1},
+ [90]={186,138,0},
+ [91]={162,140,0},
+ [92]={168,140,1},
+ [93]={164,164,0},
+ [94]={156,118,1},
+ [95]={166,106,1},
+ [99]={162,116,0},
+ [100]={156,152,1},
+ [102]={158,136,1},
+ [103]={158,116,0},
+ [104]={158,124,1},
+ [105]={108,122,1},
+ [107]={162,112,1},
+ [109]={162,132,1},
 };
-_Static_assert(countof(landmarks)==countof(faces)&&countof(framing)==countof(faces),"Register every painting");
 enum Feeling {LISTEN,STEEL,FLINCH,LOSS,TENDER,FURY,SHAME,FEAR,RELIEF,DOUBT,PLEA,FEELINGS};
-// Eyelid aperture, inside/outside brow lift, corner lift, parted lips,
-// pitch, gaze, warmth. Negative aperture lets the lid shut fully.
-typedef struct {float eye,in,out,smile,jaw,angle,look,heat;} Pose;
-static const Pose playing[]={
- { .59, 1,  0,  .1, .1,-.01, .5,0},
- { .35,-1,1.3, -.7, .1,-.06,1.2,0},
- {1.01, 5,3.4,-1.2,2.9,-.10, .7,-.1},
- {-.15, 5,-1,-2.3, .4, .16,-.8,-.12},
- { .46, 3, .3, 2.4, .2, .08, .2,.08},
- { .47,-2,  2,-1.7,2.5, .04,1.6,.14},
- { .06, 2,  0,-1.3, .1, .19,-1.3,-.06},
- {1.02, 5,  2,-1.9,1.7,-.04, -.5,-.12},
- { .18,2.5, 1, 3.4, .6,-.08, .3,.07},
- { .48,1.8, 3,-.2, .1,-.07,  1,0},
- { .74, 5,-.7,-1.6,1.4,-.09, .9,-.04}
+
+// Pitch in radians, colour temperature and a small vertical settling motion.
+// A held line is a still painting. No feature-specific deformation, talking
+// loop, random gaze, generated eyeballs or blinks painted across a helmet.
+typedef struct {float angle,heat,drop;} Pose;
+static const Pose playing[FEELINGS]={
+ [LISTEN]={0,0,0}, [STEEL]={-.025f,0,-3}, [FLINCH]={-.046f,-.078f,-9},
+ [LOSS]={.069f,-.102f,14}, [TENDER]={.028f,.075f,5}, [FURY]={.022f,.12f,-6},
+ [SHAME]={.083f,-.055f,17}, [FEAR]={-.019f,-.119f,-5}, [RELIEF]={-.032f,.064f,8},
+ [DOUBT]={-.042f,-.012f,1}, [PLEA]={-.036f,-.039f,-4}
 };
-typedef struct {Pose p;float t,blink,breath;int feeling;} Acting;
-static Acting cueActor(int id,int feeling,float t,int speaking){
+static Pose cueActor(int feeling,float t,int speaking){
  Pose p=playing[feeling];
- float breath=sinf(t*(feeling==FEAR?4.1f:2.5f)+id);
- float through=smooth((t-.04f)/.51f);
- // A brief inhale, then speech with a few rests. Hold the expression
- // when the line has finished. The listener never mouths the words.
- float syllable=.5f+.5f*sinf(22*t+1.3f*sinf(7.3f*t));
- float phrase=speaking?smooth(t/.2f)*(1-smooth((t-2.35f)/.55f)):0;
- p.jaw+=phrase*syllable*(.7f+.7f*sinf(5*t))*(feeling==LOSS?.4f:1.1f);
- p.angle*=.68f+.32f*through;
- // Catch a breath before a confession, then look down. Recognition
- // works the other way round. Keep each reaction visible from frame one.
- if(feeling==LOSS||feeling==SHAME){
-  p.eye+=.52f*(1-smooth(t/.84f));
-  p.angle-=.055f*(1-smooth(t/.84f));
- }else if(feeling==FLINCH||feeling==FEAR){
-  p.eye-=.24f*(1-through);
-  p.jaw*=.72f+.28f*through;
-  p.in+=.68f*sinf(3*lo(t,1.04f));
- }else if(feeling==TENDER||feeling==RELIEF)p.smile*=.56f+.44f*through;
- else p.eye+=.14f*(1-through);
- p.look+=.67f*(1-smooth(fabsf(t-1.38f)/.35f));
- float blink=1-smooth(fabsf(fmodf(t+id*.73f,4.13f)-3.34f)/.116f);
- return (Acting){p,t,blink,breath,feeling};
+ float span=feeling==FLINCH?.22f:feeling==SHAME||feeling==LOSS?.88f:.48f;
+ float beat=smooth((t-(speaking?0:.12f))/span);
+ p.angle*=speaking?.54f+.46f*beat:.36f+.18f*beat;
+ p.drop*=beat*(speaking?1:.4f);
+ return p;
 }
-// Draw the visible part of the eye under June's painted, lowered lashes.
-// The lids occlude the iris and catchlight, including during a blink.
-static U juneEye(U skin,float x,float y,float width,float open,float gaze){
- float h=x/width;
- y-=.33f*h;
- if(fabsf(h)>1.06f)return skin;
- float cap=hi(0,1-h*h),top=-open*4.6f*cap,bottom=.65f*cap;
- float a=smooth((1.06f-fabsf(h))*6);
- float edge=smooth((y-top+.55f)*1.6f)*smooth((bottom-y+.42f)*1.8f);
- float q=sq(x-gaze-.64f)+sq(y+1.45f);
- U white=mix(0x624039,0xead6be,171*smooth((y-top)/1.8f));
- U iris=mix(0x17222b,0x668282,222*smooth((y+3.4f)/3));
- iris=mix(iris,0x110f15,241*(1-smooth((q-1)/2.1f)));
- U c=mix(white,iris,256*(1-smooth((q-7.3f)/5)));
- c=mix(c,0xfff4d3,174*(1-smooth((sq(x-gaze+.42f)+sq(y+2.45f))/1.4f)));
- c=mix(skin,c,edge*256);
- c=mix(c,0x2c1819,222*(1-smooth(fabsf(y-top+.25f)/1.7f)));
- return mix(skin,c,256*a*smooth(open*5));
-}
-static float feather(float x){return smooth(1-fabsf(x));}
-static void perform(int id,int mid,int top,int tall,int reverse,float light,Acting act){
- Img a=faces[id];Crop frame=framing[id];Features f=landmarks[id];Pose p=act.p;
- float scale=1000.f*tall/(frame.extent*a.h),sign=reverse?-1:1;
- float cy=a.h*.001f*frame.y,cx=a.w*.001f*frame.cx;
- // Tilt round the neck, easing out at the shoulders. Props stay planted.
- float anchor=f.y?f.y:cy+.24f*a.h;
- float aperture=hi(0,p.eye)*(1-act.blink);
- float width=id==0?1:clamp(f.r?(f.r-f.x)/26.f:f.w/10.f,.68f,1.2f);
- int keyLight=light>.88f;
- float inv=sign/scale;
+static void perform(int id,int x0,int y0,float scale,int reverse,float light,Pose p){
+ Img a=faces[id];Anchor f=anchor[id];
+ float co=cosf(p.angle)/scale,si=sinf(p.angle)/scale;
+ float dx=reverse?-co:co,dy=reverse?si:-si;
+ // Rotate and sample the whole original painting only once. All facial
+ // features stay in their painted positions, including in reverse shots.
  for(int y=0;y<H;y++){
-  float base=cy+(y-top+act.breath*1.25f)/scale;
-  float tilt=p.angle*(1-smooth((base-anchor-22)/68));
-  float start=cx-mid*inv+(base-anchor-19)*tilt;
-  float s=light*(1.01f-.32f*smooth((y-290)/320.f));
-  if(base<-50||base>a.h+50)continue;
-  int first=hi(0,mid-(reverse?a.w-cx+42:cx+42)*scale);
-  int last=lo(W,mid+(reverse?cx+42:a.w-cx+42)*scale);
-  for(int x=first;x<last;x++){
-   float u=start+inv*x,v=base-tilt*(u-cx),vy=v;
-   if(u<0||u>=a.w-1)continue;
-   float ex=0,ey=0,mx=0,my=0,lip=0,open=0;
-   int eye=0;
-   if(f.y && fabsf(v-f.y)<31 && u>f.x-26 && u<(f.r?f.r:f.x)+26){
-    eye=f.r&&u>(f.x+f.r)*.5f?2:1;
-    ex=(u-(eye==1?f.x:f.r))/width;
-    ey=(v-(eye==1?f.y:f.s))/width;
-    float inner=clamp(.5f+ex*(eye==1?1:-1)*.043f,0,1);
-    float lift=p.in*inner+p.out*(1-inner);
-    if(act.feeling==DOUBT)lift+=eye==1?2:-2;
-    float sx=feather(ex/19);
-    vy+=lift*width*feather((ey+9+lift*.6f)/10.5f)*sx;
-    if(id&&fabsf(ey)<5){
-     float pin=1-smooth((fabsf(ex)-4)/6);
-     vy+=clamp((.57f-aperture)*1.7f,-.38f,1.5f)*ey*feather(ey/5)*pin;
-     u-=p.look*.54f*feather(ex/7)*feather(ey/4);
-    }
-   }
-   if(f.w&&fabsf(v-f.n)<21&&fabsf(u-f.m)<2*f.w){
-    mx=(u-f.m)/f.w;my=v-f.n-mx*f.slope;
-    lip=p.smile*width*clamp(fabsf(mx)*1.35f,0,1)*feather((fabsf(mx)-.8f)/1.08f);
-    open=p.jaw*width*hi(0,1-mx*mx);
-    vy+=(lip-open*smooth((my+lip+.8f)/(open+1.5f)))*feather(my/16);
-   }
-   if(vy<0||vy>=a.h-1||u<0||u>=a.w-1)continue;
-   int q=(int)vy*a.w+(int)u,kx=(u-(int)u)*256,ky=(vy-(int)vy)*256;
+  float ry=y-y0-p.drop;
+  float u0=f.x+ry*si-x0*dx,v0=f.y+ry*co-x0*dy;
+  float s=light*(1.01f-.31f*smooth((y-290)/320.f));
+  for(int x=0;x<W;x++){
+   float u=u0+x*dx,v=v0+x*dy;
+   if(u<0||u>=a.w-1||v<0||v>=a.h-1)continue;
+   int q=(int)v*a.w+(int)u,kx=(u-(int)u)*256,ky=(v-(int)v)*256;
    U *c=a.p+q;
    if(!((c[0]|c[1]|c[a.w]|c[a.w+1])>>24))continue;
    int alpha=((((c[0]>>24)*(256-kx)+(c[1]>>24)*kx)*(256-ky)+((c[a.w]>>24)*(256-kx)+(c[a.w+1]>>24)*kx)*ky)>>16);
    U color=mix(mix(c[0],c[1],kx),mix(c[a.w],c[a.w+1],kx),ky);
-   if(!id||id==6)color=inks(color,id,keyLight,u,vy);
-   if(eye){
-    if(!id)color=juneEye(color,ex,ey,eye==1?7.2f:5.35f,aperture,p.look);
-    else if(act.blink>.01f||p.eye<0)
-     color=mix(color,0x493132,172*hi(act.blink,p.eye<0?.82:0)*feather(ex/9)*feather(ey/2.75f));
-    if(!id&&eye==1&&act.feeling==LOSS&&menu==REFLECT&&(recall==0||recall==13||recall==44)){
-     float drop=clamp((act.t-.4f)*12,0,22),trail=ex+3-.05f*ey;
-     if(ey>=1&&ey<=drop+1){
-      color=mix(color,0x794c40,82*feather(trail/1.9f));
-      color=mix(color,0xffefce,(64+156*feather((ey-drop)/1.3f))*feather((trail+.5f)/.92f));
-     }
-    }
-   }
-   if(open>.35f&&fabsf(my+lip-open*.5f)<open*.5f+.6f){
-    float d=my+lip;
-    U inside=act.feeling==FURY&&d<1.15f?0xd7b492:mix(0x1b0e15,0x703336,147*smooth(d/open));
-    color=mix(color,inside,229*smooth(d+.4f)*smooth(open-d+.38f));
-   }
+   if(!id||id==6)color=inks(color,id,light>.88f,u,v);
+   // Let the edges of short busts vanish into the unlit foreground.
+   float border=lo(u,a.w-1-u)*scale;
+   if(border<55)alpha*=smooth(border/55);
+   if((a.h-v)*scale<145)alpha*=smooth((a.h-v)*scale/145.f);
    float edge=1.f-.18f*smooth((x-650)/420.f);
    U lit=tint(color,s*edge*(1.08f+p.heat),s*edge,s*(.95f-p.heat));
    U *dst=&pix[y*W+x];*dst=mix(*dst,lit,alpha+1);
@@ -258,22 +218,23 @@ static void actor(int id,int mid,int top,int tall,int reverse,float light){
   if(menu==5)emotion=readingId==47?(g.soulLaw==3?TENDER:LOSS):FEAR;
   if(g.finished)emotion=g.finished==2?FEAR:g.soulLaw==3?RELIEF:LOSS;
  }
- perform(id,mid,top,tall,reverse,light,cueActor(id,emotion,stageTime(),id==16));
+ Crop c=framing[id];Img a=faces[id];Anchor f=anchor[id];
+ float scale=1000.f*tall/(c.extent*a.h);
+ perform(id,mid+(reverse?-1:1)*(f.x-c.cx*.001f*a.w)*scale,
+   top+(f.y-c.y*.001f*a.h)*scale,scale,reverse,light,cueActor(emotion,stageTime(),id==16));
 }
-// Tighten to the eyes on a shock. The eyes stay inside the frame even for
-// tall headgear. Keep the two characters on opposite sides of the axis.
 static void playerShot(int id,int x,int eyes,int size,int left,int speaks,int mood,float light){
- Crop f=framing[id];Img im=faces[id];Features a=landmarks[id];
- float t=stageTime(),scale=1000.f*size/(f.extent*im.h);
- int flip=left^(id==26||id==33||id==36||id==39||id==40||id==49||id==52||id==68||id==69);
- float eye=a.y?a.y:im.h*(f.y+f.extent*.32f)*.001f;
- float cx=a.r?.5f*(a.x+a.r):a.x?a.x:im.w*f.cx*.001f;
- int mid=x-(flip?-1:1)*(cx-im.w*f.cx*.001f)*scale;
- int top=eyes-(eye-im.h*.001f*f.y)*scale;
- // Inward tilt is relative to the other speaker, not the texture origin.
- Acting act=cueActor(id,mood,t,speaks);
- if(flip!=left)act.p.angle*=-1;
- perform(id,mid,top,size,flip,light,act);
+ Anchor f=anchor[id];Img a=faces[id];
+ float scale=id>=75?clamp(1.95f+(size-530)*.0018f,1.78f,2.46f):1000.f*size/(framing[id].extent*a.h);
+ // Leave room for the top of the head, particularly on square busts.
+ if(id>=75){
+  int hairline=(id==100||id==93)?15:id==84?21:29;
+  scale=lo(scale,(eyes-4.f)/hi(35,f.y-hairline));
+ }
+ if(id==45)scale=lo(scale,3.16f);
+ Pose act=cueActor(mood,stageTime(),speaks);
+ if(f.left)act.angle*=-1;
+ perform(id,x,eyes,scale,left^f.left,light,act);
 }
 static int memoryView(void){
  if(menu!=REFLECT||recall<0)return -1;
@@ -308,6 +269,15 @@ static void composeShot(int npc,int reverse){
  // Some witnesses won't meet his eyes. Others speak in confidence or
  // stand at arm's length. Keep the reverse shot on the same axis.
  int alone=0,paired=0;
+ // A seller addresses the customer across the counter. Keep the right
+ // half of the frame clear for stock, orders and prices.
+ if(atCounter()||trading()||menu==4||(dialog>=37&&dialog<=46)){
+  alone=1;centerX=341;close=610;
+ }else if(!reverse&&npc&&(dialog==FREE_TALK||dialog==WEIGH_PROOF||dialog==OFFER_WORK)){
+  if(npc==27||npc==84||npc==95||npc==30||npc==29||npc==33){
+   alone=1;centerX=390;close=621;
+  }else {paired=1;centerX=335;close=554;}
+ }
  if(dialog==WARD_TALK){
   switch(visitor){
   case 5:case 7:case 13:case 19:case 21:case 24:case 26:case 29:case 33:case 36:case 40:
@@ -318,6 +288,8 @@ static void composeShot(int npc,int reverse){
   if(alone){centerX=470;close=729;}
   if(paired){centerX=reverse?813:318;close=530;}
   if(!reverse&&(npc==65||npc==63))close=517;
+  if(!reverse&&npc==45){alone=1;centerX=395;close=605;}
+  if(!reverse&&npc==55){alone=1;centerX=351;}
  }
  if(dialog==604||dialog==402||dialog==703||dialog==101||
    (dialog==KING&&g.soulLaw==1)){
@@ -325,6 +297,9 @@ static void composeShot(int npc,int reverse){
  }
  if(dialog==102||dialog==603||dialog==701)centerX=642;
  int eyeY=a==SHAME||a==LOSS?253:focus?221:204;
+ if(!reverse&&npc==45)eyeY=238;
+ if(!reverse&&npc>=75)eyeY=hi(eyeY,245);
+ if(!reverse&&(npc==33||npc==30||npc==32))eyeY=hi(eyeY,239);
  // Fire on the skin and cold spill on the other side of the frame.
  glow(centerX,193,355,soft?0xffbd6b:focus?0xb36843:0xf08c52,soft?91:49);
  glow(W-centerX,207,393,0x3977ac,focus?81:39);
@@ -333,7 +308,11 @@ static void composeShot(int npc,int reverse){
   int size=focus?449:soft?489:662;
   int x=reverse?(focus?174:194):(focus?939:965);
   if(paired){size=510;x=reverse?314:823;}
-  playerShot(side,x,focus?195:222,size,!reverse,0,b,paired?.90f:.71f);
+  if(!reverse&&!paired&&dialog!=90){
+   // Over the shoulder at the edge of the frame. Keep the light and
+   // focus on the witness rather than repeating June's close-up.
+   playerShot(0,994,219,664,1,0,b,.52f);
+  }else playerShot(side,x,focus?195:222,size,!reverse,0,b,paired?.90f:.71f);
  }
  playerShot(reverse?0:npc,centerX,eyeY,close,right,1,a,1.06f);
  fog(370,H-370,0x040508,243,0);

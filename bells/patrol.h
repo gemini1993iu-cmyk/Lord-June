@@ -167,7 +167,7 @@ static void patrolStep(int i){
    if(l<33){u+=(u-scouts[t].x)*(33-l)/hi(1,l)*.35;v+=(v-scouts[t].y)*(33-l)/hi(1,l)*.35;}
   }
   if(i==6&&g.zone==1){
-   // Keep creatures clear of Harl, Sela and their walking lanes.
+   // Keep creatures clear of Harl, Tamra and their walking lanes.
    each(n,rounds)if(rounds[n].z==1&&dist(u,v,townsfolk[n].x,townsfolk[n].y)<40){
     u=p->x;v=p->y;p->turn=0;
    }

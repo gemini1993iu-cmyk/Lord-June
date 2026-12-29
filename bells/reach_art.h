@@ -29,7 +29,7 @@ static void riverLight(void){
 }
 static void guildLight(void){
  glow(X(320),Y(111),154,0xffbd66,78);
- sprite(folk[45],X(310)-64,Y(184)-121,128,128,64*((int)(now*1.1)%2),128,64,64,0,0);
+ sprite(folk[45],X(310)-64,Y(184)-121,128,128,0,128,64,64,0,0);
  sprite(maps[HALL],X(219),Y(175),405,86,219,175,202,43,0,0);
  icon(71,X(277),Y(181),45);icon(54,X(359),Y(181),32);
  glow(X(333),Y(194),110,0xffad42,67);

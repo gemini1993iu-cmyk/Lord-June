@@ -1,12 +1,20 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.2.0
+## The Soul Tithe · Build 6.2.1
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.2.0-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD620.md) · [Controls](bells/README.md#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.2.1-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD621.md) · [Controls](bells/README.md#controls)
 
-![Perrin at the Brass Hart](bells/tools/art/perrin620.webp)
+![Maid Ivara in the high gallery](bells/tools/art/ivara621.webp)
 
-[Watch the dialogue reel](bells/release/June-6.2.0.mp4?raw=true) · 25 seconds, silent · [Previous build](bells/notes/BUILD611.md)
+[Watch the dialogue reel](bells/release/June-6.2.1.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company621.webp) · [Previous build](bells/notes/BUILD620.md)
+
+### The porter’s coat
+
+In the high gallery, find Ivara by the linen. She knows where a man’s name is sewn into his coat. The chamberlain wants that name before he’ll let June see the King.
+
+| The high gallery | The kitchen |
+| --- | --- |
+| ![Ivara at work](bells/tools/art/gallery621.webp) | ![Adra by the cooking fire](bells/tools/art/kitchen621.webp) |
 
 ### The bent wing
 
@@ -32,7 +40,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.2.0.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.2.1.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 

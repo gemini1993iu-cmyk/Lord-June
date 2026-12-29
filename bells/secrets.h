@@ -273,7 +273,7 @@ static void discovery(int i,int x,int y,int d){
   case 1:plate(shades[IMPOSTOR],x-12,y-9,d);plate(findings[AXE_HEAD],x+offset,y+offset,d);break;
   case 2:
    token(2,x,y,d);
-   sprite(folk[3],x-d/4,y-d/5+2*sinf(now*7),d/2,d/2,64*((int)(now*6)%2),128,64,64,0,0x492114);
+   sprite(folk[3],x-d/4,y-d/5+2*sinf(now*7),d/2,d/2,0,128,64,64,0,0x492114);
    break;
   case 3:doll(x,y,d);break;
   case 5:plate(findings[STRAW],x-9,y-8,d);plate(findings[BRASS_KEY],x+offset,y+offset,d);break;
