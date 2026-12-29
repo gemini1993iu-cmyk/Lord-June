@@ -64,10 +64,11 @@ static int clearedCount(int i){
  int n=0;for(unsigned v=g.cleared[i];v;v&=v-1)n++;return n;
 }
 static int caveXP(){int kills=0;for(int j=0;j<6;j++)kills+=clearedCount(j);
- return kills*2+10*(bitCount6(g.glyphs)+bitCount6(g.bones))+20*bitCount6(g.hoard)+50*bitCount6(g.slain)+30*bitCount6(g.solved);}
+ return g.huntXP+kills*2+10*(bitCount6(g.glyphs)+bitCount6(g.bones))+20*bitCount6(g.hoard)+50*bitCount6(g.slain)+30*bitCount6(g.solved);}
 static int caveRank(){return 1+caveXP()/100;}
 static float landmark(int i,int j){return dist(g.x,g.y,deepSites[i][j][0],deepSites[i][j][1]);}
 #include "brood.h"
+#include "trophies.h"
 #include "trial.h"
 static int clearShot(float,float,float,float);
 #include "patrol.h"
@@ -233,7 +234,7 @@ static void deepStep(int i){
  }
  if(fade>.39)return;
  if(key[SKIP])drink();
- patrolStep(i);if(fade>.39)return;
+ unsigned wasHunted=g.hunted;patrolStep(i);if(g.hunted!=wasHunted)save(1);if(fade>.39)return;
  if(key[ACT]&&cacheNear(i)>=0&&blade<=0){searchStore(i,cacheNear(i));return;}
  float x=down[RIGHT]-down[LEFT],y=down[DOWN]-down[UP];
  float s=x&&y?.7071:1;

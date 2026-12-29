@@ -17,7 +17,7 @@ function lock(state){
  for(const id of ['get','export','pick','replace','remove','base','addSongs','crossfade','mixAction'])$(id).disabled=state;
 }
 function showPage(){
- let studio=location.hash!=='#game'&&(location.hash==='#music'||/\/music\/?$/.test(location.pathname)||location.protocol==='file:');
+ let studio=location.hash!=='#game'&&(location.hash==='#music'||/\/music\/?$/.test(location.pathname));
  $('game').hidden=studio;$('studio').hidden=$('editor').hidden=!studio;
  $('gameTab').classList.toggle('active',!studio);$('musicTab').classList.toggle('active',studio);
  showModes();

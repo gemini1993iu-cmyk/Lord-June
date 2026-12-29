@@ -11,11 +11,11 @@ static const Landscape scenes[]={
  {135,0,.10}, {133,142,.11,.061,31}, {126,139,.28,.18,32}, {127,143,.30,.088,27},
  {128,145,.28,.17,22}, {129,141,.32,.17,29}, {130,144,.25,.132,28}, {131,142,.32,.15,21}
 };
-_Static_assert(countof(scenes)+6==countof(places),"Every room needs a sound profile");
+_Static_assert(countof(scenes)+8==countof(places),"Every room needs a sound profile");
 static void atmosphere(int z){
  static int last=-1,law=-1;
  static float nextCall,nearMark;
- Landscape a=scenes[z];
+ Landscape a=z==REACH?(Landscape){128,145,.22,.12,26}:z==HALL?(Landscape){126,142,.19,.09,34}:scenes[z];
  if(z==33&&g.soulLaw==2)a=(Landscape){133,0,.13};
  if(z==33&&g.soulLaw==3)a=(Landscape){132,140,.26,.136,27};
  if(z==2&&g.soulLaw==2)a.call=0;

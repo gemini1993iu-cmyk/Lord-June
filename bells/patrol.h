@@ -6,7 +6,7 @@ typedef struct {
 #include "routes.h"
 static Scout scouts[32];
 static int arrowMark=-1,bowLock=-1;
-static int patrolCount(int i){return 17+3*i;}
+static int patrolCount(int i){return i==6?4:17+3*i;}
 static int cacheNear(int i){
  for(int j=0;j<2;j++)
   if(dist(g.x,g.y,stores[i][j][0],stores[i][j][1])<65&&clearShot(g.x,g.y,stores[i][j][0],stores[i][j][1]))return j;
@@ -53,13 +53,18 @@ static void scatterScouts(int i){
   p->hp=(g.hunted>>j&1)?0:p->max;p->cool=.65+.17*(j%3);p->turn=.7+(j%7)*.24;
  }
 }
+#include "hunts.h"
 static void harmScout(int i,int j,int damage){
  Scout *p=scouts+j;
  if(!p->hp)return;
  p->hp=hi(0,p->hp-damage);p->hurt=.22;p->wind=0;p->cool=.72;p->memory=2;
  hit(p->x,p->y-22);
  if(!p->hp){
-  p->dead=.88;g.hunted|=1u<<j;g.cleared[i]=g.hunted;g.copper=lo(9999,g.copper+2+i/2);
+  p->dead=.88;
+  if(i==6){huntReward(j);return;}
+  int t=takeTrophy(levelAt(i)-1,0);
+  if(t>=0){char s[108];sprintf(s,"%s    /    %s",lot[t].grade,lot[t].name);say(s);}
+  g.hunted|=1u<<j;g.cleared[i]=g.hunted;g.copper=lo(9999,g.copper+2+i/2);
   if((j+2*i)%4==1&&g.potion<3)g.potion++;
   soundAt(39,.18,clamp((p->x-g.x)/200,-.6,.6));
  }
@@ -111,6 +116,7 @@ static void patrolStep(int i){
  }
  for(int j=0;j<patrolCount(i);j++){
   Scout *p=scouts+j;p->dead-=dt;if(!p->hp)continue;
+  int level=i==6?denLevel(j)-1:i;
   p->release-=dt;p->hurt-=dt;p->cool-=dt;p->memory-=dt;p->moving=0;
   float d=dist(g.x,g.y,p->x,p->y);
   if(d>480){p->wind=0;continue;}
@@ -121,8 +127,12 @@ static void patrolStep(int i){
     if(dist(g.x,g.y,p->u,p->v)<(p->art==5?46:32)&&inv<=0&&clearShot(p->x,p->y,g.x,g.y)){
      if(parry>0){practice(WARD,2);harmScout(i,j,4);sound(13,.47);}
      else if(!(down[PARRY]&&fitted(GUARDIAN)&&p->art!=5)){
-      g.hp--;inv=1;stun=.1;sound(11,.43);
-      if(g.hp<=0){g.hp=g.maxhp;enterDeep(i,0);say("You wake at the landing.");return;}
+      g.hp--;inv=1;stun=fitted(COAT)==HIDE||fitted(COAT)==PLATE?.06:.12;sound(11,.43);
+      if(g.hp<=0){g.hp=g.maxhp;if(i==6){
+       int z=g.zone;zone(z,z==3?400:78,z==3?642:304,z==3?0:3);inv=2;
+       say("You wake beside the road. Something has licked the blood away.");return;
+      }
+      enterDeep(i,0);say("You wake at the landing.");return;}
      }else sound(13,.26);
     }
    }
@@ -131,12 +141,18 @@ static void patrolStep(int i){
   if(p->hurt>0||p->release>0)continue;
   int ranged=missiles(p->art);
   int seen=d<(down[DASH]?226:ranged?186:142)&&clearShot(p->x,p->y,g.x,g.y);
+  if(i==6){
+   // These are hunts. Monsters track a runner or a drawn blade, but
+   // allow an unhurried traveller to reach the guild and the next chapter.
+   seen=seen&&(p->memory>0||d<34||(down[DASH]&&d<72));
+   if(g.zone==1&&!g.toll&&(j==3||g.x>878))seen=0;
+  }
   if(seen)p->memory=1.55;
   int chase=p->memory>0&&dist(g.x,g.y,p->hx,p->hy)<264;
   if(chase&&seen&&d<(ranged?173:43)&&p->cool<=0){
    p->u=g.x;p->v=g.y;p->angle=atan2f(g.y-p->y,g.x-p->x);
-   p->span=p->wind=(ranged?1.05:.80)-i*.036;
-   p->cool=2.36-.13*i;
+   p->span=p->wind=(ranged?1.05:.80)-level*.036;
+   p->cool=2.36-.13*level;
    soundAt(p->art==5?45:ranged?22:21,.22,(p->x-g.x)/355)->speed=.86;
    continue;
   }
@@ -145,11 +161,17 @@ static void patrolStep(int i){
   float dx=(chase?g.x:p->u?p->u:p->hx)-p->x,dy=(chase?g.y:p->v?p->v:p->hy)-p->y;
   if(chase&&d<(ranged?111:29)){dx*=-.55;dy*=-.55;}
   float r=hi(1,dist(0,0,dx,dy));
-  float step=lo(r,(chase?54+i*5+gaitBonus(p->art):24)*dt);
+  float step=lo(r,(chase?54+level*5+gaitBonus(p->art):24)*dt);
   float u=p->x+step*dx/r,v=p->y+step*dy/r;
   for(int t=0;t<patrolCount(i);t++)if(t!=j&&scouts[t].hp){
    float l=dist(u,v,scouts[t].x,scouts[t].y);
    if(l<33){u+=(u-scouts[t].x)*(33-l)/hi(1,l)*.35;v+=(v-scouts[t].y)*(33-l)/hi(1,l)*.35;}
+  }
+  if(i==6&&g.zone==1){
+   // Keep creatures clear of Harl, Sela and their walking lanes.
+   each(n,rounds)if(rounds[n].z==1&&dist(u,v,townsfolk[n].x,townsfolk[n].y)<40){
+    u=p->x;v=p->y;p->turn=0;
+   }
   }
   float ox=p->x,oy=p->y;
   if(!solid(u,p->y))p->x=u;

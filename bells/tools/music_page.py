@@ -5,11 +5,12 @@ from zipfile import ZipFile,ZIP_DEFLATED
 from PIL import Image
 from delta import make_patch,encode
 os.chdir(P(__file__).resolve().parents[1])
-name='Lord-June-Build-6.0.0.exe'
+name='Lord-June-Build-6.1.0.exe'
 meta=make_patch(name)
 assert meta['size']%4==0
 names=json.loads('['+P('main.c').read_text().split('static const char*places[]={')[1].split('};')[0]+']')
-assert len(names)==40
+assert len(names)==42
+names=names[:40]  # retain the 6.0 custom music format
 names=[re.sub(r' +/ +',' · ',n) for n in names]
 names[4]="June’s attic"
 names+=['Title screen','Opening theme','The road duel']+re.findall(r'\{"[IV]+","([^"]+)"',P('descent.h').read_text())
@@ -21,7 +22,7 @@ groups={'Opening':[41,40],'Aster':[4,17,25,10,14,15,16,18,11],
         'Guardians':list(range(43,49))}
 where=[
  'The throne room and June’s audience with the King.',
- 'The forest crossing from the east gate to Mondu, outside the duel.',
+ 'The King’s Way and Drowned Reach outside the road duel.',
  'The village streets, well and cattle shed.',
  'The cave entrance, before the descent into the six depths.',
  'The room above the Brass Hart, from June’s first morning to Perrin’s summons.',
@@ -55,10 +56,13 @@ where=[
  'Inside the concealed chamber of sleepers.',
  'In the secret choir, under the voices of the dead.',
 ]
+where[22]+=" Also plays in the Merchants’ Guild."
 where+=[f'Depth {i+1} exploration and roaming packs, until the guardian fight.' for i in range(6)]
+where[22]+=" Also plays in the Merchants’ Guild."
 where+=['The main menu, before you begin or resume the tale.',
  'War of Melior · The 66-second opening film. The title screen has a separate track.',
  'The confrontation with the stranger on the King’s Way.']
+where[22]+=" Also plays in the Merchants’ Guild."
 where+=[f'The guardian encounter in {names[34+i]}, including reinforcements and rematches.' for i in range(6)]
 def image(path,w):
  im=Image.open(path).convert('RGB')
@@ -70,10 +74,10 @@ def url(path,w):
 scenes=[dict(id=i,name=names[i],group=g,description=where[i],photo=url(f'out/still{1900+i}.webp',768)) for g,ids in groups.items() for i in ids]
 assert sorted(s['id'] for s in scenes)==list(range(49))
 shots=[[label,url(f'out/still{i}.webp',1152)] for i,label in [
- (2200,'Aster · The market road'),(2201,'June’s equipment'),(2203,'A warning from the night porter'),
- (2204,'The bone handle'),(2205,'June’s reply'),(2202,'The lower court'),
- (1801,'Perrin’s summons'),(1800,'June’s room at the Brass Hart'),(1805,'A room at the Grey Mare'),
- (2211,'The mouth of Lorkarada'),(1947,'The fifth guardian'),(2206,'The Gate of Morada')]]
+ (2302,'The Drowned Reach · The ferryman’s bridge'),(2306,'June’s equipment'),(2305,'King’s Way · A roadside hunt'),
+ (2301,'West bank · Merchants’ Guild'),(2303,'Maud at the weighing desk'),(2304,'Trading monster trophies'),
+ (1904,'The Brass Hart · June’s attic'),(1900,'The King’s Hall'),(1910,'Aster · The capital'),
+ (1902,'Mondu · The missing herd'),(1947,'The fifth guardian'),(2307,'The Gate of Morada')]]
 html=P('tools/music.html').read_text()
 def js(d):return json.dumps(d,separators=(',',':')).replace('<','\\u003c')
 for k,v in dict(sha=meta['sha256'],meta=js(meta),scenes=js(scenes),shots=js(shots),

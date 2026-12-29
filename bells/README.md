@@ -1,8 +1,8 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.0.0
+## The Drowned Reach · Build 6.1.0
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD600.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/build-6.1.0-the-drowned-reach/bells/Download-Lord-June.html) · [Scene guide and build notes](notes/BUILD610.md) · [Controls](#controls)
 
 Save the HTML and open it in Edge or Chrome. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
@@ -10,7 +10,17 @@ A chosen scene track takes priority. The playlist waits, then resumes when you r
 
 **Download my game** builds your personal Windows EXE in your browser. The recordings stay on your device.
 
-For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 5.9.0.
+For the original game, choose **Game & previews** and **Download for Windows**. The launcher fetches verified data from GitHub. Both versions play offline. Existing saves carry over from 6.0.0.
+
+### Across the river
+
+A hand comes up through the black water. June recognises the ring before he sees what is missing from the finger.
+
+Cross the King's Way to **the Drowned Reach**. Hunt twelve roaming monsters along the road, the river and the climb to Lorkarada. On the west bank, enter the **Merchants' Guild** and sell your trophies to Maud. Use **I**, then **V**, to check their worth on the road.
+
+Hold **Shift** to try on equipment and **C** to turn June. **E** equips or stows the selected piece. The gate at the foot of the sixth descent has changed. Listen before you answer.
+
+![The Drowned Reach](tools/art/bridge610.webp)
 
 ![June and Mira in Aster](tools/art/aster600.webp)
 
@@ -95,4 +105,4 @@ Choose **Journal** in the pause menu for the chapter objective, errands and clue
 
 ### Rebuilding the game
 
-See [the build notes](notes/BUILD600.md) for the source, save migration, media and test instructions.
+See [the build notes](notes/BUILD610.md) for the source, save migration, media and test instructions.

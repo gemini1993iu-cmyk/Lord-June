@@ -50,7 +50,7 @@ int main(){
  }
  record.version=5200;
  assert(!decodeRecord(&record,551)&&decodeRecord(&record,552));
- record.version=5400;assert(!decodeRecord(&record,579)&&decodeRecord(&record,580));record.version=5500;assert(!decodeRecord(&record,599)&&decodeRecord(&record,600));record.version=5600;assert(!decodeRecord(&record,603)&&decodeRecord(&record,604));record.version=5700;
+ record.version=5400;assert(!decodeRecord(&record,579)&&decodeRecord(&record,580));record.version=5500;assert(!decodeRecord(&record,599)&&decodeRecord(&record,600));record.version=5600;assert(!decodeRecord(&record,603)&&decodeRecord(&record,604));record.version=6100;
  assert(!decodeRecord(&record,sizeof record-1)&&decodeRecord(&record,sizeof record));
  go(10,1015,324);shot(847);go(2,592,331);shot(848);
  go(10,483,793);shot(849);

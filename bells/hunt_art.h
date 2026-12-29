@@ -65,11 +65,12 @@ static void patrolArt(int i,int pass){
   foot=0;
   if(!p->hp&&p->dead>.09){
    int v=y-65-46*(.88-p->dead);
-   char msg[16];sprintf(msg,"+%d",2+i/2);
+   char msg[32];if(i==6){sprintf(msg,"+%d XP",outdoorXP(denLevel(j)));title(0,x,v,msg,GOLD);continue;}
+   sprintf(msg,"+%d",2+i/2);
    icon(6,x-15,v,28);title(0,x+15,v,msg,GOLD);
   }
-  if(j==closest&&p->hp&&(j==bowLock||p->memory>0||p->hp<p->max||p->wind>0)){
-   char s[48];sprintf(s,"%s   Lv %d",species[p->art],levelAt(i)-1);
+  if(j==closest&&p->hp&&(i==6||j==bowLock||p->memory>0||p->hp<p->max||p->wind>0)){
+   char s[48];sprintf(s,"%s   Lv %d",species[p->art],i==6?denLevel(j):levelAt(i)-1);
    int v=y-117,w=len(0,s)+17;
    box(x-w/2,v-12,w,26,0x120a10,215);center(0,x,v,s,CREAM);
    rect(x-w/2,v+13,w,5,INK);rect(x-w/2,v+13,w*p->hp/p->max,4,0xf1603b);
@@ -80,7 +81,7 @@ static void patrolArt(int i,int pass){
   int dx=X(scouts[arrowMark].x)-x,dy=Y(scouts[arrowMark].y)-49-y;
   line(x+dx*q,y+dy*q,x+dx*(q-.13),y+dy*(q-.13),GOLD,3);
  }
- if(!pass)for(int k=0;k<2;k++){
+ if(!pass&&i!=6)for(int k=0;k<2;k++){
   int x=X(stores[i][k][0]),y=Y(stores[i][k][1]);
   if(!(g.coffers>>(2*i+k)&1)&&x>0&&y>0&&x<rw&&y<rh){glow(x,y-32,89,GOLD,63);sparkle(x,y-66,6,GOLD);}
  }

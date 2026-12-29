@@ -5,6 +5,7 @@ static int validPetLetter(int c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||c==' '||c=='-'||c==39;
 }
 static int validRecord(const Save *s){
+ if(s->huntXP>999999||s->readTithe>1||s->readBank>1)return 0;
  if(s->leave>1||(s->roomKey&&s->roomKey!=4&&(s->roomKey<25||s->roomKey>27)))return 0;
  if(s->jobs>15||s->duty>3||(s->jobs==15&&s->duty))return 0;
  if(s->judgements>>(s->jobs+(s->duty==2)))return 0;
@@ -32,6 +33,7 @@ static int validRecord(const Save *s){
  each(i,s->snacks)if((unsigned)s->snacks[i]>3)return 0;
  if((unsigned)s->pattern>=27||(s->owned&~((1u<<STAFF)-16u))||(s->runes&~s->owned))return 0;
  each(i,s->fit)if(s->fit[i]&&((unsigned)s->fit[i]>=STAFF||stock[s->fit[i]].slot!=i||!(s->owned&(1u<<s->fit[i]))))return 0;
+ if((s->fit[HAND]&&(s->gear&2))||(s->fit[GUARDIAN]&&(s->gear&4)))return 0;
  if(s->tempo<48||s->tempo>180||(unsigned)s->notes>32||(unsigned)s->stowed>=16||(s->stowed&s->gear))return 0;
  for(int i=0;i<s->notes;i++)if(s->score[i]>10)return 0;
  return s->version==280&&(unsigned)s->copper<=9999&&(unsigned)s->gear<16&&(unsigned)s->zone<countof(maps)
@@ -57,7 +59,7 @@ static int storeRecord(int slot,const Save *state){
  wchar_t path[600],temp[610];if(!recordPath(path,slot))return 0;
  wcscpy(temp,path);wcscat(temp,L".tmp");
  FILE *f=_wfopen(temp,L"wb");if(!f)return 0;
- Save disk=*state;disk.version=5700;
+ Save disk=*state;disk.version=6100;
  int ok=fwrite(&disk,sizeof disk,1,f)==1;
  if(fclose(f)||!ok||!MoveFileExW(temp,path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp);return 0;}
 #else
@@ -110,7 +112,11 @@ static int decodePrevious(Save *s,size_t bytes){
 // 1 = readable, 0 = empty, -1 = unreadable.
 static int decodeRecord(Save *s,size_t bytes){
  _Static_assert(offsetof(Save,roomKey)==604,"Keep 5.6 saves readable");
- if(s->version==5700){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ _Static_assert(offsetof(Save,huntXP)==608,"Keep 5.7 and 6.0 saves readable");
+ if(s->version==6100){if(bytes!=sizeof *s)return 0;s->version=280;return 1;}
+ if(bytes>608)return 0;
+ memset(&s->huntXP,0,sizeof *s-608);
+ if(s->version==5700){if(bytes!=608)return 0;s->version=280;return 1;}
  int previouslyPaid=s->version>=5500;
  if(!decodePrevious(s,bytes))return 0;
  // Only a resident can have saved inside an inn on the old build.

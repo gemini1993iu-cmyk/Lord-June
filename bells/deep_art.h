@@ -1,33 +1,5 @@
 #include "hunt_art.h"
-// World draws at 2x then resolves into the same 768 x 384 camera as Aster.
-// Sample only the existing wooden leaves and the engraved bull. The stone
-// surround and the actors stay fixed. Only the lower hinges can move.
-static void gateLight(){
- int cx=X(600);
- if(cx < -276||cx>=rw+276||Y(333)<0||Y(33)>=rh)return;
- sprite(morada,cx-276,Y(67),552,516,0,0,morada.w,morada.h,0,0);
- box(cx-2,Y(113),4,420,0x090610,203);
- float open=menu==GATE_ANSWER||mode==ENDING?smooth(parting/.92f):
-  (g.finished==2&&menu!=LAST_DOOR&&menu!=GATE_VOW);
- int gap=roundf(92*open);
- if(!gap)return;
- for(int y=hi(0,Y(134));y<Y(325);y++){
-  if(y<0||y>=rh)continue;
-  for(int side=-1;side<=1;side+=2){
-   for(int k=191;k>=0;k--){
-    int x=cx+side*k,from=cx+side*(k-gap)*192/(192-gap);
-    if((unsigned)x>=rw||(unsigned)from>=rw)continue;
-    U c=k<gap?0x070511:targetPixels[y*rw+from];
-    if(k<gap){
-     float rim=powf(k/(float)gap,6);
-     c=rgb(8+rim*164,4+rim*57,13+rim*18);
-    }
-    targetPixels[y*rw+x]=c;
-   }
-  }
- }
- glow(cx,Y(305),gap*2,0xeb4f24,96*open);
-}
+#include "morada.h"
 static void deepActor(int i,int pass){
  if(!pass&&i==5)gateLight();
  if(!pass){
@@ -81,9 +53,9 @@ static void deepGlow(int i){
   for(int j=0;j<6;j++){
    float a=(205+j*26)*PI/180;
    int lit=(g.solved>>j)&1;
-   glow(X(600+172*cosf(a)),Y(231+172*sinf(a)),lit?79:41,hue[j],lit?103+24*sinf(clockgame*2-j):18);
+   glow(X(600+172*cosf(a)),Y(231+172*sinf(a)),lit?79:41,hue[j],lit?53+15*sinf(clockgame*2-j):13);
   }
-  glow(X(600),Y(216),204,0xff8134,30+19*sin(clockgame*2));
+  glow(X(600),Y(216),234,0xef1f17,17+14*sin(now*2));
  }
 }
 static void deepFrame(int x,int y,int w,int h){
@@ -218,14 +190,14 @@ static void deepHud(int i){
   center(0,576,35,"VI      /      MORADA",GOLD);
   if(menu==GATE_ANSWER){
    wrap(1,134,448,g.finished==2?
-    "A man squeezes through the gap. He has June's wet boots, his scar, his voice. At the village well, Mara hears two men call her name.":
-    "The bolt falls. Something takes a long time to die behind the oak. When the knocking stops, June sits on the steps and cries until dawn.",886,38,CREAM,1);
+    "A man steps out wearing June's skin. At the ford he calls for Mara. Under the hill, June tries to warn her. All he can do is low.":
+    "The bolt drops. His father begs until his voice breaks. At dawn June finds ten fingernails under the door. One bears the scar he remembers.",886,38,CREAM,1);
    if(parting>.8)center(0,576,603,"E    Return to title       /       Watch recorded",GOLD);
    return;
   }
   wrap(1,175,428,g.hoard==63?
-   "Six bolts draw back. The seventh is in your hand. The oath forbids you to give your name. Then comes your father's cough. 'Pip? Is that you?'":
-   "Behind the oak, a man coughs twice and struggles for air. 'It's dark in here, lad. Tell me your name so I know it's you.'",812,31,MILK,1);
+   "Six bolts slide back. His father's ring rolls out. 'Pip? Tell me your name.' The other voices stop chewing to listen.":
+   "Something pushes a wedding ring under the door. His father coughs. 'Say your name, lad. It only takes one of us.'",812,31,MILK,1);
   for(int j=0;j<2;j++){
    int y=514+43*j;
    if(choice==j){box(181,y,790,42,0xa06d32,78);diamond(210,y+21,6,GOLD);}

@@ -179,10 +179,10 @@ static int nearestTrace(){
  if(n&&(dist(g.x,g.y,obj[n].x,obj[n].y)<reach+10||n==CAVE))return -1;
  return best;
 }
-static int atSteps(){return g.zone>=28&&fabsf(g.x-320)<56&&g.y>366;}
+static int atSteps(){return g.zone>=28&&g.zone<34&&fabsf(g.x-320)<56&&g.y>366;}
 static int useTrace(){
  if(atSteps()){
-  if(g.zone>=34)return 0;
+  if(underground(g.zone))return 0;
   Trace a=thresholds[g.zone-28];if(!palaceAllowed(&g,a.z)||!lodgingAllowed(&g,a.z)){checkAccess(&g);zone(g.zone,g.x,g.y,0);return 1;}
   zone(a.z,a.x,a.y,2);sound(56,.25);return 1;
  }

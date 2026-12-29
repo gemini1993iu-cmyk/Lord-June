@@ -141,7 +141,7 @@ static void controlsArt(){
  const char *keys[]={"WASD","E","Shift","Space","F","B","Q","I","Tab","Esc","J","P"};
  const char *verbs[]={"Walk","Interact","Run / roll","Strike","Parry","Shoot","Heal","Inventory","Menu","Back","Journal","Organ"};
  int art[]={-1,54,-4,heldArt(),shieldArt()<0?2:shieldArt(),fitted(BOW)?stock[fitted(BOW)].art:33,0,71,-2,-3,71,54};
- if(g.zone>=34){
+ if(underground(g.zone)){
   verbs[1]="Use / soul";verbs[10]="Chart";keys[11]="Hold R";verbs[11]="Retreat";art[11]=54;
  }
  for(int j=0;j<12;j++)keyCard(643+(j%2)*247,222+j/2*39,keys[j],verbs[j],art[j]);
@@ -168,13 +168,13 @@ static void details(){
  if(slot>=0){
   if(pm.status[slot]!=1){sideText(x,y,pm.status[slot]?"The record cannot be read.":"This page is still blank.",MILK);return;}
   Save s=pm.record[slot];
-  sprintf(b,"Chapter %s    /    %s",s.zone>=34?"II":"I",areaName(s.zone));sideText(x,y,b,MILK);
+  sprintf(b,"Chapter %s    /    %s",underground(s.zone)?"II":"I",areaName(s.zone));sideText(x,y,b,MILK);
   sprintf(b,"June    %d / %d health        %s",s.hp,s.maxhp,money(s.copper));sideText(x,y+42,b,GOLD);
-  wrap(17,x,y+92,s.zone>=34?s.finished==2?"A voice escaped from Morada.":s.finished?"June barred the Gate of Morada.":"Follow the herd into the depths.":s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":jobGoal(&s),410,27,MILK,1);
+  wrap(17,x,y+92,underground(s.zone)?s.finished==2?"A voice escaped from Morada.":s.finished?"June barred the Gate of Morada.":"Follow the herd into the depths.":s.mission>=3?"Follow the tracks to Lorkarada.":s.mission==2?"Ask after the herd in Mondu.":s.guard==2?"Head east on the King's errand.":s.mission?"Train with Sir Alden.":jobGoal(&s),410,27,MILK,1);
  }else if(p==P_SETTINGS){
   controlsArt();
  }else if(!r){
-  const char *objective=g.zone>=34?"The Descent    /    J for cave chart":g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":jobGoal(&g);
+  const char *objective=underground(g.zone)?"The Descent    /    J for cave chart":g.mission>=3?"Find the Cave of Lorkarada.":g.mission==2?"Learn what took the cattle of Mondu.":g.guard==2?"Take the King's Way east to Mondu.":g.mission?"Meet Sir Alden in the King's Hall.":jobGoal(&g);
   if(!g.mission&&g.zone<28){
    char rank[104];sprintf(rank,"%s",g.jobs==15?"Royal audience":g.duty?warrants[g.jobs].title:g.leave?"Household work":"The summons");
    sideText(x,y,rank,GOLD);
@@ -221,7 +221,7 @@ static void drawPause(){
  for(int i=0;i<pauseCount();i++)pauseRow(i);
  pauseSpine();details();
  const char *place=areaName(g.zone);
- const char *ch=g.zone>=34?"Chapter II":"Chapter I";litText(16,W-33-len(16,ch),489,ch);
+ const char *ch=underground(g.zone)?"Chapter II":"Chapter I";litText(16,W-33-len(16,ch),489,ch);
  litText(14,W-32-len(14,place),528,place);
  for(int y=559;y<H;y++){
   int start=685-(y-559);

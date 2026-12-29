@@ -33,7 +33,9 @@ static void cycle(int f){tabFilter=f;sel=topRow=replaceAsk=0;response=NULL;}
 static int design(){return recipe[0]+3*recipe[1]+9*recipe[2];}
 static void returnFromPack(int journal);
 static void openCargo(void);
+static void openTrophies(void);
 static void packInput(){
+ if(menu==2&&!packHelp&&key[FOCUS]){openTrophies();return;}
  if(key[PLAY]&&menu==2&&!packHelp){openCargo();return;}
  if(key[ESC]||key[PACK]){
   if(packHelp){packHelp=0;return;}
@@ -90,7 +92,7 @@ static void packInput(){
   drink();response=g.potion?toast:NULL;scrollTo(getList(list));
  }else if(a.slot<6){
   if(id==STAFF&&readyItem(id)){response="Default weapon";return;}
-  equipItem(id);sound(13,.22);response=readyItem(id)?"Equipped":"Stowed";
+  equipItem(id);sound(13,.22);response=readyItem(id)?"Equipped":a.slot==HAND?"Stowed   /   Staff ready":"Stowed";
  }else{returnFromPack(id==LOGBOOK);return;}
  if(!duel&&!won)save(1);
 }
@@ -98,6 +100,7 @@ static void packClick(int x,int y){
  if(packHelp){packHelp=0;return;}
  if(x>=1083&&x<1130&&y>=18&&y<65){key[ESC]=1;return;}
  if(x>=1026&&x<1073&&y>=18&&y<65){packHelp=1;return;}
+ if(menu==2&&x>=676&&x<842&&y<63){key[FOCUS]=1;return;}
  if(menu==2&&x>=852&&x<=978&&y<63){key[PLAY]=1;return;}
  if(x>=96&&x<=280&&y>=231&&y<=472){key[AIM]=1;return;}
  if(!trading())for(int slot=0;slot<6;slot++){
@@ -121,7 +124,9 @@ static void packClick(int x,int y){
  }
  if(x>=405&&x<741&&y>=121&&y<569&&abs((x-405)%112-54)<=49&&abs((y-121)%112-54)<=49){
   int a[32],n=getList(a),idx=3*(topRow+(y-121)/112)+(x-405)/112;
-  if(idx<n){if(sel==idx)key[ACT]=1;sel=idx;response=NULL;}
+  // A grid click selects. Only the explicit action below the details
+  // can spend coin, even when the first tile is selected on opening.
+  if(idx<n){sel=idx;response=NULL;}
  }
 }
 static void rim(int x,int y,int size,U color){
@@ -147,13 +152,21 @@ static void tile(int x,int y,int s,int art,int focus,int rare,int equipped,const
  if(equipped){diamond(u+s-12,v+13,8,MINT);diamond(u+s-12,v+13,3,0x205550);}
  if(tag){int l=len(11,tag);box(u+s-l-13,v+s-23,l+10,20,0x120f17,213);text(11,u+s-l-8,v+s-14,tag,MILK);}
 }
-static void heroPreview(){
+// Preview from a copy of the entire loadout, including the old gift bits.
+// No purchase, journal mutation or save is performed in the renderer.
+static void heroPreview(int tryId,int smith){
+ Save actual=g;
+ if(tryId){
+  if(smith)g.pattern=design();
+  if(!owns(tryId))grantKit(tryId,1);
+  else if(!readyItem(tryId))equipItem(tryId);
+ }
  U buf[168*146];U *dest=targetPixels;
  int px=21,py=188+2*sin(now*2);
  for(int j=0;j<146;j++)for(int i=0;i<168;i++)buf[j*168+i]=dest[(py+2*j)*W+px+i*2];
  rw=168;rh=146;targetPixels=buf;
  body(0,84,128,previewDir,(int)(now*1.3)%2,0);
- rw=W;rh=H;targetPixels=dest;
+ g=actual;rw=W;rh=H;targetPixels=dest;
  for(int i=0;i<168*146;i++)buf[i]|=0xff000000u;
  sprite((Img){168,146,buf},px,py,336,292,0,0,168,146,0,0);
 }
@@ -177,11 +190,13 @@ static void inventory(){
  wallet(39,40,62,24);
  icon(5,240,40,26);sprintf(t,"%d / %d",g.hp,g.maxhp);text(11,261,40,t,MILK);
  if(store){center(11,891,40,((const char*[]){"Torr   /   Name your steel.","Bryn   /   Try the balance.","Cedric   /   Iron or steel?","Corin   /   Mind that edge."})[(dialog>=43)*2+!smith],GOLD);}
- if(menu==2){ribbon(851,22,128,36,199);center(11,915,40,"P   Trade bag",GOLD);}
+ if(menu==2){ribbon(695,22,142,36,199);center(11,766,40,"V   Trophies",GOLD);ribbon(851,22,128,36,199);center(11,915,40,"P   Trade bag",GOLD);}
  title(12,575,37,store?places[g.zone]:"June's inventory",CREAM);
  for(int j=0;j<2;j++){rim(1032+j*57,24,34,j?SILVER:GOLD);center(12,1049+j*57,40,j?"x":"?",MILK);}
- heroPreview();
- center(11,189,88,"C    Turn June",SILVER);
+ int canTry=id&&a.slot<6&&(smith||!readyItem(id));
+ int preview=canTry&&(down[DASH]||smith);
+ heroPreview(preview?id:0,smith);
+ center(11,189,88,preview?"Preview    /    C   Turn":canTry?"C   Turn     Shift   Try on":"C   Turn June",preview?MINT:SILVER);
  const char *slot[]={"Hand","Armour","Bow","Shield","Mantle","Charm"};
  for(int i=0;i<6;i++){
   int v=fitted(i),x=75+114*(i%3),y=i<3?161:516;
@@ -277,7 +292,7 @@ static void inventory(){
  if(packHelp){
   box(0,0,W,H,0x0c0b12,198);rect(240,184,672,280,0x94806b);rect(244,188,664,272,0x221c24);
   center(13,576,236,smith?"The smith's craft":"Outfit June",GOLD);
-  wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to your name. Reforging replaces it and keeps its edge rune.":"E equips or stows the selected item. Click a worn piece to stow it. C turns June. A green diamond marks worn gear. P opens trade goods for refitting.",585,30,CREAM,1);
+  wrap(12,288,288,smith?"Choose one tile in each row. The smith binds a single weapon to your name. Reforging replaces it and keeps its edge rune.":"E equips or stows an item. Click a worn piece to stow it. Hold Shift to preview. C turns June. V shows monster trophies. P opens trade goods.",585,30,CREAM,1);
   center(11,576,426,"E    Return",GOLD);
  }
 }

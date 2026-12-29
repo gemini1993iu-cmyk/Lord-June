@@ -29,6 +29,7 @@ static void pointControl(int x,int y,int click){
   key[ACT]=1;return;
  }
  if(mode!=GAME)return;
+ if(menu==GUILD_TRADE||menu==TROPHY_BAG){if(click)guildClick(x,y);return;}
  if(viewCargo()||(atCounter()&&(sheet==STOCK||sheet==TRADE_BAG))){if(click)counterPoint(x,y);return;}
  if((dialog||(menu==4&&tending<0))&&paintedDialog==dialog&&answerCount&&!key[ACT]){
   for(int i=0;i<answerCount;i++){
@@ -48,7 +49,7 @@ static void pointControl(int x,int y,int click){
   if(y>=516&&y<=563&&x>=220&&x<=930)key[x<576?HIT:ESC]=1;
   return;
  }
- if(!menu&&g.zone>=34&&pit.fighting){
+ if(!menu&&underground(g.zone)&&pit.fighting){
   if(x>=rowX()&&y>=rowY()&&y<rowY()+198){
    int j=(y-rowY())/33;fight.command=j;key[actionFor(j)]=1;
   }else{

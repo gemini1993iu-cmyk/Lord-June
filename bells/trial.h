@@ -168,7 +168,7 @@ static void woundBeast(int i,int points,int burst){
  soundAt(11+(stepid++&1),.42,clamp(a->bx/290,-.55,.55));
  if(!g.beastHP){
   a->finish=1.43;a->open=a->wind=a->fx=0;
-  g.slain|=1u<<i;g.spoils=i+1;g.bounty=a->bounty;
+  int tier=takeTrophy(levelAt(i),1);if(tier>=0)say(lot[tier].name);g.slain|=1u<<i;g.spoils=i+1;g.bounty=a->bounty;
   cryOut(i,.34,.28,1.45,.7);soundAt(162,.24,-.25)->end=30000;save(1);
  }else if((!a->phase&&g.beastHP<=mid)||(a->phase==1&&i==5&&g.beastHP<=30)){
   a->phase++;
