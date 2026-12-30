@@ -5,7 +5,7 @@ from zipfile import ZipFile,ZIP_DEFLATED
 from PIL import Image
 from delta import make_patch,encode
 os.chdir(P(__file__).resolve().parents[1])
-name='Lord-June-Build-6.3.2.exe'
+name='Lord-June-Build-6.3.3.exe'
 meta=make_patch(name)
 assert meta['size']%4==0
 names=json.loads('['+P('main.c').read_text().split('static const char*places[]={')[1].split('};')[0]+']')
@@ -96,7 +96,7 @@ updates=[]
 for index,data in enumerate((payload[:9600000],payload[9600000:]),1):
  if not data:continue
  digest=hashlib.sha256(data).hexdigest()
- part=f'June-6.3.2-{index}-{digest[:12]}.bin'
+ part=f'June-6.3.3-{index}-{digest[:12]}.bin'
  P('release',part).write_bytes(data)
  updates.append(dict(file=part,sha256=digest,bytes=len(data),
      url='https://raw.githubusercontent.com/gemini1993iu-cmyk/Lord-June/main/bells/release/'+part))
@@ -107,7 +107,7 @@ P('Download-Lord-June.html').write_text(portable)
 out=P('out');host=out/('staging' if '--stage' in sys.argv else 'downloads');host.mkdir(exist_ok=True)
 def publish(path,s):
  tmp=path.with_suffix('.tmp');tmp.write_text(s);tmp.replace(path)
-publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="/watch/June-6.3.2.mp4">Watch dialogue</a> &nbsp; · &nbsp; <a href="/art/company630.webp">Cast sheet</a> &nbsp; · &nbsp; <a href="#music">Add'))
+publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="/watch/June-6.3.3.mp4">Watch dialogue</a> &nbsp; · &nbsp; <a href="/art/company630.webp">Cast sheet</a> &nbsp; · &nbsp; <a href="#music">Add'))
 if '--package' in sys.argv:
  publish((host if '--stage' in sys.argv else out)/'Music-Room.html', html.replace('@@exe@@',encode((out/name).read_bytes())))
  tmp=host/'latest.tmp'

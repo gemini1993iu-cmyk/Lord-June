@@ -1,22 +1,22 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.3.2
+## The Soul Tithe · Build 6.3.3
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.2-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD632.md) · [Controls](bells/README.md#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.3-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD633.md) · [Controls](bells/README.md#controls)
 
-![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin632.webp)
+![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin633.webp)
 
-[Watch the dialogue reel](bells/release/June-6.3.2.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD631.md)
+[Watch the dialogue reel](bells/release/June-6.3.3.mp4?raw=true) · 26 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD632.md)
 
-### The man at the quay
+### Listening to Perrin
 
-Perrin has seen a dead man with June’s face. Watch where June puts his hand when he sees the body. Later, in the King’s Hall, the same hand goes to his heart.
+Leave the first answer unselected. June draws a breath, his hood follows the rise of his shoulders and his fingers stay against his chin. Listen to Joren in the street, then watch June as the conversation passes back to him.
 
-| The south quay | The audience |
+| Listening | Answering |
 | --- | --- |
-| ![June recognises the face](bells/tools/art/quay632.webp) | ![June gives his word](bells/tools/art/oath632.webp) |
+| ![June listens to Joren](bells/tools/art/listen633.webp) | ![June answers Joren](bells/tools/art/reply633.webp) |
 
-June now has eight complete dialogue paintings. Each gesture includes the shoulder, sleeve, wrist and fingers. Each blink follows the shape of the eyes in that painting. [See the poses, sources and animation checks](bells/notes/BUILD632.md).
+[Compare the framing in both builds](bells/notes/BUILD633.md) · [See the eight original gestures](bells/notes/BUILD632.md)
 
 ### The porter’s coat
 
@@ -50,7 +50,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.3.2.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.3.3.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 

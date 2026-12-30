@@ -88,9 +88,9 @@ static const Anchor anchor[countof(faces)]={
 enum Feeling {LISTEN,STEEL,FLINCH,LOSS,TENDER,FURY,SHAME,FEAR,RELIEF,DOUBT,PLEA,FEELINGS};
 
 // One shared clock for the line. The listener reacts a little later.
-// One reaction per cue. The shoulders stay planted once the head settles.
+// Line reactions use the current cue. Breathing continues across replies.
 #include "eyelids.h"
-typedef struct {float angle,heat,drop,time;int mood,speaking;} Pose;
+typedef struct {float angle,heat,drop,time;int mood,speaking;float lift,ribs;} Pose;
 static const Pose playing[FEELINGS]={
  [LISTEN]={0,0,0}, [STEEL]={-.025f,0,-3}, [FLINCH]={-.046f,-.078f,-9},
  [LOSS]={.069f,-.075f,14}, [TENDER]={.028f,.055f,5}, [FURY]={.022f,.09f,-6},
@@ -163,6 +163,24 @@ static U closeLid(U c,Eyelid eye,float x,float y,float amount){
  return mix(c,line,mask*hi(cover,edge)*smooth(amount*4)*256);
 }
 #include "expressions.h"
+// One respiratory clock for June, independent of line resets and reading time.
+// The shoulder seam leads the head by a tenth of a second. Let the air out
+// more slowly than it comes in, with a brief rest between breaths.
+static float lung(float t){
+ float phase=.083f+t*.274f+.027f*sinf(t*1.13f)+.013f*sinf(t*.58f);
+ float u=phase-floorf(phase);
+ return u<.39f?smooth(u/.39f):1-smooth((u-.39f)/.58f);
+}
+static Pose juneMotion(Pose p,float clock){
+ float strength=p.mood==FEAR||p.mood==FLINCH?1.16f:p.mood==LOSS?.88f:1;
+ // A single intake or nod as a line lands, never a repeating head turn.
+ float t=hi(0,p.time-(p.speaking?0:.14f));
+ float beat=smooth(t/.29f)*(1-smooth((t-.29f)/.58f));
+ float emphasis=clamp(-playing[p.mood].drop*.37f,-4,4);
+ p.lift=strength*4.8f*lung(clock-.11f)+emphasis*beat*(p.speaking?1:.55f);
+ p.ribs=strength*8.8f*lung(clock);
+ return p;
+}
 static void perform(int id,int x0,int y0,float scale,int reverse,float light,Pose p){
  int pose=id?AT_REST:stanceFor(p);
  Img a=id?faces[id]:junePlate[pose];
@@ -174,24 +192,30 @@ static void perform(int id,int x0,int y0,float scale,int reverse,float light,Pos
  float inhale=smooth(.5f-.5f*cosf(phase))*smooth(p.time*2);
 
  for(int y=0;y<H;y++){
-  // Pivot only the head. A quiet rise in the collar sits between a
-  // stationary jaw and stationary hem. Never translate or rock the plate.
   float local=(y-y0)/scale;
-  float head=1-smooth((local-36)/29.f);
-  float chest=smooth((local-44)/32.f)*(1-smooth((local-77)/74.f));
-  // June has complete, individually drawn head angles. Keep the
-  // fingertips on the chin and the wrist on the same curve as the cuff.
+  float dx,dy,u0,v0;
   if(!id){
-   head=0;
-   chest=smooth((local-85)/68.f)*(1-smooth((local-160)/130.f));
-   if(pose==AT_CHIN||pose==PALM_UP)chest*=.36f;
+   // Inverse-map a continuous sheet. The face and the hand touching it
+   // move as a rigid unit. The cowl takes up the difference at the neck.
+   float shoulder=pose==AT_CHIN?156:pose==HEAD_BOWED?98:116;
+   float fold=smooth((local-shoulder)/92);
+   float base=1-smooth((local-226)/hi(76,a.h-f.y-226));
+   float rise=(p.lift+(p.ribs-p.lift)*fold)*base;
+   float widen=.00235f*p.ribs*fold*base;
+   dx=direction/(scale*(1+widen));dy=0;
+   float centre=(333-f.x)*widen;
+   u0=f.x+centre/(1+widen)-x0*dx;
+   v0=f.y+local+rise;
+  }else{
+   float head=1-smooth((local-36)/29.f);
+   float chest=smooth((local-44)/32.f)*(1-smooth((local-77)/74.f));
+   float angle=p.angle*head*.74f;
+   float co=cosf(angle)/scale,si=sinf(angle)/scale;
+   dx=direction*co;dy=-direction*si;
+   float ry=y-y0-p.drop*head*.57f+inhale*chest*1.6f;
+   u0=f.x+ry*si-x0*dx-angle*48*head;
+   v0=f.y+ry*co-x0*dy;
   }
-  float angle=p.angle*head*.74f;
-  float co=cosf(angle)/scale,si=sinf(angle)/scale;
-  float dx=direction*co,dy=-direction*si;
-  float ry=y-y0-p.drop*head*.57f+inhale*chest*1.6f;
-  float u0=f.x+ry*si-x0*dx-angle*48*head;
-  float v0=f.y+ry*co-x0*dy;
   float s=light*(1.01f-.31f*smooth((y-290)/320.f));
   for(int x=0;x<W;x++){
    float u=u0+x*dx,v=v0+x*dy;
@@ -212,7 +236,8 @@ static void perform(int id,int x0,int y0,float scale,int reverse,float light,Pos
    if(id==6)color=raiderInk(color,light>.88f);
    float border=lo(u,a.w-1-u)*scale;
    if(border<55)alpha*=smooth(border/55);
-   if((a.h-v)*scale<145)alpha*=smooth((a.h-v)*scale/145.f);
+   float hem=id?145:85;
+   if((a.h-v)*scale<hem)alpha*=smooth((a.h-v)*scale/hem);
    float edge=1.f-.18f*smooth((x-650)/420.f);
    U lit=tint(color,s*edge*(1.04f+p.heat),s*edge,s*(.98f-p.heat));
    U *dst=&pix[y*W+x];*dst=mix(*dst,lit,alpha+1);
@@ -356,10 +381,12 @@ static void actor(int id,int mid,int top,int tall,int reverse,float light){
  if(!id){
   Pose p=cueActor(emotion,stageTime(),0);
   JuneFit frame=juneFit[stanceFor(p)];
-  float scale=tall/570.f;
+  // Insert shots share the dialogue distance. Preserve the eye line
+  // when pulling back, including the gate reflection and the quay.
+  float scale=clamp(tall/724.f,.74f,.88f);
   int px=mid+(reverse?-1:1)*(frame.pin.x-333)*scale;
-  int py=hi(20,top)+(frame.pin.y-frame.crown)*scale;
-  perform(0,px,py,scale,reverse,light,p);
+  int py=hi(20,top)+(frame.pin.y-frame.crown)*(tall/570.f);
+  perform(0,px,py,scale,reverse,light,juneMotion(p,now));
   return;
  }
  Crop c=framing[id];Img a=faces[id];Anchor f=anchor[id];
@@ -385,6 +412,18 @@ static float portraitScale(int id,int size){
  };
  return ref[id]*clamp(size/560.f,.72f,1.35f);
 }
+// Size the face independently of the height of the cloak and raised arms.
+// The hood is wider than a bare head. Calibrate each drawing at the brow.
+static float juneDistance(int pose,int size,int eyes,int speaks){
+ static const float fit[STANCES]={
+  [AT_REST]=1,[AT_CHIN]=.98f,[AT_COLLAR]=1,[PALM_UP]=1.01f,
+  [HEAD_BOWED]=.96f,[DEFYING]=.94f,[HALF_SMILE]=.97f,[PLEDGE]=.99f
+ };
+ float distance=speaks?clamp(.805f+(size-540)*.00028f,.78f,.86f)
+                      :clamp(.745f+(size-510)*.00016f,.73f,.76f);
+ JuneFit frame=juneFit[pose];
+ return lo(distance*fit[pose],(eyes-24.f)/(frame.pin.y-frame.crown));
+}
 static void playerShot(int id,int x,int eyes,int size,int left,int speaks,int mood,float light){
  Anchor f=anchor[id];Img a=faces[id];
  float scale=id>=75?portraitScale(id,size):1000.f*size/(framing[id].extent*a.h);
@@ -395,11 +434,9 @@ static void playerShot(int id,int x,int eyes,int size,int left,int speaks,int mo
  Pose act=cueActor(mood,stageTime(),speaks);
  if(!id){
   int pose=stanceFor(act);
-  JuneFit frame=juneFit[pose];
-  // Room for the hood above and readable hand gestures above the text.
-  if(pose==PALM_UP){eyes=lo(eyes,171);scale=lo(scale,.91f);}
-  if(pose==PLEDGE||pose==AT_COLLAR)scale=lo(scale,1.06f);
-  scale=lo(scale,(eyes-17.f)/(frame.pin.y-frame.crown));
+  if(pose==PALM_UP)eyes=lo(eyes,202);
+  scale=juneDistance(pose,size,eyes,speaks);
+  act=juneMotion(act,now);
  }
  if(f.left)act.angle*=-1;
  perform(id,x,eyes,scale,left^f.left,light,act);
@@ -433,7 +470,7 @@ static void composeShot(int npc,int reverse){
  if(!npc&&menu==REFLECT)centerX=right?743:428;
  int close=focus?731:soft?570:a==SHAME?638:530;
  if(!npc)close=focus?803:soft?667:705;
- if(dialog==90)close=697;
+ if(dialog==90)close=590;
  // Some witnesses won't meet his eyes. Others speak in confidence or
  // stand at arm's length. Keep the reverse shot on the same axis.
  int alone=0,paired=0;
@@ -454,7 +491,7 @@ static void composeShot(int npc,int reverse){
    paired=1;break;
   }
   if(alone){centerX=470;close=729;}
-  if(paired){centerX=reverse?813:318;close=530;}
+  if(paired){centerX=reverse?799:318;close=530;}
   if(!reverse&&(npc==65||npc==63))close=535;
   if(!reverse&&npc==45){alone=1;centerX=395;close=605;}
   if(!reverse&&npc==55){alone=1;centerX=351;}
@@ -473,8 +510,11 @@ static void composeShot(int npc,int reverse){
  // Use a tighter reverse on June rather than growing it out of his hood.
  if(reverse&&npc==1){alone=1;centerX=420;}
  if(reverse&&dialog==603)centerX=445;
- if(!reverse&&npc==1&&!alone){centerX=320;close=490;}
+ if(!reverse&&npc==1&&!alone){centerX=252;close=627;}
+ if(!reverse&&npc==2&&!alone)close=lo(close,541);
  int eyeY=a==SHAME||a==LOSS?253:focus?221:204;
+ if(reverse||!npc)eyeY=hi(eyeY,218);
+ if(!reverse&&npc==1&&!alone)eyeY=241;
  if(!reverse&&npc==45)eyeY=238;
  if(!reverse&&npc>=75)eyeY=hi(eyeY,245);
  if(!reverse&&(npc==33||npc==30||npc==32))eyeY=hi(eyeY,239);
@@ -484,14 +524,14 @@ static void composeShot(int npc,int reverse){
  if(npc&&!alone){
   int side=reverse?npc:0;
   int size=focus?449:soft?489:662;
-  int x=reverse?(focus?174:194):(focus?939:965);
+  int x=reverse?(focus?185:218):(dialog==90?910:893);
   if(paired){size=510;x=reverse?314:823;}
-  if(reverse&&npc==2){size=508;x=123;}
+  if(reverse&&npc==2){size=508;x=152;}
   if(!reverse&&!paired&&dialog!=90){
    // Over the shoulder at the edge of the frame. Keep the light and
    // focus on the witness rather than repeating June's close-up.
-   playerShot(0,994,219,664,1,0,b,.52f);
-  }else playerShot(side,x,focus?195:222,size,!reverse,0,b,paired?.90f:.71f);
+   playerShot(0,933,227,500,1,0,b,.66f);
+  }else playerShot(side,x,side?(focus?195:222):226,size,!reverse,0,b,paired?.90f:.78f);
  }
  playerShot(reverse?0:npc,centerX,eyeY,close,right,1,a,1.06f);
  fog(370,H-370,0x040508,243,0);

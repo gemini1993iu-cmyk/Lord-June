@@ -16,11 +16,11 @@ static void resident(int i,int first,int reply){
 }
 int main(void){
  init();dt=1.f/30;play(1);g.watch=g.leave=1;g.jobs=15;
- zone(4,287,255,2);talk(90);take(120);
+ zone(4,287,255,2);talk(90);take(150);
  next();take(90);closeTalk();
  zone(0,310,309,2);talk(KING);next();next();take(90);closeTalk();
  zone(2,306,287,2);talk(CHIEF);next();next();next();take(90);closeTalk();
- resident(9,0,90);
- resident(0,90,90);
- resident(19,0,90);
+ resident(9,120,135);
+ resident(0,0,105);
+
 }

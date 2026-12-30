@@ -32,6 +32,48 @@ static unsigned eyePrint(Pose p,int reverse,int side,int checkPaint){
  }
  return sample;
 }
+// Probe the actual dialogue renderer away from the eyes. A blink must
+// never be enough to pass an idle-motion check. Hold the line clock
+// still to isolate the continuously running respiratory clock.
+static unsigned sampleRegion(int x0,int y0,int w,int h){
+ unsigned result=17;
+ for(int y=y0;y<y0+h;y++)
+  for(int x=x0;x<x0+w;x++)result=result*31+pix[y*W+x];
+ return result;
+}
+static void checkBreath(void){
+ double oldNow=now;
+ float oldSince=since;
+ since=3.25f;
+ for(int m=0;m<FEELINGS;m++)for(int speaks=0;speaks<=1;speaks++){
+  Pose p=cueActor(m,since,speaks);
+  int pose=stanceFor(p);
+  float scale=juneDistance(pose,speaks?731:664,224,speaks);
+  assert(scale>=.68f&&scale<=(speaks?.87f:.76f));
+  assert(224-scale*(juneFit[pose].pin.y-juneFit[pose].crown+7)>20);
+  float last=0,minRise=99,maxRise=0;
+  for(int n=0;n<=480;n++){
+   Pose moving=juneMotion(p,n/60.f);
+   if(n)assert(fabsf(moving.lift-last)<.15f);
+   last=moving.lift;
+   minRise=lo(minRise,last);maxRise=hi(maxRise,last);
+  }
+  assert((maxRise-minRise)*scale>2.6f);
+  for(int flip=0;flip<=1;flip++){
+   unsigned hood[3],shoulder[3];
+   for(int n=0;n<3;n++){
+    now=(double[]){0,1.12,3.24}[n];
+    memset(pix,0,sizeof pix);
+    playerShot(0,576,224,540,flip,speaks,m,.98f);
+    hood[n]=sampleRegion(426,108,300,58);
+    shoulder[n]=sampleRegion(378,385,396,58);
+   }
+   assert(hood[0]!=hood[1]&&hood[1]!=hood[2]);
+   assert(shoulder[0]!=shoulder[1]&&shoulder[1]!=shoulder[2]);
+  }
+ }
+ now=oldNow;since=oldSince;
+}
 static void checkJune(void){
  int seen=0;
  for(int m=0;m<FEELINGS;m++){
@@ -42,7 +84,7 @@ static void checkJune(void){
   assert(a.w==JUNE_TILE&&a.h==JUNE_TILE);
   if(state==HEAD_BOWED){
    assert(!juneFit[state].lids[0].x1&&!juneFit[state].lids[1].x1);
-   assert(faceSample(0,m,1,1)==faceSample(0,m,2,1));
+   // A bowed figure still breathes. The closed eyes are part of the paint.
    continue;
   }
   float start=firstBlink(0,p);
@@ -93,7 +135,7 @@ static void registerCast(int *seen, int costume, int face){
 }
 int main(void){
  init();dt=1.f/24;play(1);g.watch=1;
- checkJune();checkStories();
+ checkJune();checkBreath();checkStories();
  int seen[countof(faces)]={0};
  // A new wardrobe cannot accidentally give two people the same map
  // silhouette and colours, even if the two use different portrait IDs.
@@ -154,7 +196,7 @@ int main(void){
   samples[j]=faceSample(0,j,1,1);
   for(int k=0;k<j;k++)assert(samples[k]!=samples[j]);
  }
- assert(faceSample(0,LOSS,0,1)==faceSample(0,LOSS,1,1));
+
  g.leave=1;g.jobs=15;
  each(i,stands){
   int id=stands[i].id;NPC a=obj[id];
@@ -210,5 +252,5 @@ int main(void){
   since=1.2;draw();grab(2700+i);if(i==19)grab(2562);
   closeTalk();
  }
- puts("PASS 85 distinct NPCs, timed blinks and reactions, 42 residents and replies, 48 journal reactions, 8 whole June poses, 11 moods, both eyes and orientations, 3 ford decisions, recollection and speaker changes");
+ puts("PASS 85 distinct NPCs, timed blinks and reactions, 42 residents and replies, 48 journal reactions, 8 whole June poses, 11 moods, both eyes and orientations, idle hood and shoulder motion, 3 ford decisions, recollection and speaker changes");
 }
