@@ -36,9 +36,9 @@ static void encounterFace(int i,int target,int x,int y){
  U *dst=pix;
  if(i<0){
   for(int j=0;j<34;j++)for(int k=0;k<110;k++){
-   int u=150+k,v=102+j;
+   int u=273+k*2,v=151+j*2;
    U a=faces[0].p[v*faces[0].w+u];
-   if(a>>24)dst[(y+j)*W+x+k]=inks(a,0,1,u,v);
+   if(a>>24)dst[(y+j)*W+x+k]=a&0xffffff;
   }
  }else{
   int h=target>=0?pack[target].art:i==5?6:7;

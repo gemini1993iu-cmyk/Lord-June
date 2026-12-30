@@ -11,29 +11,53 @@ static unsigned faceSample(int f,int mood,float t,int speaks){
   hash=hash*31+pix[y*W+x];
  return hash;
 }
-// Once the reaction has settled the hood and eyes hold their mark,
-// even several seconds into a reading. Sample both sides of a blink.
-static unsigned eyePrint(Pose p,int reverse){
+// Verify the rendered pixels in each socket independently. The only
+// permitted difference at rest is colour grading of the underlying art.
+static unsigned eyePrint(Pose p,int reverse,int side,int checkPaint){
+ int state=stanceFor(p);JuneFit fit=juneFit[state];
+ Lash l=fit.lids[side];assert(l.x1>l.x0);
  memset(pix,0,sizeof pix);
- perform(0,576,264,3,reverse,1,p);
- unsigned hash=17;
- for(int y=217;y<299;y++)for(int x=481;x<671;x++)hash=hash*31+pix[y*W+x];
- return hash;
+ perform(0,576,200,1,reverse,1,p);
+ unsigned sample=17;
+ for(int y=l.y0-16;y<=l.y0+10;y++)for(int x=l.x0-2;x<=l.x1+2;x++){
+  int sx=576+(reverse?-1:1)*(x-fit.pin.x),sy=200+y-fit.pin.y;
+  U got=pix[sy*W+sx];
+  if(checkPaint){
+   U src=junePlate[state].p[y*JUNE_TILE+x];
+   assert((src>>24)==255);
+   U exact=tint(src,1.01f*(1.04f+p.heat),1.01f,1.01f*(.98f-p.heat));
+   for(int k=0;k<24;k+=8)assert(abs((int)((got>>k)&255)-(int)((exact>>k)&255))<=1);
+  }
+  sample=sample*31+got;
+ }
+ return sample;
 }
 static void checkJune(void){
  int seen=0;
- for(int m=0;m<FEELINGS;m++)seen|=1<<stanceFor(cueActor(m,1,1));
- assert(seen==(1<<STANCES)-1);
- for(int k=1;k<STANCES;k++)assert(memcmp(junePlate[0].p,junePlate[k].p,410*410*sizeof(U)));
- assert(lids[0][0].rx&&lids[0][1].rx);
- for(int mirror=0;mirror<2;mirror++)for(int talker=0;talker<2;talker++){
-  Pose p=cueActor(LISTEN,1,talker);
+ for(int m=0;m<FEELINGS;m++){
+  Pose p=cueActor(m,1,1);
+  int state=stanceFor(p);
+  seen|=1<<state;
+  Img a=junePlate[state];
+  assert(a.w==JUNE_TILE&&a.h==JUNE_TILE);
+  if(state==HEAD_BOWED){
+   assert(!juneFit[state].lids[0].x1&&!juneFit[state].lids[1].x1);
+   assert(faceSample(0,m,1,1)==faceSample(0,m,2,1));
+   continue;
+  }
   float start=firstBlink(0,p);
-  p.time=start;unsigned open=eyePrint(p,mirror);
-  p.time=start+.081f;assert(open!=eyePrint(p,mirror));
-  p.time=start+.31f;assert(open==eyePrint(p,mirror));
-  p.time=start+1.4f;assert(open==eyePrint(p,mirror));
+  for(int mirror=0;mirror<2;mirror++)for(int eye=0;eye<2;eye++){
+   p.time=start;unsigned open=eyePrint(p,mirror,eye,1);
+   p.time=start+.035f;unsigned halfway=eyePrint(p,mirror,eye,0);
+   p.time=start+.083f;unsigned closed=eyePrint(p,mirror,eye,0);
+   assert(open!=closed&&halfway!=open&&halfway!=closed);
+   p.time=start+.35f;assert(open==eyePrint(p,mirror,eye,1));
+   p.time=start+1.2f;assert(open==eyePrint(p,mirror,eye,1));
+  }
  }
+ assert(seen==(1<<STANCES)-1);
+ each(i,junePlate)for(int j=0;j<i;j++)
+  assert(memcmp(junePlate[i].p,junePlate[j].p,JUNE_TILE*JUNE_TILE*sizeof(U)));
 }
 static void checkStories(void){
  Save orig=g;
@@ -91,7 +115,7 @@ int main(void){
  greet(0);
  each(i,ward){
   registerCast(seen,FIRST_WALKER+i,likeness[FIRST_WALKER+i]);
-  assert(villagers[i][0]<FEELINGS&&villagers[i][1]<FEELINGS);
+  each(j,villagers[i])assert(villagers[i][j]<FEELINGS);
   for(int j=0;j<i;j++)assert(strcmp(ward[i].name,ward[j].name));
  }
  int n=0;
@@ -102,10 +126,10 @@ int main(void){
   // shots give listeners their own cue. Check both the data and pixels.
   // Helmeted figures have no moving eyes. Their neutral face must stay
   // registered, even if the collar below the sampling window rises.
-  if(!lids[i][0].rx){
+  if(i&&!lids[i][0].rx){
    Pose p=cueActor(LISTEN,1,0);assert(!blinkAt(i,p));
   }
-  assert(faceSample(i,PLEA,.16f,1)!=faceSample(i,PLEA,.68f,1));
+  if(i)assert(faceSample(i,PLEA,.16f,1)!=faceSample(i,PLEA,.68f,1));
   for(int voice=0;voice<2;voice++){
    Pose p=cueActor(STEEL,0,voice);
    float start=firstBlink(i,p);
@@ -113,7 +137,7 @@ int main(void){
     p.time=start+frame*.025f;
     float cover=blinkAt(i,p);
     assert(cover>=0&&cover<=1);
-    if(!lids[i][0].rx||frame==0||frame==10)assert(cover<.001f);
+    if((i&&!lids[i][0].rx)||frame==0||frame==10)assert(cover<.001f);
     else if(frame==3)assert(cover>.99f);
    }
   }
@@ -130,7 +154,7 @@ int main(void){
   samples[j]=faceSample(0,j,1,1);
   for(int k=0;k<j;k++)assert(samples[k]!=samples[j]);
  }
- assert(faceSample(0,LOSS,0,1)!=faceSample(0,LOSS,1,1));
+ assert(faceSample(0,LOSS,0,1)==faceSample(0,LOSS,1,1));
  g.leave=1;g.jobs=15;
  each(i,stands){
   int id=stands[i].id;NPC a=obj[id];
@@ -179,10 +203,12 @@ int main(void){
  assert(dialog==603);since=.72;still(2561);closeTalk();
  for(int i=0;i<countof(ward);i++){
   zone(rounds[i].z,rounds[i].x,rounds[i].y,2);
-  greetWard(i);since=.81;still(2600+i);
+  greetWard(i);since=.81;
+  assert(directionFor(1,0)==villagers[i][2]);still(2600+i);
   key[ACT]=1;update();key[ACT]=0;assert(answering&&!since);
+  assert(directionFor(1,1)==villagers[i][1]);
   since=1.2;draw();grab(2700+i);if(i==19)grab(2562);
   closeTalk();
  }
- puts("PASS 85 distinct NPCs, timed blinks and reactions, 42 residents and replies, 48 journal reactions, 11 poses, 3 ford decisions, recollection and speaker changes");
+ puts("PASS 85 distinct NPCs, timed blinks and reactions, 42 residents and replies, 48 journal reactions, 8 whole June poses, 11 moods, both eyes and orientations, 3 ford decisions, recollection and speaker changes");
 }

@@ -7,11 +7,16 @@ static void riverside(Img image){
  box(0,0,W,H,0x030d20,126);
 }
 static void doubleExposure(int x,int y,float scale,float angle,float visible,int reflection){
- Img a=faces[0];
+ // The bowed painting has naturally closed eyes. No living blink,
+ // interpolated pupil or borrowed hand is present on the dead man.
+ int pose=angle?HEAD_BOWED:reflection?AT_REST:PALM_UP;
+ Img a=junePlate[pose];
+ Anchor pin=juneFit[pose].pin;
+ scale/=2.20f;
  float co=cosf(angle)/scale,si=sinf(angle)/scale;
  for(int v=0;v<H;v++)for(int u=0;u<W;u++){
   // Reflect the second figure about its lip. At the quay the body is lying down.
-  float sx=201-(u-x)*co-(v-y)*si,sy=120+(v-y)*co-(u-x)*si;
+  float sx=pin.x-28-(u-x)*co-(v-y)*si,sy=pin.y+(v-y)*co-(u-x)*si;
   if(sx<0||sy<0||sx>=a.w-1||sy>=a.h-1)continue;
   U *s=a.p+(int)sx+a.w*(int)sy;
   int k=(sx-(int)sx)*256,l=(sy-(int)sy)*256;
@@ -20,7 +25,6 @@ static void doubleExposure(int x,int y,float scale,float angle,float visible,int
   if(!alpha)continue;
   if(angle)alpha*=smooth((u-466)/216.f);
   if(reflection)alpha*=1-smooth((sq((u-x)/132.f)+sq((v-y)/138.f)-.63f)/.37f);
-  c=inks(c,0,0,sx,sy);
   int grey=((c>>16&255)+2*(c>>8&255)+(c&255))/4;
   U light=mix(tint(c,.52,.86,1.2),rgb(grey*.75,grey*1.02,grey*1.12),126);
   float rim=.86f+.08f*sinf(.067f*v+now*2)+.05f*sinf(.14f*v-now*3);
@@ -63,8 +67,9 @@ static void quayBody(){
  float zoom=smooth(since/2.5f),scale=2.58f+.54f*zoom,angle=1.33f;
  int x=827-11*zoom,y=272-16*zoom;
  doubleExposure(x,y,scale,angle,1,0);
- int u=x-scale*(5*cosf(angle)+29*sinf(angle));
- int v=y+scale*(29*cosf(angle)-5*sinf(angle));
+ // Lower lip at (385,299) relative to the bowed pose's pivot.
+ int u=x-scale*(15*cosf(angle)+56*sinf(angle))/2.2f;
+ int v=y+scale*(56*cosf(angle)-15*sinf(angle))/2.2f;
  float stain=smooth((since-.3f)/1.6f);
  oval(u,v,4+4*stain,3+3*stain,0x710c1b,97+151*stain);
  for(int k=0;k<22*stain;k++)oval(u-k/3,v+k,2,2,0x64091a,200);

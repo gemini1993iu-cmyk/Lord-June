@@ -4,7 +4,7 @@ temp=f'june.pak.{os.getpid()}.tmp'
 with open(temp,'wb') as f:
  for file in sorted(glob.glob('assets/*')):
   name=os.path.basename(file)
-  if name in ("flame.png","shout.dat","shout.png","fiends.png") or name.endswith((".tex",".bin")) or (name.endswith(".jpg") and not (name.startswith(("leaf","view")) or name=="bg0.jpg")) or name.startswith(("font7","font8","field")) or name in ["smith.png","bread.png","goods.png"]:continue
+  if name in ("face0.png","flame.png","shout.dat","shout.png","fiends.png") or name.endswith((".tex",".bin")) or (name.endswith(".jpg") and not (name.startswith(("leaf","view")) or name=="bg0.jpg")) or name.startswith(("font7","font8","field")) or name in ["smith.png","bread.png","goods.png"]:continue
   # Overlay on the immutable 5.6 pack, including clean restores.
   override=os.path.join('soul',name)
   if name=='ex12.png':file='assets/icon54.png' # legacy slot, never show discarded art
@@ -24,8 +24,9 @@ with open(temp,'wb') as f:
  with open("reach/devourer.png","rb") as skull:
   s=skull.read()
   f.write(struct.pack('24sI',b'devourer.png',len(s)));f.write(s);f.write(bytes(-len(s)%4))
- s=open("pipeline/blue.png","rb").read()
- f.write(struct.pack("24sI",b"iris.png",len(s))+s+bytes(-len(s)%4))
+ for name in ("june-dialogue.png","june-emotion.png"):
+  with open("pipeline/"+name,"rb") as image:s=image.read()
+  f.write(struct.pack("24sI",name.encode(),len(s))+s+bytes(-len(s)%4))
  f.write(bytes(28))
 
 os.replace(temp,'june.pak')

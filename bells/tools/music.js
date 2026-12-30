@@ -256,12 +256,12 @@ async function stock(file){
  }
  await checked(old,info.base.sha256,info.base.bytes);
  const blocks=[];
- if(info.supplemental){
-  const part=info.supplemental;
-  const local=Array.from($('base').files).find(f=>f.size===part.bytes);
-  report('Checking the new artwork…');
+ const updates=info.updates||(info.supplemental?[info.supplemental]:[]);
+ for(const [which,part] of updates.entries()){
+  const local=Array.from($('base').files).find(f=>f.name===part.file&&f.size===part.bytes);
+  report('Checking the artwork… '+(which+1)+' / '+updates.length);
   const source=local||await fetchPart(part.url);
-  if(!local&&!source.ok)throw Error('The 6.3.1 game data is unavailable.');
+  if(!local&&!source.ok)throw Error('The 6.3.2 game data is unavailable.');
   blocks.push(await checked(new Uint8Array(await source.arrayBuffer()),part.sha256,part.bytes));
  }
  blocks.push(decode(info.data));

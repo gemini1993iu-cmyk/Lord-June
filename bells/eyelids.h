@@ -3,7 +3,7 @@
 // A missing eye is occluded, already shut, or behind metal. Never paint one.
 typedef struct { short x,y,rx,ry,tilt; } Lid;
 static const Lid lids[countof(faces)][2]={
- [0]={{76,57,15,6,1},{126,59,10,5,-1}},
+ // June uses the per-pose lash curves in expressions.h.
  [1]={{75,61,15,6,-3},{121,60,7,4,1}},
  [2]={{65,61,19,8,0},{135,61,14,7,0}},
  [3]={{77,57,14,6,2},{123,65,9,5,1}},

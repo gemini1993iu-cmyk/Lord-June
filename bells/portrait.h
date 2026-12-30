@@ -1,13 +1,11 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 #include "folio.h"
 static Img faces[110],scenery[9],mindscapes[12];
-static U inks(U,int,int,int,int);
 #include "june_pose.h"
 static void loadPortraits(void){
  char name[32];
  each(i,mindscapes){sprintf(name,"echo%d.jpg",i);mindscapes[i]=load(name);}
  each(i,scenery){sprintf(name,"view%d.jpg",i);scenery[i]=load(name);}
- faces[0]=load("face0.png");
  each(i,likeness)if(likeness[i]){
   int f=likeness[i];
   sprintf(name,"face%d.png",f);
@@ -19,7 +17,7 @@ static void loadPortraits(void){
 }
 typedef struct {int cx,y,extent;} Crop;
 static const Crop framing[countof(faces)]={
- {481,50,566},{390,8,858},{462,0,682},{478,6,722},{454,20,666},
+ {511,0,903},{390,8,858},{462,0,682},{478,6,722},{454,20,666},
  {430,12,714},{486,0,696},{443,0,668},{440,0,691},
  [16]={539,0,653},{468,0,746},{423,0,740},{401,0,659},{362,128,727},
  {454,0,700},{504,0,767},{476,0,689},{470,0,647},{474,0,660},{529,89,670},
@@ -46,20 +44,11 @@ static const Crop framing[countof(faces)]={
  {355,44,702},{485,86,696},{601,132,677},{468,69,711},
  {584,5,711},{502,12,680},{544,7,728},{392,98,657}
 };
-static U inks(U c,int id,int active,int u,int v){
+static U raiderInk(U c,int active){
  int r=c>>16&255,g=c>>8&255,b=c&255;
  int light=(r+2*g+b)/4;
- // Exclude the shadow inside the hood, the clasp and face.
- // Coordinates here are source pixels in the 410px mage painting.
- int face=v>=68 && u>=156 && u<242 && u+v>258 && sq((u-202)/45.f)+sq((v-116)/52.f)<1;
-
- if(!id && !face && r>=b && r>g){
-   float dye=smooth((r-g)/7.f)*(1-smooth((r-105)/65.f));
-
-   r+=dye*(light*.45f-r);g+=dye*(light*1.61f-g);b+=dye*(light*1.59f-b);
- }
- if(id==6&&r<115&&r>g+5){r=light*1.9;g=light*.60;b=light*.60;}
- float shade=id?(active?1.06:.97):1;
+ if(r<115&&r>g+5){r=light*1.9;g=light*.60;b=light*.60;}
+ float shade=active?1.06:.97;
  return rgb(3+r*shade,2+g*shade,4+b*shade);
 }
 // Two short box passes on a reduced buffer approximate shallow focus.

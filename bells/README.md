@@ -1,26 +1,22 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.3.1
+## The Soul Tithe · Build 6.3.2
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.1-Launcher.zip) · [Scene guide and build notes](notes/BUILD631.md) · [Controls](#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.2-Launcher.zip) · [Scene guide and build notes](notes/BUILD632.md) · [Controls](#controls)
 
-![Perrin looks for a familiar face at the Brass Hart](tools/art/perrin631.webp)
+![Perrin looks for a familiar face at the Brass Hart](tools/art/perrin632.webp)
 
-[Watch the dialogue reel](release/June-6.3.1.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](tools/art/company630.webp) · [Previous build](notes/BUILD630.md)
+[Watch the dialogue reel](release/June-6.3.2.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](tools/art/company630.webp) · [Previous build](notes/BUILD631.md)
 
-### Under the hood
+### The man at the quay
 
-Give June a moment before answering Perrin. Watch his eyes as he takes in the question, then follow his gaze at the south quay. In the King’s Hall his hand opens as he asks about the herders. He can rest, reach for his collar or bring a hand to his chin. The wand has gone from his portrait.
+Perrin has seen a dead man with June’s face. Watch where June puts his hand when he sees the body. Later, in the King’s Hall, the same hand goes to his heart.
 
 | The south quay | The audience |
 | --- | --- |
-| ![June looks at the body](tools/art/quay631.webp) | ![June considers the King's request](tools/art/king631.webp) |
+| ![June recognises the face](tools/art/quay632.webp) | ![June gives his word](tools/art/oath632.webp) |
 
-Kirodu’s questions now follow what June has actually learnt. A token from the well, a charter, and a stranger’s account each lead to a different exchange. Mara remembers when she has already described the voice below the shed.
-
-| Maid Ivara | Maid Adra |
-| --- | --- |
-| ![Ivara in the gallery](tools/art/ivara631.webp) | ![Adra by the fire](tools/art/adra631.webp) |
+June now has eight complete dialogue paintings. Each gesture includes the shoulder, sleeve, wrist and fingers. Each blink follows the shape of the eyes in that painting. [See the poses, sources and animation checks](notes/BUILD632.md).
 
 ### The porter’s coat
 
@@ -54,7 +50,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.3.1.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.3.2.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 
@@ -147,4 +143,4 @@ Choose **Journal** in the pause menu for the chapter objective, errands and clue
 
 ### Rebuilding the game
 
-See [the build notes](notes/BUILD631.md) for the source, save migration, media and test instructions.
+See [the build notes](notes/BUILD632.md) for the source, save migration, media and test instructions.

@@ -4,7 +4,7 @@ typedef struct {int x,y,left;} Anchor;
 static const Anchor anchor[countof(faces)]={
  [37]={232,86,0},[57]={148,55,0},[96]={235,88,0},[98]={200,92,1},
  [106]={199,93,0},[108]={214,103,0},
- [0]={214,118,0},
+ [0]={400,185,0},
  [1]={198,156,0},
  [2]={197,68,0},
  [3]={199,113,0},
@@ -110,7 +110,7 @@ static float firstBlink(int id,Pose p){
  return (p.speaking?.74f:1.96f)+.041f*((id*31+p.mood*19)%27);
 }
 static float blinkAt(int id,Pose p){
- if(!lids[id][0].rx)return 0;
+ if(id&&!lids[id][0].rx)return 0;
  float t=p.time-firstBlink(id,p);
  if(t<0)return 0;
  // The two unequal intervals keep long reads from looking metronomic.
@@ -164,43 +164,52 @@ static U closeLid(U c,Eyelid eye,float x,float y,float amount){
 }
 #include "expressions.h"
 static void perform(int id,int x0,int y0,float scale,int reverse,float light,Pose p){
- Img a=id?faces[id]:junePlate[stanceFor(p)];Anchor f=anchor[id];
- Reading r=readingPose[p.mood];
- float blink=blinkAt(id,p);
- Eyelid e0=fitLid(id,0),e1=fitLid(id,1);
+ int pose=id?AT_REST:stanceFor(p);
+ Img a=id?faces[id]:junePlate[pose];
+ Anchor f=id?anchor[id]:juneFit[pose].pin;
+ float blink=!id&&pose==HEAD_BOWED?0:blinkAt(id,p);
+ Eyelid e0=id?fitLid(id,0):(Eyelid){{0},a,f},e1=fitLid(id,1);
  float direction=reverse?-1.f:1.f;
  float phase=p.time*(1.27f+.041f*(id%9))+.87f*(id%7);
  float inhale=smooth(.5f-.5f*cosf(phase))*smooth(p.time*2);
- float lean=id?0:r.lean*(p.speaking?1:.66f);
+
  for(int y=0;y<H;y++){
   // Pivot only the head. A quiet rise in the collar sits between a
   // stationary jaw and stationary hem. Never translate or rock the plate.
   float local=(y-y0)/scale;
   float head=1-smooth((local-36)/29.f);
   float chest=smooth((local-44)/32.f)*(1-smooth((local-77)/74.f));
-  float angle=p.angle*head*(id?.74f:1.56f);
+  // June has complete, individually drawn head angles. Keep the
+  // fingertips on the chin and the wrist on the same curve as the cuff.
+  if(!id){
+   head=0;
+   chest=smooth((local-85)/68.f)*(1-smooth((local-160)/130.f));
+   if(pose==AT_CHIN||pose==PALM_UP)chest*=.36f;
+  }
+  float angle=p.angle*head*.74f;
   float co=cosf(angle)/scale,si=sinf(angle)/scale;
   float dx=direction*co,dy=-direction*si;
   float ry=y-y0-p.drop*head*.57f+inhale*chest*1.6f;
-  float u0=f.x+ry*si-x0*dx-(lean+angle*48)*head;
+  float u0=f.x+ry*si-x0*dx-angle*48*head;
   float v0=f.y+ry*co-x0*dy;
   float s=light*(1.01f-.31f*smooth((y-290)/320.f));
   for(int x=0;x<W;x++){
    float u=u0+x*dx,v=v0+x*dy;
    if(u<0||u>=a.w-1||v<0||v>=a.h-1)continue;
    float ex=(u-f.x)*2+100,ey=(v-f.y)*2+60;
-   if(!id)v+=expressionY(u,v,r,p);
    int q=(int)v*a.w+(int)u,kx=(u-(int)u)*256,ky=(v-(int)v)*256;
    U *c=a.p+q;
    if(!((c[0]|c[1]|c[a.w]|c[a.w+1])>>24))continue;
    int alpha=((((c[0]>>24)*(256-kx)+(c[1]>>24)*kx)*(256-ky)+((c[a.w]>>24)*(256-kx)+(c[a.w+1]>>24)*kx)*ky)>>16);
    U color=mix(mix(c[0],c[1],kx),mix(c[a.w],c[a.w+1],kx),ky);
-   if(!id&&ey>41&&ey<66)color=gaze(color,ex,ey,r,blink);
-   else if(blink&&ey>22&&ey<90){
+   if(!id&&blink&&ey>13&&ey<108){
+    color=juneLid(color,e0,juneFit[pose].lids[0],u,v,blink);
+    color=juneLid(color,e0,juneFit[pose].lids[1],u,v,blink);
+   }else if(id&&blink&&ey>22&&ey<90){
     color=closeLid(color,e0,ex,ey,blink);
     color=closeLid(color,e1,ex,ey,blink);
    }
-   if(id==6)color=inks(color,id,light>.88f,u,v);
+   if(id==6)color=raiderInk(color,light>.88f);
    float border=lo(u,a.w-1-u)*scale;
    if(border<55)alpha*=smooth(border/55);
    if((a.h-v)*scale<145)alpha*=smooth((a.h-v)*scale/145.f);
@@ -219,14 +228,50 @@ static const unsigned char thoughts[]={
  TENDER,FURY,FURY,DOUBT,LOSS,FEAR,STEEL,PLEA,FLINCH,SHAME,LOSS,TENDER,
  RELIEF,TENDER,LOSS,TENDER,FLINCH,FEAR,DOUBT,TENDER,LOSS,SHAME,PLEA,TENDER
 };
-static const unsigned char villagers[][2]={
- {TENDER,LOSS},{SHAME,DOUBT},{STEEL,FEAR},{STEEL,SHAME},{LOSS,TENDER},{FURY,FEAR},
- {FEAR,DOUBT},{SHAME,STEEL},{FLINCH,PLEA},{SHAME,FURY},{FEAR,FLINCH},{DOUBT,FEAR},
- {DOUBT,STEEL},{SHAME,PLEA},{TENDER,LOSS},{FEAR,FLINCH},{DOUBT,FEAR},{RELIEF,SHAME},
- {FURY,DOUBT},{LOSS,TENDER},{FEAR,DOUBT},{LOSS,PLEA},{STEEL,DOUBT},{SHAME,FURY},
- {FEAR,FLINCH},{PLEA,SHAME},{SHAME,FURY},{STEEL,TENDER},{FEAR,SHAME},{PLEA,LOSS},
- {DOUBT,STEEL},{FEAR,DOUBT},{STEEL,FEAR},{SHAME,FLINCH},{FURY,SHAME},{FEAR,FLINCH},
- {LOSS,TENDER},{FLINCH,FEAR},{SHAME,LOSS},{DOUBT,SHAME},{FEAR,PLEA},{STEEL,DOUBT}
+// Resident, June answering, June listening. Cues are in ward order.
+static const unsigned char villagers[][3]={
+ {TENDER,LOSS,LISTEN}, // Odran
+ {SHAME,DOUBT,FEAR}, // Mavren
+ {STEEL,FEAR,DOUBT}, // Harl
+ {STEEL,SHAME,FEAR}, // Tamra
+ {LOSS,LOSS,LISTEN}, // Baro
+ {FURY,PLEA,FEAR}, // Marel
+ {FEAR,DOUBT,LISTEN}, // Varik
+ {SHAME,DOUBT,LISTEN}, // Rolan
+ {FLINCH,DOUBT,FLINCH}, // Yara
+ {SHAME,FURY,DOUBT}, // Joren
+ {FEAR,FLINCH,LISTEN}, // Korven
+ {DOUBT,TENDER,DOUBT}, // Arda
+ {DOUBT,FURY,DOUBT}, // Senrik
+ {SHAME,PLEA,LISTEN}, // Enya
+ {TENDER,LOSS,DOUBT}, // Iria
+ {FEAR,STEEL,FEAR}, // Morven
+ {DOUBT,FEAR,DOUBT}, // Vena
+ {RELIEF,SHAME,DOUBT}, // Orek
+ {FURY,FURY,FLINCH}, // Tovan
+ {LOSS,TENDER,LOSS}, // Dran
+ {FEAR,PLEA,FEAR}, // Ilva
+ {LOSS,PLEA,LISTEN}, // Askel
+ {STEEL,TENDER,DOUBT}, // Nara
+ {SHAME,FURY,DOUBT}, // Lorik
+ {FEAR,FLINCH,LISTEN}, // Dalen
+ {PLEA,SHAME,LISTEN}, // Mira
+ {SHAME,LOSS,FEAR}, // Anrik
+ {STEEL,TENDER,LISTEN}, // Sovan
+ {FEAR,SHAME,FLINCH}, // Neris
+ {PLEA,LOSS,LISTEN}, // Olin
+ {DOUBT,STEEL,DOUBT}, // Hadrik
+ {FEAR,DOUBT,FEAR}, // Risan
+ {STEEL,FEAR,DOUBT}, // Dara
+ {SHAME,FLINCH,LISTEN}, // Venno
+ {FURY,SHAME,FEAR}, // Rhela
+ {FEAR,FLINCH,DOUBT}, // Tarin
+ {LOSS,STEEL,LOSS}, // Ilar
+ {FLINCH,FEAR,LISTEN}, // Ravan
+ {SHAME,LOSS,FLINCH}, // Keld
+ {DOUBT,SHAME,FEAR}, // Irna
+ {FEAR,PLEA,FEAR}, // Vara
+ {STEEL,PLEA,DOUBT}, // Korael
 };
 _Static_assert(countof(thoughts)==countof(traces)&&countof(villagers)==countof(ward),"Missing performance");
 static int directionFor(int june,int speaks){
@@ -246,7 +291,7 @@ static int directionFor(int june,int speaks){
   return DOUBT;
  }
  if(menu==GATE_VOW)return choice?STEEL:g.moth?LOSS:FEAR;
- if(dialog==WARD_TALK)return villagers[visitor][june];
+ if(dialog==WARD_TALK)return villagers[visitor][june?(speaks?1:2):0];
  if(!speaks){
   if(dialog==90)return DOUBT;
   if(dialog==TOLL||dialog==706||dialog==709)return STEEL;
@@ -275,7 +320,7 @@ static int directionFor(int june,int speaks){
   return g.mission?STEEL:SHAME;
  case MARA:return g.witness?LOSS:g.byreKey?FLINCH:PLEA;
  case TOLL:case 606:case 611:return FURY;
- case 102:return PLEA;
+ case 102:return STEEL;
  case 701:return STEEL;
  case 708:return LOSS;
  case 709:case 706:return PLEA;
@@ -308,6 +353,15 @@ static void actor(int id,int mid,int top,int tall,int reverse,float light){
   if(menu==5)emotion=readingId==47?(g.soulLaw==3?TENDER:LOSS):FEAR;
   if(g.finished&&menu!=5)emotion=g.finished==2?FEAR:g.soulLaw==3?RELIEF:LOSS;
  }
+ if(!id){
+  Pose p=cueActor(emotion,stageTime(),0);
+  JuneFit frame=juneFit[stanceFor(p)];
+  float scale=tall/570.f;
+  int px=mid+(reverse?-1:1)*(frame.pin.x-333)*scale;
+  int py=hi(20,top)+(frame.pin.y-frame.crown)*scale;
+  perform(0,px,py,scale,reverse,light,p);
+  return;
+ }
  Crop c=framing[id];Img a=faces[id];Anchor f=anchor[id];
  float scale=1000.f*tall/(c.extent*a.h);
  perform(id,mid+(reverse?-1:1)*(f.x-c.cx*.001f*a.w)*scale,
@@ -337,8 +391,16 @@ static void playerShot(int id,int x,int eyes,int size,int left,int speaks,int mo
  if(id>=75)scale=lo(scale,(eyes-6.f)/hi(20,f.y-hairline[id]));
  if(id==45)scale=lo(scale,3.16f);
  if(id==65)scale*=1.18f;
- if(id==0||id==16)scale=lo(scale,(eyes-19.f)/(f.y-(id==16?16:18)));
+ if(id==16)scale=lo(scale,(eyes-19.f)/(f.y-16));
  Pose act=cueActor(mood,stageTime(),speaks);
+ if(!id){
+  int pose=stanceFor(act);
+  JuneFit frame=juneFit[pose];
+  // Room for the hood above and readable hand gestures above the text.
+  if(pose==PALM_UP){eyes=lo(eyes,171);scale=lo(scale,.91f);}
+  if(pose==PLEDGE||pose==AT_COLLAR)scale=lo(scale,1.06f);
+  scale=lo(scale,(eyes-17.f)/(frame.pin.y-frame.crown));
+ }
  if(f.left)act.angle*=-1;
  perform(id,x,eyes,scale,left^f.left,light,act);
 }
@@ -409,7 +471,8 @@ static void composeShot(int npc,int reverse){
  }
  // The king's sceptre occupies the far half of his painting.
  // Use a tighter reverse on June rather than growing it out of his hood.
- if(reverse&&npc==1){alone=1;centerX=504;}
+ if(reverse&&npc==1){alone=1;centerX=420;}
+ if(reverse&&dialog==603)centerX=445;
  if(!reverse&&npc==1&&!alone){centerX=320;close=490;}
  int eyeY=a==SHAME||a==LOSS?253:focus?221:204;
  if(!reverse&&npc==45)eyeY=238;
