@@ -1,12 +1,20 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.2.1
+## The Soul Tithe · Build 6.3.0
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.2.1-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD621.md) · [Controls](bells/README.md#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.0-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD630.md) · [Controls](bells/README.md#controls)
 
-![Maid Ivara in the high gallery](bells/tools/art/ivara621.webp)
+![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin630.webp)
 
-[Watch the dialogue reel](bells/release/June-6.2.1.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company621.webp) · [Previous build](bells/notes/BUILD620.md)
+[Watch the dialogue reel](bells/release/June-6.3.0.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD621.md)
+
+### Faces in the lamplight
+
+Wait a moment before answering Perrin. Watch his eyes, then June’s brow under the hood. In the high gallery, listen to Ivara and watch her settle as she speaks. The doorkeeper has a steel visor. Look for his answer in the tilt of his helm.
+
+| Maid Ivara | Maid Adra |
+| --- | --- |
+| ![Ivara in the gallery](bells/tools/art/ivara630.webp) | ![Adra by the fire](bells/tools/art/adra630.webp) |
 
 ### The porter’s coat
 
@@ -14,7 +22,7 @@ In the high gallery, find Ivara by the linen. She knows where a man’s name is 
 
 | The high gallery | The kitchen |
 | --- | --- |
-| ![Ivara at work](bells/tools/art/gallery621.webp) | ![Adra by the cooking fire](bells/tools/art/kitchen621.webp) |
+| ![Ivara at work](bells/tools/art/gallery630.webp) | ![Adra by the cooking fire](bells/tools/art/kitchen630.webp) |
 
 ### The bent wing
 
@@ -40,7 +48,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.2.1.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.3.0.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 

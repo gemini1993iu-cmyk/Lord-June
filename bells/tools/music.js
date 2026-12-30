@@ -220,6 +220,16 @@ function decode(s){
  }
  return result;
 }
+// Keep a temporary GitHub/CDN outage from discarding all completed parts.
+async function fetchPart(url){
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const r=await fetch(url,{signal:AbortSignal.timeout(90000)});
+   if(r.ok||attempt===2||r.status<500&&r.status!==429)return r;
+  }catch(e){if(attempt===2)throw e}
+  await new Promise(done=>setTimeout(done,600*(attempt+1)));
+ }
+}
 async function stock(file){
  if(!window.crypto?.subtle)throw Error('Open in a current version of Edge or Chrome on your PC.');
  if(!file&&$('offline').textContent.length)return checked(decode($('offline').textContent),info.sha256,info.size);
@@ -239,7 +249,7 @@ async function stock(file){
   let pos=0;
   for(const part of info.base.parts){
    report('Downloading verified game data… '+Math.floor(pos*100/old.length)+'%');
-   const res=await fetch(info.url+part.file,{signal:AbortSignal.timeout(90000)});
+   const res=await fetchPart(info.url+part.file);
    if(!res.ok)throw Error('Could not load the shared game files.');
    old.set(await checked(new Uint8Array(await res.arrayBuffer()),part.sha256,part.bytes),pos);pos+=part.bytes;
   }
@@ -250,8 +260,8 @@ async function stock(file){
   const part=info.supplemental;
   const local=Array.from($('base').files).find(f=>f.size===part.bytes);
   report('Checking the new artwork…');
-  const source=local||await fetch(part.url,{signal:AbortSignal.timeout(90000)});
-  if(!local&&!source.ok)throw Error('The 6.2.1 game data is unavailable.');
+  const source=local||await fetchPart(part.url);
+  if(!local&&!source.ok)throw Error('The 6.3.0 game data is unavailable.');
   blocks.push(await checked(new Uint8Array(await source.arrayBuffer()),part.sha256,part.bytes));
  }
  blocks.push(decode(info.data));

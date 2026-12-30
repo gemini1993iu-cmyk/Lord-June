@@ -1,5 +1,5 @@
 // Print the actual close-up, front and profile used by each speaking role.
-// Pipe the 1920 x 4840 BGRA stream through ImageMagick as in BUILD621.md.
+// Pipe the 1920 x 4840 BGRA stream through ImageMagick as in BUILD630.md.
 #include "../main.c"
 enum {CW=480,CH=220,COLS=4,ROWS=22};
 static U sheetPixels[CH*ROWS][CW*COLS];
@@ -14,7 +14,7 @@ static void card(int slot,const char *who,const char *role){
  int id=likeness[slot];
  rect(0,0,W,H,0x11141a);
  glow(113,86,225,0xac6342,164);glow(347,126,126,0x415c64,158);
- float scale=id>=75?.88f:lo(1.12f,337.f/faces[id].w);
+ float scale=id>=75?portraitScale(id,560)*.39f:lo(1.12f,337.f/faces[id].w);
  perform(id,109,83,scale,anchor[id].left,1,(Pose){0});
  for(int x=150;x<310;x++)box(x,0,1,CH,0x11141a,smooth((x-150)/113.f)*255);
  fog(133,89,0x0c0d13,255,0);
@@ -34,7 +34,7 @@ static void label(const char *a,const char *b){
 }
 int main(void){
  init();
- label("The Soul Tithe","The people of Melior   /   6.2.1");
+ label("The Soul Tithe","The people of Melior   /   6.3.0");
  each(i,obj)if(human(i))card(obj[i].who,i>=CHAMBERLAIN?obj[i].label:names[i],places[obj[i].z]);
  label("The traders","Aster and Mondu");
  each(i,keepers)card(FIRST_SHOP+i,keepers[i].name,places[14+i]);

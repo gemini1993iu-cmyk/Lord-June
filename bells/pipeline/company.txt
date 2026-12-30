@@ -1,4 +1,4 @@
-# Sprite   name   painting (F = Flare)   base   clothing layers from the LPC walk sheet index
+# Sprite   name   painting   base   clothing layers from the LPC walk sheet index
 1 King 1 m 31coal 82coal 15bark 27coal 88gold 6honey
 2 Kirodu 2 m 23steel 22steel 27earth 10earth 93iron 44earth
 3 Alden 3 m 23steel 26azure 22gold 27azure 46steel 53steel 60blood
@@ -7,79 +7,79 @@
 6 Stranger 6 m 25bark 70coal 15blood 27blood
 7 Watch 7 f 84steel 81earth 76honey 101steel
 8 Oswin 8 p 82wool 39bark 67earth 48straw
-9 Fenn F21 m 82olive 39earth 102honey
+9 Fenn 96 m 82oat 39bark 19wine 50earth
 10 Ludas 37 m 82earth 79bark 63ash 19slate
-11 Merel F23 m 82moss 39night 103bark
-12 Arven F31 m 23iron 26steel 22iron 102coal
-13 Kelvan F33 m 23iron 39slate 102coal 19earth
+11 Merel 98 m 82moss 27bark 76straw 87 48pine 49blood
+12 Arven 106 m 23iron 25earth 19slate 17iron
+13 Kelvan 108 m 23steel 26rust 46steel 53steel
 14 Dasro 57 m 23steel 39wine 5ash 53iron
 16 Perrin 16 m 82bark 39earth 63rust 95bark
 17 Orin 17 m 31snow 97snow 27slate 10coal 5coal 88iron 96steel
 18 Linnet 18 f 32snow 99snow 27steel 94iron 107ash 96steel
 19 Bess 19 f 32bark 80earth 78oat 66bark 15bark
-20 Hobb F32 m 82coal 79bark 76honey 70earth
+20 Hobb 107 m 23iron 79earth 105earth 6bark
 21 Edrin 21 p 82wine 39gold 19violet 67coal 50wine 95straw
 22 Brann 22 m 23steel 26iron 22gold 27blood 46steel 54iron 60blood
 23 Hugh 23 m 23steel 39blood 46iron
 24 Sabine 24 f 32bark 81earth 107ash 95bark
 25 Morley 25 m 82teal 19oat 27teal 93gold 10earth 5earth 48teal 49straw
-26 Rafe 26 m 82oat 39earth 67earth 95earth
-27 Maelin F14 fw 32snow 80snow 11coal 19pink
+26 Rafe 94 md 82wine 39earth 19honey 44ash 50wine
+27 Maelin 81 f 32ink 80ink 76honey 90gold 89gold
 28 Torr 20 e 25earth 79bark 8snow 6snow 21gold
-29 Ysra F2 fw 32gold 80slate 94oat 64coal 90gold
-30 Ansel F19 m 82slate 39bark 76earth 70earth
-31 Bryn F5 f 84iron 85iron 62coal
+29 Ysra 77 fw 32berry 80gold 27moss 19berry 67earth 89gold
+30 Ansel 26 m 82oat 39earth 67earth 95earth
+31 Bryn 80 f 84iron 85iron 62ash 19azure
 32 Sorrel 35 e 31snow 82snow 5ash 15snow 27snow
 33 Cedric 59 m 25olive 79rust 7earth 50rust
 34 Iona 43 f 32sky 80sky 89gold 76straw 87 90moss
-35 Nell F8 f 32violet 80violet 78oat 19violet 67earth
+35 Nell 83 f 32rust 80earth 78oat 62straw 19bark
 36 Corin 62 p 23iron 26steel 27night 44bark 56iron
 37 Veyran 27 m 82azure 27ink 93gold 5ash 68ash 48ink 49gold 88gold
 38 Vasren 28 m 23steel 22steel 25rust 46steel 18steel
-39 Adra F20 f 32bark 80bark 77oat 27ash 19wool 107coal
+39 Adra 95 f 32bark 80honey 77oat 27pine 76rust 50bark 94gold
 40 Tarn 30 m 23iron 26iron 22iron 27blood 55iron 60blood
 41 Anet 29 f 32slate 80slate 77snow 11earth 94iron
 42 Roen 32 m 23steel 26snow 22gold 27steel 46iron 74snow 106blood
 43 Sela 33 f 32snow 80snow 27sky 12honey 94gold
-44 Ivara F9 f 32bark 80earth 78wool 19snow 67coal
+44 Ivara 84 f 32oat 80earth 78wool 19earth 12straw
 45 Maud - f 32berry 80berry 77bark 11ash 47slate
 # Routes follow rounds[] in ward.h. They share the same face registry and dressing room.
 46 Odran 45 m 23iron 26steel 22gold 27night 108steel 19gold
-47 Mavren F25 m 82moss 27pine 93gold 63coal
+47 Mavren 100 m 31blood 82oat 27wine 44honey 48blood 88gold
 48 Harl 46 m 82bark 25bark 68earth 15bark 19wine
 49 Tamra 34 f 40coal 81earth 14bark 15bark 19wine
-50 Baro F30 m 82olive 27olive 64earth 8earth 5earth
-51 Marel F0 f 32bark 81bark 78earth 62coal
+50 Baro 105 m 82olive 27earth 6earth 15earth
+51 Marel 75 f 32bark 81pine 78earth 64straw 15bark
 52 Varik 47 m 82earth 39olive 68earth 72bark
 53 Rolan 51 p 25earth 63earth 19wine
-54 Yara F11 fw 32oat 80snow 27oat 12coal
-55 Joren F18 mw 82earth 27bark 63coal 19snow
+54 Yara 86 f 32wine 80wine 78rust 47wool
+55 Joren 93 m 82wool 39slate 7earth 50wine
 56 Korven 54 m 23steel 26iron 22iron 55steel
-57 Arda F29 m 82slate 10coal 19ash
-58 Senrik F34 e 31ink 82sky 27ink 8ash 15ink 19gold
+57 Arda 104 m 31coal 82night 27coal 69ash 95slate
+58 Senrik 109 e 31ink 82ash 27violet 19azure 48violet 88gold
 59 Enya 48 f 32coal 80coal 64coal 15coal
 60 Iria 31 f 32wool 80earth 27wool 19snow 12earth 90gold
 61 Morven 49 m 31coal 82coal 67coal 15coal
-62 Vena F6 fw 32slate 80night 77oat 105coal
-63 Orek F24 mw 82earth 79oat 103bark 19sky
-64 Tovan F15 mw 23steel 22steel 79bark 10coal 5coal
-65 Dran F16 md 82night 22steel 27night 93gold 104coal
-66 Ilva F12 fd 32oat 80oat 85iron 102bark
-67 Askel F28 m 23steel 39earth 8coal 19olive
-68 Nara F4 f 32night 80coal 19wool 11honey
-69 Lorik F27 mw 83teal 102coal
+62 Vena 89 f 32honey 80earth 77oat 76rust 94gold
+63 Orek 38 m 82honey 39azure 107honey 5honey
+64 Tovan 90 m 23steel 26iron 44earth 95ash
+65 Dran 91 md 82bark 25earth 107coal 44coal
+66 Ilva 87 fd 40night 81coal 19coal 15night
+67 Askel 102 m 31ash 83sky 27wool 8honey 5rust
+68 Nara 79 fw 32earth 80oat 27moss 67honey 87
+69 Lorik 103 m 82slate 27wool 72coal 15ash
 70 Dalen 58 m 23steel 25bark 19wine 72coal
 71 Mira 65 fd 40teal 81oat 27oat 68coal 15azure
 72 Anrik 55 m 23iron 26steel 46iron 56iron
 73 Sovan 56 m 23steel 26iron 25earth 54steel
-74 Neris F13 f 84iron 85steel 11rust 94gold
+74 Neris 88 f 84steel 85snow 11earth 94gold
 75 Olin 50 e 31coal 82night 27coal 5bark
 76 Hadrik 63 m 23iron 26night 22gold 27azure 58gold
-77 Risan 38 m 82honey 39azure 107honey 5honey
+77 Risan 99 e 31snow 82oat 27earth 76straw 6earth
 78 Dara 66 f 32pine 80moss 89gold 76straw 100
 79 Venno 60 e 23iron 21iron 6wool 53iron
 80 Rhela 44 f 32moss 80pine 89straw 12honey 100
-81 Tarin F17 m 82coal 27steel 72coal 15coal
+81 Tarin 92 m 23iron 27iron 44coal 46iron 53iron
 82 Ilar 53 m 23iron 22iron 27wine 5coal 74steel
 83 Ravan 36 m 82oat 27olive 70bark 50wool
 84 Keld 61 e 23iron 39bark 6ash 95gold

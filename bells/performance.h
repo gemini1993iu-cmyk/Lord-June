@@ -2,8 +2,8 @@
 // on the source painting. Expressions are lit and posed as a single piece.
 typedef struct {int x,y,left;} Anchor;
 static const Anchor anchor[countof(faces)]={
- [37]={232,86,0},[57]={148,55,0},[96]={160,131,0},[98]={161,124,0},
- [106]={184,133,0},[108]={169,117,0},
+ [37]={232,86,0},[57]={148,55,0},[96]={235,88,0},[98]={200,92,1},
+ [106]={199,93,0},[108]={214,103,0},
  [0]={214,118,0},
  [1]={198,156,0},
  [2]={197,68,0},
@@ -56,80 +56,164 @@ static const Anchor anchor[countof(faces)]={
  [62]={167,114,1},
  [63]={184,90,0},
  [64]={215,77,1},
- [65]={393,94,0},
+ [65]={414,137,0},
  [66]={261,84,0},
  [67]={148,97,1},
- [75]={180,140,0},
- [77]={122,140,1},
- [79]={148,132,0},
- [80]={104,132,1},
- [81]={210,142,0},
- [83]={192,140,0},
- [84]={184,152,0},
- [86]={154,104,1},
- [87]={158,88,1},
- [88]={164,98,0},
- [89]={122,92,1},
- [90]={186,138,0},
- [91]={162,140,0},
- [92]={168,140,1},
- [93]={164,164,0},
- [94]={156,118,1},
- [95]={166,106,1},
- [99]={162,116,0},
- [100]={156,152,1},
- [102]={158,136,1},
- [103]={158,116,0},
- [104]={158,124,1},
- [105]={108,122,1},
- [107]={162,112,1},
- [109]={162,132,1},
+ [75]={208,100,0},
+ [77]={195,156,0},
+ [79]={166,87,0},
+ [80]={153,111,0},
+ [81]={142,100,0},
+ [83]={237,116,1},
+ [84]={165,93,1},
+ [86]={182,51,0},
+ [87]={193,71,0},
+ [88]={211,54,0},
+ [89]={191,140,0},
+ [90]={175,128,0},
+ [91]={178,87,0},
+ [92]={168,98,0},
+ [93]={189,116,0},
+ [94]={243,63,0},
+ [95]={173,62,0},
+ [99]={253,78,1},
+ [100]={194,87,0},
+ [102]={173,128,0},
+ [103]={204,60,0},
+ [104]={197,64,0},
+ [105]={228,53,0},
+ [107]={249,116,0},
+ [109]={224,70,0},
 };
 enum Feeling {LISTEN,STEEL,FLINCH,LOSS,TENDER,FURY,SHAME,FEAR,RELIEF,DOUBT,PLEA,FEELINGS};
 
-// Pitch in radians, colour temperature and a small vertical settling motion.
-// A held line is a still painting. No feature-specific deformation, talking
-// loop, random gaze, generated eyeballs or blinks painted across a helmet.
-typedef struct {float angle,heat,drop;} Pose;
+// One shared clock for the line. The listener reacts a little later.
+// Full helmets and lowered eyes rely on an articulated nod and breath.
+#include "eyelids.h"
+typedef struct {float angle,heat,drop,time;int mood,speaking;} Pose;
 static const Pose playing[FEELINGS]={
  [LISTEN]={0,0,0}, [STEEL]={-.025f,0,-3}, [FLINCH]={-.046f,-.078f,-9},
- [LOSS]={.069f,-.102f,14}, [TENDER]={.028f,.075f,5}, [FURY]={.022f,.12f,-6},
- [SHAME]={.083f,-.055f,17}, [FEAR]={-.019f,-.119f,-5}, [RELIEF]={-.032f,.064f,8},
+ [LOSS]={.069f,-.075f,14}, [TENDER]={.028f,.055f,5}, [FURY]={.022f,.09f,-6},
+ [SHAME]={.083f,-.055f,17}, [FEAR]={-.019f,-.087f,-5}, [RELIEF]={-.032f,.054f,8},
  [DOUBT]={-.042f,-.012f,1}, [PLEA]={-.036f,-.039f,-4}
 };
 static Pose cueActor(int feeling,float t,int speaking){
  Pose p=playing[feeling];
+ p.mood=feeling;p.time=hi(t,0);p.speaking=speaking;
  float span=feeling==FLINCH?.22f:feeling==SHAME||feeling==LOSS?.88f:.48f;
- float beat=smooth((t-(speaking?0:.12f))/span);
+ float beat=smooth((t-(speaking?0:.17f))/span);
  p.angle*=speaking?.54f+.46f*beat:.36f+.18f*beat;
  p.drop*=beat*(speaking?1:.4f);
  return p;
 }
+static float firstBlink(int id,Pose p){
+ return (p.speaking?.74f:1.96f)+.041f*((id*31+p.mood*19)%27);
+}
+static float blinkAt(int id,Pose p){
+ if(!lids[id][0].rx)return 0;
+ float t=p.time-firstBlink(id,p);
+ if(t<0)return 0;
+ // The two unequal intervals keep long reads from looking metronomic.
+ float a=3.26f+.17f*(id%11),b=4.57f+.11f*((id+3*p.mood)%13);
+ t=fmodf(t,a+b);
+ if(t>=a)t-=a;
+ float length=p.mood==SHAME||p.mood==LOSS?1.38f:p.mood==FEAR?.86f:1;
+ t/=length;
+ return smooth(t/.066f)*(1-smooth((t-.105f)/.119f));
+}
+// Extend the existing colour and grain from immediately above and below
+// each lash. Keep the pupil fixed and let the upper lid travel farther.
+typedef struct {Lid fit; Img src; Anchor pin;} Eyelid;
+static Eyelid fitLid(int id,int side){
+ return (Eyelid){lids[id][side],faces[id],anchor[id]};
+}
+static U lidSample(Eyelid eye,float x,float y){
+ Img a=eye.src;
+ float u=clamp(eye.pin.x+(x-100)*.5f,0,a.w-2);
+ float v=clamp(eye.pin.y+(y-60)*.5f,0,a.h-2);
+ U *c=&a.p[(int)v*a.w+(int)u];
+ int k=(u-(int)u)*256;
+ return mix(mix(c[0],c[1],k),mix(c[a.w],c[a.w+1],k),(v-(int)v)*256);
+}
+static U closeLid(U c,Eyelid eye,float x,float y,float amount){
+ Lid e=eye.fit;
+ if(!e.rx)return c;
+ float q=(x-e.x)/(e.rx+1.f);
+ if(fabsf(q)>=1.2f)return c;
+ float centre=e.y+e.tilt*q,z=y-centre,arc=hi(0,1-q*q);
+ float reach=sqrtf(arc)*(e.ry+1.3f);
+ if(fabsf(z)>reach+3)return c;
+ float seam=(e.ry*.40f+.7f)*arc;
+ float upper=-reach-1,lower=reach+1;
+ float lash=upper+(seam-upper)*amount;
+ float mask=smooth((1.16f-fabsf(q))*3.0f)*smooth((z-upper+2.6f)*.25f)*smooth((lower-z+2.5f)*.26f);
+ float k=smooth((z-upper)/(lower-upper));
+ U top=mix(lidSample(eye,x-1.75f,centre+upper-1.7f),
+           lidSample(eye,x+1.75f,centre+upper-1.7f),128);
+ U base=mix(lidSample(eye,x-1.75f,centre+lower+1.5f),
+            lidSample(eye,x+1.75f,centre+lower+1.5f),128);
+ U skin=mix(top,base,clamp(.19f+.70f*k,0,1)*256);
+ float shade=.97f+.056f*arc-.12f*smooth((z+4)/5);
+ skin=tint(skin,shade+.035f,shade,shade-.025f);
+ float cover=smooth((lash-z+2.1f)*.34f);
+ cover=hi(cover,smooth((amount-.60f)*2.5f)*smooth((z-seam+2)/2));
+ float edge=smooth((2.55f-fabsf(z-lash))*.39f);
+ U ink=mix(tint(skin,.32f,.27f,.30f),0x291b1e,85);
+ U line=mix(skin,ink,edge*(.63f+.26f*arc)*256);
+ return mix(c,line,mask*hi(cover,edge)*smooth(amount*4)*256);
+}
 static void perform(int id,int x0,int y0,float scale,int reverse,float light,Pose p){
  Img a=faces[id];Anchor f=anchor[id];
- float co=cosf(p.angle)/scale,si=sinf(p.angle)/scale;
- float dx=reverse?-co:co,dy=reverse?si:-si;
- // Rotate and sample the whole original painting only once. All facial
- // features stay in their painted positions, including in reverse shots.
+ float t=p.time;
+ int shut=!lids[id][0].rx;
+ float blink=blinkAt(id,p);
+ Eyelid e0=fitLid(id,0),e1=fitLid(id,1);
+ float wait=p.speaking?.24f:.73f;
+ float phase=t*(1.48f+.052f*(id%9))+.87f*(id%7);
+ float breath=(sinf(phase)+.11f*sinf(2*phase-.8f))*smooth(t*3);
+ float beat=fmodf(t,4.12f+.17f*(id%8))-wait;
+ float nod=smooth(beat/.32f)*(1-smooth((beat-.36f)/.62f));
+ float nodSize=(shut?1.2f:.71f)*(p.speaking?1.f:.83f);
+ if(p.mood==FLINCH||p.mood==FEAR)nodSize*=-.62f;
+ float turn=(f.left?-1:1)*(nod*nodSize*.048f+breath*.007f);
+ float tilt=turn+p.angle;
+ float co=cosf(tilt)/scale,si=sinf(tilt)/scale;
+ float direction=reverse?-1.f:1.f;
+ float dx=direction*co,dy=-direction*si;
+ float chin=p.drop+nod*nodSize*10-2.1f*breath;
+ // June's eyes look down under the hood. His eyebrows contract on the
+ // stressed beat, returning slowly. Avoid opening eyes absent in the art.
+ float brow=(p.mood==PLEA||p.mood==TENDER||p.mood==LOSS?-1.f:.78f)*nod;
  for(int y=0;y<H;y++){
-  float ry=y-y0-p.drop;
-  float u0=f.x+ry*si-x0*dx,v0=f.y+ry*co-x0*dy;
+  // Turn at the base of the neck. The shoulders follow the breath,
+  // while the base of the coat remains in place.
+  float body=smooth((y-y0-124)/257.f);
+  float ry=y-y0-chin+(chin+4.6f*breath)*body;
+  float u0=f.x+ry*si-x0*dx-turn*42*(1-body),v0=f.y+ry*co-x0*dy;
   float s=light*(1.01f-.31f*smooth((y-290)/320.f));
   for(int x=0;x<W;x++){
    float u=u0+x*dx,v=v0+x*dy;
    if(u<0||u>=a.w-1||v<0||v>=a.h-1)continue;
+   float ex=(u-f.x)*2+100,ey=(v-f.y)*2+60;
+   if(!id&&brow&&ey>15&&ey<57&&ex>42&&ex<149){
+    float k=smooth((ey-15)/22)*smooth((57-ey)/10)*smooth((45-fabsf(ex-103))/21);
+    v-=1.35f*brow*k;
+   }
    int q=(int)v*a.w+(int)u,kx=(u-(int)u)*256,ky=(v-(int)v)*256;
    U *c=a.p+q;
    if(!((c[0]|c[1]|c[a.w]|c[a.w+1])>>24))continue;
    int alpha=((((c[0]>>24)*(256-kx)+(c[1]>>24)*kx)*(256-ky)+((c[a.w]>>24)*(256-kx)+(c[a.w+1]>>24)*kx)*ky)>>16);
    U color=mix(mix(c[0],c[1],kx),mix(c[a.w],c[a.w+1],kx),ky);
+   if(blink&&ey>22&&ey<90){
+    color=closeLid(color,e0,ex,ey,blink);
+    color=closeLid(color,e1,ex,ey,blink);
+   }
    if(!id||id==6)color=inks(color,id,light>.88f,u,v);
-   // Let the edges of short busts vanish into the unlit foreground.
    float border=lo(u,a.w-1-u)*scale;
    if(border<55)alpha*=smooth(border/55);
    if((a.h-v)*scale<145)alpha*=smooth((a.h-v)*scale/145.f);
    float edge=1.f-.18f*smooth((x-650)/420.f);
-   U lit=tint(color,s*edge*(1.08f+p.heat),s*edge,s*(.95f-p.heat));
+   U lit=tint(color,s*edge*(1.04f+p.heat),s*edge,s*(.98f-p.heat));
    U *dst=&pix[y*W+x];*dst=mix(*dst,lit,alpha+1);
   }
  }
@@ -209,7 +293,9 @@ static int directionFor(int june,int speaks){
  return june?LISTEN:STEEL;
 }
 static float stageTime(void){
- return menu==REFLECT?now-thoughtStart:since;
+ if(menu==REFLECT)return now-thoughtStart;
+ if(menu==4)return now-feedStart;
+ return menu?now:since;
 }
 static void actor(int id,int mid,int top,int tall,int reverse,float light){
  int emotion=directionFor(id==0,1);
@@ -223,15 +309,31 @@ static void actor(int id,int mid,int top,int tall,int reverse,float light){
  perform(id,mid+(reverse?-1:1)*(f.x-c.cx*.001f*a.w)*scale,
    top+(f.y-c.y*.001f*a.h)*scale,scale,reverse,light,cueActor(emotion,stageTime(),id==16));
 }
+// Screen pixels per source pixel at a two-person distance. Fit the
+// actual crown of the head, including an allowance for the opening nod.
+static const unsigned char hairline[110]={
+ [75]=39,[77]=118,[79]=29,[80]=58,[81]=42,[83]=49,[84]=37,[86]=2,
+ [87]=8,[88]=0,[89]=79,[90]=79,[91]=25,[92]=44,[93]=76,[94]=4,[95]=4,
+ [96]=30,[98]=59,[99]=33,[100]=27,[102]=88,[103]=4,[104]=5,[105]=9,
+ [106]=0,[107]=58,[108]=48,[109]=15
+};
+static float portraitScale(int id,int size){
+ static const float ref[110]={
+  [75]=2.55f,[77]=2.75f,[79]=2.98f,[80]=2.54f,[81]=2.81f,[83]=2.25f,
+  [84]=2.68f,[86]=2.38f,[87]=2.95f,[88]=3.14f,[89]=2.58f,[90]=2.98f,
+  [91]=2.48f,[92]=2.63f,[93]=2.83f,[94]=2.44f,[95]=2.5f,[96]=2.64f,
+  [98]=2.21f,[99]=2.67f,[100]=2.52f,[102]=3.1f,[103]=3.05f,[104]=2.18f,
+  [105]=2.5f,[106]=2.46f,[107]=2.09f,[108]=2.55f,[109]=2.57f
+ };
+ return ref[id]*clamp(size/560.f,.72f,1.35f);
+}
 static void playerShot(int id,int x,int eyes,int size,int left,int speaks,int mood,float light){
  Anchor f=anchor[id];Img a=faces[id];
- float scale=id>=75?clamp(1.95f+(size-530)*.0018f,1.78f,2.46f):1000.f*size/(framing[id].extent*a.h);
- // Leave room for the top of the head, particularly on square busts.
- if(id>=75){
-  int hairline=(id==100||id==93)?15:id==84?21:29;
-  scale=lo(scale,(eyes-4.f)/hi(35,f.y-hairline));
- }
+ float scale=id>=75?portraitScale(id,size):1000.f*size/(framing[id].extent*a.h);
+ if(id>=75)scale=lo(scale,(eyes-6.f)/hi(20,f.y-hairline[id]));
  if(id==45)scale=lo(scale,3.16f);
+ if(id==65)scale*=1.18f;
+ if(id==0||id==16)scale=lo(scale,(eyes-19.f)/(f.y-(id==16?16:18)));
  Pose act=cueActor(mood,stageTime(),speaks);
  if(f.left)act.angle*=-1;
  perform(id,x,eyes,scale,left^f.left,light,act);
@@ -287,7 +389,7 @@ static void composeShot(int npc,int reverse){
   }
   if(alone){centerX=470;close=729;}
   if(paired){centerX=reverse?813:318;close=530;}
-  if(!reverse&&(npc==65||npc==63))close=517;
+  if(!reverse&&(npc==65||npc==63))close=535;
   if(!reverse&&npc==45){alone=1;centerX=395;close=605;}
   if(!reverse&&npc==55){alone=1;centerX=351;}
  }

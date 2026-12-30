@@ -55,9 +55,27 @@ int main(void){
  each(i,faces)if(faces[i].p){
   assert(i==0||seen[i]);n++;
   assert(anchor[i].x>0&&anchor[i].x<faces[i].w&&anchor[i].y>0&&anchor[i].y<faces[i].h);
-  // A long hold must never replace a pupil, jitter a lip or restart a blink.
-  assert(faceSample(i,LISTEN,3.34f,0)==faceSample(i,LISTEN,4.66f,0));
-  assert(faceSample(i,PLEA,1.13f,1)==faceSample(i,PLEA,5.71f,1));
+  // A held reading breathes, an eyelid always opens again, and reverse
+  // shots give listeners their own cue. Check both the data and pixels.
+  assert(faceSample(i,LISTEN,1.12f,0)!=faceSample(i,LISTEN,2.77f,0));
+  assert(faceSample(i,PLEA,.16f,1)!=faceSample(i,PLEA,.68f,1));
+  for(int voice=0;voice<2;voice++){
+   Pose p=cueActor(STEEL,0,voice);
+   float start=firstBlink(i,p);
+   for(int frame=0;frame<=10;frame++){
+    p.time=start+frame*.025f;
+    float cover=blinkAt(i,p);
+    assert(cover>=0&&cover<=1);
+    if(!lids[i][0].rx||frame==0||frame==10)assert(cover<.001f);
+    else if(frame==3)assert(cover>.99f);
+   }
+  }
+  for(int j=0;j<2;j++){
+   Lid l=lids[i][j];if(!l.rx)continue;
+   int x=anchor[i].x+(l.x-100)/2,y=anchor[i].y+(l.y-60)/2;
+   assert(x>l.rx&&x+l.rx<faces[i].w&&y>l.ry&&y+l.ry<faces[i].h);
+   assert((faces[i].p[y*faces[i].w+x]>>24)>190);
+  }
  }
  assert(n==86);
  unsigned samples[FEELINGS];
@@ -116,5 +134,5 @@ int main(void){
   since=1.2;draw();if(i==19)grab(2562);
   closeTalk();
  }
- puts("PASS 85 distinct NPCs and steady faces, 42 residents and replies, 48 journal reactions, 11 poses, 3 ford decisions, recollection and speaker changes");
+ puts("PASS 85 distinct NPCs, timed blinks and reactions, 42 residents and replies, 48 journal reactions, 11 poses, 3 ford decisions, recollection and speaker changes");
 }

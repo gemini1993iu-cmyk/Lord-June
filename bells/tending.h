@@ -1,8 +1,9 @@
 // The counter and animal views share the same keyboard and pointer actions.
+static double feedStart;
 static int tending,naming,feedStand;
 static char draft[16],answer[96];
 static void tendOpen(int id){
- tending=petAt(id);menu=4;choice=naming=walking=0;answer[0]=0;
+ feedStart=now;tending=petAt(id);menu=4;choice=naming=walking=0;answer[0]=0;
  if(tending<0){feedStand=stallOf(id);if(feedStand<3){menu=0;return;}since=0;strcpy(answer,g.zone==13?"A measure for a copper. The grey takes apple from my hand now.":g.zone==10?"I pick the bones out myself. Lost a good hound to one.":"I keep a watch on the byre. A copper for feed, if you need it.");sound(15,.2);}
  else animalCall(tending,APPROACH);
  if(id==67&&g.pin==2)strcpy(answer,"The pin holds fast. The bay is ready.");

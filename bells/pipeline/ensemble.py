@@ -1,13 +1,13 @@
-"""Rebuild the shared registry, licensed paper dolls and original human portrait imports.
+"""Rebuild the shared registry, licensed paper dolls and painted portrait imports.
 Run from bells/. Normal builds consume the checked-in archive without network access."""
 from pathlib import Path as P
-import csv,hashlib,io,zipfile,functools,re
+import subprocess,csv,hashlib,io,zipfile,functools,re
 from urllib.request import urlopen
 from PIL import Image as I
 import numpy as np
 
 LPC='https://raw.githubusercontent.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/5062450da9533a28e24c80fb5da959af3c225b82/'
-FLARE='https://raw.githubusercontent.com/flareteam/flare-game/86e46ac1dd408b2dd5333d68073923e098e8bb3f/mods/fantasycore/images/portraits/'
+folios={int(i):(digest,url) for i,digest,url in (line.split('\t') for line in P("notes/Folios.tsv").read_text().splitlines()[1:])}
 paths=P('pipeline/ensemble-layers.txt').read_text().splitlines()
 pins=dict(row.split('\t',1) for row in P('notes/Company.tsv').read_text().splitlines()[1:])
 used={}
@@ -72,13 +72,12 @@ with zipfile.ZipFile('pipeline/ensemble.zip','w') as arc:
         if not row or row.startswith('#'):continue
         num,name,face,base,*items=row.split()
         slot=int(num)
-        if face.startswith('F'):
-            k=int(face[1:])
-            filename='female%02d.png'%(k+1) if k<15 else 'male%02d.png'%(k-14)
-            raw=fetch('hum621/%d'%k,FLARE+filename)
-            assert I.open(io.BytesIO(raw)).size==(320,320)
-            face=str(75+k)
-            arc.writestr(zipfile.ZipInfo('face%s.png'%face),raw)
+        if face!='-' and int(face) in folios:
+            digest,url=folios[int(face)]
+            raw=fetch('bust/sources/'+face+'.'+url.rsplit('.',1)[1],url)
+            if hashlib.sha256(raw).hexdigest()!=digest: raise ValueError(url)
+            png=subprocess.check_output(['convert','-','-strip','-depth','8','PNG32:-'],input=raw)
+            arc.writestr(zipfile.ZipInfo('face%s.png'%face),png)
         if face!='-':
             assert int(face) not in seen,(name,face)
             seen.add(int(face))

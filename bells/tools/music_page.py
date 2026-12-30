@@ -5,7 +5,7 @@ from zipfile import ZipFile,ZIP_DEFLATED
 from PIL import Image
 from delta import make_patch,encode
 os.chdir(P(__file__).resolve().parents[1])
-name='Lord-June-Build-6.2.1.exe'
+name='Lord-June-Build-6.3.0.exe'
 meta=make_patch(name)
 assert meta['size']%4==0
 names=json.loads('['+P('main.c').read_text().split('static const char*places[]={')[1].split('};')[0]+']')
@@ -90,9 +90,9 @@ page=html.replace('@@exe@@','')
 # Keep the checked-in browser launcher and its ZIP small. The signed-in
 # and offline editions still include the entire patch, with no extra fetch.
 payload=base64.b64decode(meta["data"])
-extra=payload[:11000000]
+extra=payload[:11400000]
 digest=hashlib.sha256(extra).hexdigest()
-part='June-6.2.1-'+digest[:12]+'.bin'
+part='June-6.3.0-'+digest[:12]+'.bin'
 P('release',part).write_bytes(extra)
 public=dict(meta, data=encode(payload[len(extra):]),
             supplemental=dict(file=part,sha256=digest,bytes=len(extra),
@@ -103,7 +103,7 @@ P('Download-Lord-June.html').write_text(portable)
 out=P('out');host=out/('staging' if '--stage' in sys.argv else 'downloads');host.mkdir(exist_ok=True)
 def publish(path,s):
  tmp=path.with_suffix('.tmp');tmp.write_text(s);tmp.replace(path)
-publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="/watch/June-6.2.1.mp4">Watch dialogue</a> &nbsp; · &nbsp; <a href="/art/company621.webp">Cast sheet</a> &nbsp; · &nbsp; <a href="#music">Add'))
+publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="/watch/June-6.3.0.mp4">Watch dialogue</a> &nbsp; · &nbsp; <a href="/art/company630.webp">Cast sheet</a> &nbsp; · &nbsp; <a href="#music">Add'))
 if '--package' in sys.argv:
  publish((host if '--stage' in sys.argv else out)/'Music-Room.html', html.replace('@@exe@@',encode((out/name).read_bytes())))
  tmp=host/'latest.tmp'

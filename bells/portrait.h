@@ -1,5 +1,5 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
-// Portraits are generic unit paintings. The ink and cloth palette are applied at draw time.
+#include "folio.h"
 static Img faces[110],scenery[9],mindscapes[12];
 static void loadPortraits(void){
  char name[32];
@@ -12,6 +12,7 @@ static void loadPortraits(void){
   if(f>=countof(faces)||faces[f].p)exit(7);
   faces[f]=load(name);
  }
+ each(i,faces)if(faces[i].p)printPortrait(faces[i],i);
 }
 typedef struct {int cx,y,extent;} Crop;
 static const Crop framing[countof(faces)]={
