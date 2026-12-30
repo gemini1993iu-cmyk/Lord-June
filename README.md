@@ -1,20 +1,26 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.3.0
+## The Soul Tithe · Build 6.3.1
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.0-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD630.md) · [Controls](bells/README.md#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.1-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD631.md) · [Controls](bells/README.md#controls)
 
-![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin630.webp)
+![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin631.webp)
 
-[Watch the dialogue reel](bells/release/June-6.3.0.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD621.md)
+[Watch the dialogue reel](bells/release/June-6.3.1.mp4?raw=true) · 25 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD630.md)
 
-### Faces in the lamplight
+### Under the hood
 
-Wait a moment before answering Perrin. Watch his eyes, then June’s brow under the hood. In the high gallery, listen to Ivara and watch her settle as she speaks. The doorkeeper has a steel visor. Look for his answer in the tilt of his helm.
+Give June a moment before answering Perrin. Watch his eyes as he takes in the question, then follow his gaze at the south quay. In the King’s Hall his hand opens as he asks about the herders. He can rest, reach for his collar or bring a hand to his chin. The wand has gone from his portrait.
+
+| The south quay | The audience |
+| --- | --- |
+| ![June looks at the body](bells/tools/art/quay631.webp) | ![June considers the King's request](bells/tools/art/king631.webp) |
+
+Kirodu’s questions now follow what June has actually learnt. A token from the well, a charter, and a stranger’s account each lead to a different exchange. Mara remembers when she has already described the voice below the shed.
 
 | Maid Ivara | Maid Adra |
 | --- | --- |
-| ![Ivara in the gallery](bells/tools/art/ivara630.webp) | ![Adra by the fire](bells/tools/art/adra630.webp) |
+| ![Ivara in the gallery](bells/tools/art/ivara631.webp) | ![Adra by the fire](bells/tools/art/adra631.webp) |
 
 ### The porter’s coat
 
@@ -48,7 +54,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.3.0.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.3.1.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 

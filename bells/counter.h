@@ -40,7 +40,7 @@ static int destination(){
 }
 static int freight(int id){return 3+goods[id].price/10;}
 static void turnTo(int next){
- sheet=next;reply[0]=0;confirmLot=choice=0;sound(15,.16);
+ sheet=next;since=0;reply[0]=0;confirmLot=choice=0;sound(15,.16);
 }
 static void openCargo(){bagSlot=0;turnTo(PACK_BAG);}
 static void tradeFeedback(const char *s){strcpy(reply,s);confirmLot=0;sound(18,.09);}

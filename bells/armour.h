@@ -1,10 +1,19 @@
 // The LPC idle, walk and cut strips have the same registration point.
+static void restingSprite(Img atlas,int x,int y,int row,int role,U hurt){
+ // One screen pixel at the shoulder on a held breath. At this scale
+ // a walk cell would move the grip and both feet sideways.
+ float t=fmodf(clockgame+.71f*role,4.4f+.23f*(role%6));
+ int inhale=t>1.36f&&t<2.88f;
+ sprite(atlas,x-64,y-122-inhale,128,72+inhale,0,row*64,64,36,0,hurt);
+ sprite(atlas,x-64,y-50,128,56,0,row*64+36,64,28,0,hurt);
+}
 static int suitRow(){
  int coat=fitted(COAT);
  return (coat==HIDE?1:coat==MAIL?2:coat==PLATE?3:0)+(fitted(CLOAK)?4:0);
 }
 static void dressed(int x,int y,int d,int index,int hurt){
  if(rw==256)sprite(mantle,x-64,y-122,128,128,index*128,(4*suitRow()+d)*128,128,128,0,hurt?0xffdfbc:0);
+ else if(!index&&rw>=576)restingSprite(garb,x,y,4*suitRow()+d,0,hurt?0xffdfbc:0);
  else sprite(garb,x-64,y-122,128,128,index*64,(4*suitRow()+d)*64,64,64,0,hurt?0xffdfbc:0);
 }
 static int gripHeight(int held){

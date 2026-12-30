@@ -42,8 +42,8 @@ static void conversation(int face,const char *name,const char *line,const char *
  int total=0,sizes[5];
  for(int i=0;i<n;i++){sizes[i]=12+28*spoken(23,0,0,455,0,opts[i],28,0,0);total+=sizes[i];}
  int first=hi(48,lo(467,top-35)-total),x=675;
- if(first<speechTop)speechTop=first;
- if(heading)subtitle(20,576-len(20,heading)/2,45,heading,0xffdc94);
+ speechTop=n?first:top;
+ if(heading)spoken(20,576,44,846,1,heading,24,0xffdc94,1);
  if(n){
   for(int xx=518;xx<W;xx++){
    int a=181*smooth((xx-518)/167.f);
@@ -89,7 +89,9 @@ static void speech(){
  }
  if(dialog==READ_PROOF&&g.jobs<15&&warrants[g.jobs].proof){proof();return;}
  int cast=human(s.who)?s.who:human(speaker)?speaker:0;
- const char *who=s.who==0?"June":cast>=CHAMBERLAIN?obj[cast].label:cast?names[cast]:"June";
+ // A location or object is a caption, never an NPC and never June.
+ const char *who=s.who==0?"June":cast>=CHAMBERLAIN?obj[cast].label:
+   cast?names[cast]:(unsigned)s.who<countof(names)?names[s.who]:"June";
  if(dialog==818||dialog==819){
   composeShot(actorFace(18),dialog==819);
   title(21,576,401,dialog==818?"Sister Linnet":"June",GOLD);

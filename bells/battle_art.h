@@ -104,7 +104,7 @@ static void casting(int i){
 }
 static void combatant(int x,int y){
  Trial *a=&fight;
- int w=walking?2+(int)walkTime%8:(int)(clockgame*1.33)%2;
+ int w=walking?2+(int)walkTime%8:0;
  int frame=blade>0&&!shooting?swipe(blade):w;
  int lift=0;
  if(a->step>0){

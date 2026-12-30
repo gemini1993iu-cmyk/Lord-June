@@ -24,6 +24,8 @@ with open(temp,'wb') as f:
  with open("reach/devourer.png","rb") as skull:
   s=skull.read()
   f.write(struct.pack('24sI',b'devourer.png',len(s)));f.write(s);f.write(bytes(-len(s)%4))
+ s=open("pipeline/blue.png","rb").read()
+ f.write(struct.pack("24sI",b"iris.png",len(s))+s+bytes(-len(s)%4))
  f.write(bytes(28))
 
 os.replace(temp,'june.pak')

@@ -139,7 +139,7 @@ static void renderModel(int id,Mat world,Mat *rig,float blink){
 enum {STILL,PACE,STRIKE,BESEECH,FALLEN,RAISE,DEFEND,SPEAK,COMMAND};
 static void object3(int id,float x,float y,float z,float scale,float yaw){renderModel(id,matrix(vec(x,y,z),0,yaw,0,scale),NULL,0);}
 static void actor3(int id,Vec pos,float scale,float yaw,int action,float motion,float nod,float turn,int weapon){
- Vec *j=bones[id];Mat r[13];float q=now*2.54+id*.9,b=.015*sinf(q),leg=0,back=0,lean=0;
+ Vec *j=bones[id];Mat r[13];float q=now*1.54+id*.9,b=action==FALLEN?0:.007f*sinf(q),leg=0,back=0,lean=0;
  float sa=.58,sb=-.58,la=-.015,ra=-.015,le=-.77,re=-.77,rotbody=0,armYaw=0,bladeRot=0;
  float blink=hi(0,1-fabsf(fmodf(now+.52*id,3.47f)-1.9f)*11);
  if(action==PACE){leg=.505*sinf(motion);la-=leg*.72;ra+=leg*.72;le+=.14;re+=.14;back=.055;pos.y+=scale*.039*fabsf(cosf(motion));rotbody=-.14*leg;}
@@ -151,10 +151,10 @@ static void actor3(int id,Vec pos,float scale,float yaw,int action,float motion,
  if(action==BESEECH){sa=.98;sb=-.98;le=re=.77;ra=la=.37;nod=-.19;back=.18;}
  if(action==RAISE){ra=la=1.58+.49*motion;le=re=-.57;sa=.18;sb=-.18;nod=-.26;rotbody=.16;bladeRot=.75;}
  if(action==FALLEN){float collapse=page==9?motion:1;back=-1.545*collapse;pos.y+=.18*scale*collapse;lean=.025;blink=1;sa=.24;sb=-.34;leg=.12;la=-.06;ra=.17;}
- if(action==SPEAK){ra=.12+.12*sinf(q*1.2);re=-.49;rotbody=.035*sinf(q*.56);}
+ if(action==SPEAK){ra=.16+.04*sinf(q);re=-.49;}
  float mouth=action==SPEAK?.056f*(1+.63*sinf(now*17)+.31*sinf(now*26)):action==COMMAND?.135f:0;
  r[0]=pivot(j[0],b,rotbody,0);
- r[1]=mul(r[0],pivot(j[1],nod+b*1.9,turn,.02*sinf(q*.7)));
+ r[1]=mul(r[0],pivot(j[1],nod-b*.82f,turn,0));
  r[2]=mul(r[1],pivot(plus(j[2],vec(0,.11,-.75)),mouth,0,0));
  r[3]=mul(r[0],pivot(j[3],-la,0,-sa));
  r[4]=mul(r[3],pivot(j[4],-le,-.32,.04));

@@ -335,7 +335,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.3.0",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.3.1",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);
@@ -403,7 +403,7 @@ static void zone(int z,int x,int y,int dir){
  save(1);}
 static const char*places[]={"The King's Hall","The King's Way","Mondu","Lorkarada","Brass Hart   /   Attic","High gallery   /   III","Royal archives","The chapel","Castle kitchen","The forge","Aster   /   The capital","The east gate","Crown landing   /   II","Lower court   /   I","Moon Apothecary","Royal Forge","Silk House","The Brass Hart Inn","West Armoury","Hedge Remedies","Village Forge","Wool & Linen","The Grey Mare","Oak & Iron","Castle infirmary","Rose chamber","Loft chamber","Pilgrim chamber","The Night Office","The First Furnace","The Drowned Sluice","The Hushwood","The House of Sleep","The Hollow Choir","Meluva Steps","Weir of Siora","Namaru Deep","Omina Grove","Vault of Kharun","Gate of Morada","The Drowned Reach","Merchants' Guild"};
 _Static_assert(countof(places)==ZONE_CUES+2,"One cue per map");
-static const char*names[]={"June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","The east road","Cave of Lorkarada","Sign","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
+static const char*names[]={"June","The King","Chief Kirodu","Sir Alden","Mara","Dame Elsin","The stranger","Royal watch","Oswin","Omnia's spring","The broken cart","The village well","The cattle shed","Sign","Cave of Lorkarada","The east road","Perrin","Master Orin","Sister Linnet","Bess","Hobb","Edrin","Captain Brann","Hugh","Sabine","Steward Morley","Rafe"};
 enum {KING=1,CHIEF,GUARD,MARA,ELSA,TOLL,WATCH,FARMER,SHRINE,CART,WELL,TRACE,SIGN,CAVE,ROAD};
 typedef struct{int z,x,y,who,dir;char*label;} NPC;
 static NPC obj[]={
@@ -552,6 +552,19 @@ typedef struct{int who;const char *s,*a,*b,*c;} Speech;
 #define S(w,...) return(Speech){w,__VA_ARGS__}
 #include "bonds.h"
 #include "court.h"
+// Evidence and the answer are selected together. A general journal clue
+// can also be earned at the well or the archive. It cannot prove a cart.
+typedef struct {const char *line;int reply;} Evidence;
+static Evidence kiroduLead(void){
+ if(g.witness)return (Evidence){"Mara heard a voice below the ground.",604};
+ if(g.tracks)return (Evidence){"The hoofprints end inside the shed.",606};
+ if(g.page==3)return (Evidence){"There is a road beneath the well.",605};
+ if(g.vigil==2)return (Evidence){"Something took my token in the well.",604};
+ if(g.toll==1)return (Evidence){"A man heard a cow in an empty cart.",605};
+ if(g.toll==3&&g.judgment==1)return (Evidence){"A dead man spoke from a cart on the road.",605};
+ if(g.byreKey)return (Evidence){"I found Clover's key on the road.",605};
+ return (Evidence){"Tell me what you saw that night.",607};
+}
 static Speech lines(int n){
  if(n>=OFFER_WORK)return workLine(n);
  if(n>=17&&n<=20&&befriended(n-17))return favourLines(n-17);
@@ -567,8 +580,8 @@ static Speech lines(int n){
  if(!g.mission&&(g.judgements&(1u<<14)))S(1,"Veyran brought me a coat. My guard put it on and remembered every street in Aster. Yet he could not find his own door.");
  if(g.mission)S(1,"Find Chief Kirodu by the well in Mondu. Go south past Sir Alden and cross the capital.");
  S(1,"Loran was outside my gate at dawn. House key in his hand. He could name every street in Aster. Couldn't find his own front door.");
- case 101:S(1,"The clerk put Loran on the list of the dead and took his pay. Look at the next line, June. That's your name. The list came from Mondu.");
- case 102:S(0,"I'll go to Mondu. What about the missing cattle?","I'll protect them. You have my word.","Who came from Mondu?","Can you spare some medicine?");
+ case 101:S(1,"A clerk put Loran on the death roll and took his pay. Look at the next name. Yours. A herder brought me that roll from Mondu. She came to report missing cattle.");
+ case 102:S(0,"I'll go to Mondu. The herders must be terrified.","I'll protect them. You have my word.","Who brought you the list?","Can you spare some medicine?");
  case 103:S(1,"Then take my shield. Find out what's calling the cattle away. Bring the herders home alive.");
  case 104:S(1,"Mara. She's a herder. Something called her calf away last night. She knew the voice, but she wouldn't say whose it was in front of my guards.");
  case 105:S(1,"I promised you'd hear her out in private. Find her by the cattle shed.");
@@ -588,10 +601,10 @@ static Speech lines(int n){
  case CART:if(g.byreKey)S(10,"A rut leads east. Someone drove the wheel hard over a stone.");
  S(10,"A brass key is wedged under the axle. The name Clover is cut into the bow. A tuft of white hair is snarled round its teeth.");
  case 303:S(0,"A byre key. The hairs are stiff with blood. I need to find its owner before the trail goes cold.");
- case ROAD:S(13,"East across the Reach to Mondu. Do not answer if you hear a voice beneath the boards.");
+ case ROAD:S(ROAD,"East across the Reach to Mondu. Do not answer if you hear a voice beneath the boards.");
  case TOLL:S(6,"Hold there, silks. The King may own this road, but I own the next ten paces. Hand over your purse.");
  case 701:S(0,"I have business in Mondu.",g.byreKey?"Found this under the cart. Recognise it?":"What would you buy with my purse?",g.potion?"Have this cordial. It's worth a few coins.":"By the King's seal, stand aside.","Draw your sword.");
- case 702:S(6,g.byreKey?"I swear I never touched a calf! That key fell off a cart at dawn. The driver sat as stiff as a corpse. Even his horse wore cloth upon its hooves.":"Fever bark for my son. At dawn I hailed a carter for help. He passed so close I could smell the grave soil on his coat.");
+ case 702:S(6,g.byreKey?"That fell off a cart at dawn. I tried to flag it down. My boy needs fever bark. The driver sat as stiff as a corpse.":"Fever bark for my son. At dawn I hailed a carter for help. He passed so close I could smell the grave soil on his coat.");
  case 703:S(6,"I heard a cow in the cart. When I lifted the cloth, there was nothing underneath. I ran till my boots split.");
  case 704:S(0,"Go to the castle. Tell Sir Alden I sent you. His surgeon keeps fever bark. Let the next traveller pass in peace.");
  case 705:S(6,g.potion?"My son needs that more than coin. Keep your purse. I'll go to him.":"The King's own seal? I know better than to cross the watch. Pass, June.");
@@ -599,17 +612,18 @@ static Speech lines(int n){
  case 708:S(0,"The knife falls. His blood soaks the dust.","Bind his wound. Ask about the cart.","Bind his hands. Send for the watch.","Leave him to bleed.");
  case 709:S(6,"The cart went by at dawn. It begged in my brother's voice. I buried him last winter. He never begged in his life.");
  case 710:S(6,"Tell the captain where I hid the coin. Under the dead oak. Tell him I meant to bring it back.");
- case 711:S(0,"I walk on. For fifty paces I hear him call for his mother. Then I hear only my boots.");
+ case 711:S(0,"For fifty paces I hear him call for his mother. Then I hear only my boots.");
  case 707:S(3,"Easy, June. The carter stitched your side with gut. He held you down while I drew the steel out. Take a breath.");
  case MARA:
  if(g.witness&&g.soulLaw==1)S(4,"I heard myself call from the hill again. For a moment I knew just where Clover was. Then I looked down and could not tell which boots were mine.");
  if(g.witness&&g.soulLaw==2)S(4,"I remember now. When I first found Clover she was asleep in a sack of flour. I had forgotten why we called her our little white cow.");
  if(g.witness&&g.soulLaw==3)S(4,"I took the second watch. I called the boats in. Then I stopped, and the voice stopped with me. Oh, June. It stopped.");
  if(g.byreKey==2)S(4,"I locked the byre with this key. It was under my pillow when I woke. So tell me, June. How many of me are there?");
+ if(g.byreKey==1&&g.witness)S(4,"Clover's key! I had it under my pillow. Let me see the teeth.","Here. Keep it safe.","I need it as proof.");
  if(g.byreKey==1)S(4,"Clover's key! I know that split tooth. Can I hold it, June?","Keep it, Mara. Tell me what happened.","I need it as proof. What did you hear?");
  if(g.witness)S(4,"I keep trying to call her. I can't stand the sound of my own voice any more.");
  S(4,g.oath==2?"The King sent you? Is it just us?":"Our calf Clover came running whenever I called. Last night she ran to someone else.","Tell me what you heard.","Where was Clover kept?");
- case 401:S(4,"There's still blood on it. Here, have my cordial. There's something I didn't tell the King.");
+ case 401:S(4,g.witness?"There's still blood on it. Take my cordial, June. I can lock the shed again.":"There's still blood on it. Here, have my cordial. There's something I didn't tell the King.");
  case 402:S(4,"I heard myself calling her. I was upstairs in bed, June. My voice was coming up through the floorboards.");
  case 404:S(4,"In the shed just east of me. Her hoofprints are still there. They stop in the middle of the straw.");
  case ELSA:if(g.thanks)S(5,"Old bones tell me when rain is coming. They tell me something else today. I would keep away from the hill.");
@@ -622,7 +636,7 @@ static Speech lines(int n){
  case WELL:if(g.vigil==2)S(11,"The silver is gone. Far below, an oar strikes stone. Then the water goes still.");
  if(g.vigil==1)S(11,"I lower the silver token. The rope goes slack halfway down. Someone beneath the water is humming.");
  S(11,"Your cup scrapes stone. Far below, something scrapes in answer. The clear water restores your strength.");
- case SIGN:S(13,"North beyond the east fields lies the Cave of Lorkarada. By order of Chief Kirodu, no herds shall graze there.");
+ case SIGN:S(SIGN,"North beyond the east fields lies the Cave of Lorkarada. By order of Chief Kirodu, no herds shall graze there.");
  case CHIEF:
  if(g.soulLaw==1)S(2,"The boats are in. All safe. My wife has put my name on our gate. I asked her why. She began to cry.");
  if(g.soulLaw==2)S(2,"We lit the river with rushes. One boat is still out. I am going to the bank with a rope. Go north to the cave, June.");
@@ -631,10 +645,10 @@ static Speech lines(int n){
  if(g.news)S(2,"Have you found anything, June? I can barely hold these keys.");
  S(2,"June? Kirodu. I'll have the shed open in a... Damn it. Third key I've dropped.");
  case 601:S(2,"We blamed wolves. Then we found a wolf dead at the fence. It had chewed off its paw trying to get away.");
- case 602:S(2,"I locked the herd in myself. Come dawn, two gone. See this between my teeth? Still pulling it out.");
- case 603:S(0,"Steady now, Kirodu.",g.witness?"Mara heard a voice below the ground.":g.tracks?"The hoofprints end inside the shed.":g.page==3?"There is a road beneath the well.":g.clue?"A man on the road heard a hollow cart.":g.byreKey?"I found Clover's key on the road.":"Tell me what you saw that night.","Get everyone together. I'll stay with you.","Let me speak with your people first.");
- case 604:S(2,"A voice? Then I heard it too. It called my name from the well. It was my mum. We buried her twenty years ago.");
- case 605:S(2,"The old cattle road! It runs beneath the hillside. My father shut it when I was a boy.");
+ case 602:S(2,"I locked the herd in myself. Come dawn, two gone. See this black hair between my teeth? Still pulling it out.");
+ case 603:S(0,"Steady now, Kirodu.",kiroduLead().line,"Get everyone together. I'll stay with you.","Let me speak with your people first.");
+ case 604:S(2,g.witness?"A voice? Then I heard it too. It called my name from the well. It was my mum. We buried her twenty years ago.":"I heard my mum down that well, asking me to lower the bucket. We buried her twenty years ago.");
+ case 605:S(2,g.page==3?"The old cattle road! It runs beneath the hillside. My father shut it when I was a boy.":g.toll==1||(g.toll==3&&g.judgment==1)?"We heard wheels last night. Under the flagstones. There's an old cattle road down there.":"That key never left Mara's side. She took it off the last carter to come up the old road under the hill.");
  case 606:S(2,"The ground gave way there under me too. There are tunnels under the shed. Only one place leads down to them.");
  case 607:S(2,"The dogs won't go near the shed. I took one up the hill. It broke its own neck against the lead.");
  case 608:S(2,"I'll put someone on watch. I kept quiet in case they thought I'd lost my mind. Turns out my wife's been hearing it too.");
@@ -690,8 +704,8 @@ static void next(){
   g.judgment=n-708;g.toll=3;if(n==709)g.clue=1;sound(n==709?14:10,.34);
   say(n==709?"A stolen voice inside the cart":n==710?"The watch has a prisoner":"Blood on the King's Way");break;
  case MARA:if((g.witness&&g.soulLaw)||g.byreKey==2||(!g.byreKey&&g.witness))break;
- if(g.byreKey==1){dialog=j?402:401;return;}dialog=j?404:402;return;
- case 401:g.byreKey=2;g.potion=lo(3,g.potion+1);sound(10,.23);dialog=402;return;
+ if(g.byreKey==1){if(j&&g.witness)break;dialog=j?402:401;return;}dialog=j?404:402;return;
+ case 401:g.byreKey=2;g.potion=lo(3,g.potion+1);sound(10,.23);if(g.witness)break;dialog=402;return;
  case 402:g.witness=1;say("Testimony recorded    Mara's voice");break;
  case ELSA:if(!g.thanks&&!j){dialog=501;return;}break;
  case 501:g.potion=lo(3,g.potion+1);g.thanks=1;sound(16,.23);say("Red cordial    Q to drink when wounded");break;
@@ -702,7 +716,7 @@ static void next(){
  case CHIEF:if(g.mission==3)break;dialog=g.news?603:601;return;
  case 601:case 602:case 610:dialog++;return;
  case 603:g.outcome=j==1?2:j==0?1:0;
- dialog=j==2?609:j==1?608:g.witness?604:g.tracks?606:g.clue||g.byreKey?605:607;return;
+ dialog=j==2?609:j==1?608:kiroduLead().reply;return;
  case 604:case 605:case 606:case 607:case 608:dialog=610;return;
  case 609:g.news=1;break;
  case 611:g.mission=3;say("East from Mondu, then north to the cave");break;
@@ -925,6 +939,9 @@ static void body(int id,int x,int y,int d,int index,int hurt){
  // Right hand changes sides across the back. Side views put the far arm behind the torso.
  int right=d==0?1:d==2?-1:d==1?-1:1;
  int held=id==38?17:id==40?19:id==42?16:id==1?14:id==2?17:id==3?16:id==5?12:id==6?21:id==7?19:id==8?20:id==17?13:id==18||id==43?15:id==20?28:id==22?27:id==23?17:!id?heldArt():-1;
+ // The fallback staff stays stowed outside combat. Explicitly
+ // equipped gear and the arc of an attack are independent of this.
+ if(!id&&held==7&&!g.fit[HAND]&&!blade&&!fightingNpc&&!wilds(g.zone)&&!underground(g.zone))held=-1;
  int shield=!id?shieldArt():id==40||id==42||id==38?24:id==7?24:id==22?23:id==3?26:id==23?25:-1;
  if(rw!=256)oval(x,y-5,32,9,0x101729,86);
  int side=d&1;
@@ -941,7 +958,8 @@ static void body(int id,int x,int y,int d,int index,int hurt){
    else if(id==6&&duel){
     int row=(id?8:0)+index/10;
     sprite(people,x-128,y-186,256,256,index%10*128,128*(4*row+d),128,128,0,hurt?0xffdfbc:0);
-   }else sprite(folk[id],x-64,y-122,128,128,0,d*64,64,64,0,0);
+   }else if(!index&&rw>=576)restingSprite(folk[id],x,y,d,id,0);
+   else sprite(folk[id],x-64,y-122,128,128,0,d*64,64,64,0,0);
 
   }
   if(!id&&front&&fitted(CHARM)&&d==2&&index<10){
@@ -1026,7 +1044,7 @@ static int swipe(float f){
  return f>.33?10:f>.26?11:f>.20?12:f>.14?13:f>.075?14:15;}
 static void person(int id){
  if(!id){
- int step=blade>0?(shooting?0:swipe(blade)):walking?2+((int)walkTime%8):(int)(clockgame*1.25)%2;
+ int step=blade>0?(shooting?0:swipe(blade)):walking?2+((int)walkTime%8):0;
  figure(0,X(g.x),Y(g.y),g.face,step,inv>1.12);
  return;}
  NPC a=obj[id];
@@ -1174,7 +1192,8 @@ static void drawCast(int z){
     foot=w.y;oval(x,y-5,30,8,INK,78);
     int d=w.cell<4?w.cell:rounds[n].dx?(w.cell<12?1:3):(w.cell<12?0:2);
     int step=w.cell<4?0:1+(w.cell-4)%8;
-    sprite(folk[FIRST_WALKER+n],x-64,y-122,128,128,step*64,d*64,64,64,0,0);foot=0;
+    if(!step&&rw>=576)restingSprite(folk[FIRST_WALKER+n],x,y,d,FIRST_WALKER+n,0);
+    else sprite(folk[FIRST_WALKER+n],x-64,y-122,128,128,step*64,d*64,64,64,0,0);foot=0;
    }
    continue;
   }

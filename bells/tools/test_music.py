@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 os.chdir(P(__file__).resolve().parents[1])
 out=P('out')
 url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3000/music/'
-base=(out/'Lord-June-Build-6.3.0.exe').read_bytes()
+base=(out/'Lord-June-Build-6.3.1.exe').read_bytes()
 for freq,ext in [(440,'wav'),(660,'mp3'),(220,'ogg')]:
  subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f'sine=frequency={freq}:sample_rate=44100:duration=2',str(out/f'check{freq}.{ext}')],check=True)
 with sync_playwright() as p:

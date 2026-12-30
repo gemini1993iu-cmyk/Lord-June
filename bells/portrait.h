@@ -1,6 +1,8 @@
 // The framing is given as head centre, top, crop height in thousandths of the source.
 #include "folio.h"
 static Img faces[110],scenery[9],mindscapes[12];
+static U inks(U,int,int,int,int);
+#include "june_pose.h"
 static void loadPortraits(void){
  char name[32];
  each(i,mindscapes){sprintf(name,"echo%d.jpg",i);mindscapes[i]=load(name);}
@@ -13,6 +15,7 @@ static void loadPortraits(void){
   faces[f]=load(name);
  }
  each(i,faces)if(faces[i].p)printPortrait(faces[i],i);
+ rigJune();
 }
 typedef struct {int cx,y,extent;} Crop;
 static const Crop framing[countof(faces)]={
@@ -46,17 +49,17 @@ static const Crop framing[countof(faces)]={
 static U inks(U c,int id,int active,int u,int v){
  int r=c>>16&255,g=c>>8&255,b=c&255;
  int light=(r+2*g+b)/4;
- // Exclude the shadow inside the hood, the clasp and the wooden staff.
+ // Exclude the shadow inside the hood, the clasp and face.
  // Coordinates here are source pixels in the 410px mage painting.
  int face=v>=68 && u>=156 && u<242 && u+v>258 && sq((u-202)/45.f)+sq((v-116)/52.f)<1;
- int staff=v>=177&&fabsf(u-(162-(v-196)*.478f))<(v<211?11:6);
- if(!id && !face && !staff && r>=b && r>g){
+
+ if(!id && !face && r>=b && r>g){
    float dye=smooth((r-g)/7.f)*(1-smooth((r-105)/65.f));
-   if(v>=172&&v<223)dye*=smooth((fabsf(u-(162-(v-196)*.478f))-10)/9);
+
    r+=dye*(light*.45f-r);g+=dye*(light*1.61f-g);b+=dye*(light*1.59f-b);
  }
  if(id==6&&r<115&&r>g+5){r=light*1.9;g=light*.60;b=light*.60;}
- float shade=active?1.06:.97;
+ float shade=id?(active?1.06:.97):1;
  return rgb(3+r*shade,2+g*shade,4+b*shade);
 }
 // Two short box passes on a reduced buffer approximate shallow focus.

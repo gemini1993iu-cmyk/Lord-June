@@ -5,7 +5,7 @@ from zipfile import ZipFile,ZIP_DEFLATED
 from PIL import Image
 from delta import make_patch,encode
 os.chdir(P(__file__).resolve().parents[1])
-name='Lord-June-Build-6.3.0.exe'
+name='Lord-June-Build-6.3.1.exe'
 meta=make_patch(name)
 assert meta['size']%4==0
 names=json.loads('['+P('main.c').read_text().split('static const char*places[]={')[1].split('};')[0]+']')
@@ -73,7 +73,7 @@ def url(path,w):
 scenes=[dict(id=i,name=names[i],group=g,description=where[i],photo=url(f'out/still{1900+i}.webp',768)) for g,ids in groups.items() for i in ids]
 assert sorted(s['id'] for s in scenes)==list(range(49))
 shots=[[label,url(f'out/still{i}.webp',1152)] for i,label in [
- (2550,'Perrin at the Brass Hart'),(2551,'June at the south quay'),
+ (2550,'Perrin at the Brass Hart'),(2551,'June at the south quay'),(2870,'The audience'),(2561,'June questions Kirodu'),(2562,'A reply to the lighterman'),
  (2862,'High gallery · Ivara'),(2863,'The coat keeper'),(2864,'Castle kitchen · Adra'),(2865,'The apron'),(2867,'Veyran, the chamberlain'),(2851,'Fenn, the orchard keeper'),
  (2560,'Kirodu in Mondu'),(2625,'Mira, the courier'),(2613,'Enya in the archives'),
  (2200,'Aster · The market road'),
@@ -92,7 +92,7 @@ page=html.replace('@@exe@@','')
 payload=base64.b64decode(meta["data"])
 extra=payload[:11400000]
 digest=hashlib.sha256(extra).hexdigest()
-part='June-6.3.0-'+digest[:12]+'.bin'
+part='June-6.3.1-'+digest[:12]+'.bin'
 P('release',part).write_bytes(extra)
 public=dict(meta, data=encode(payload[len(extra):]),
             supplemental=dict(file=part,sha256=digest,bytes=len(extra),
@@ -103,7 +103,7 @@ P('Download-Lord-June.html').write_text(portable)
 out=P('out');host=out/('staging' if '--stage' in sys.argv else 'downloads');host.mkdir(exist_ok=True)
 def publish(path,s):
  tmp=path.with_suffix('.tmp');tmp.write_text(s);tmp.replace(path)
-publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="/watch/June-6.3.0.mp4">Watch dialogue</a> &nbsp; · &nbsp; <a href="/art/company630.webp">Cast sheet</a> &nbsp; · &nbsp; <a href="#music">Add'))
+publish(host/'index.html',page.replace('<footer>', '''<footer><a href="/download/Music-Room.html" download>Save offline music room</a>''').replace('<a href="#music">Add','<a href="/download/Lord-June-Windows.zip" download>Windows ZIP</a> &nbsp; · &nbsp; <a href="/watch/June-6.3.1.mp4">Watch dialogue</a> &nbsp; · &nbsp; <a href="/art/company630.webp">Cast sheet</a> &nbsp; · &nbsp; <a href="#music">Add'))
 if '--package' in sys.argv:
  publish((host if '--stage' in sys.argv else out)/'Music-Room.html', html.replace('@@exe@@',encode((out/name).read_bytes())))
  tmp=host/'latest.tmp'

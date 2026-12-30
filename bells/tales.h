@@ -1,6 +1,6 @@
 case 90:S(16,"June? Hold still. Let me see your face in the light.","Perrin, what's happened?","Why are your hands shaking?");
 case 91:S(16,"We pulled him out at the south quay. I was stitching the shroud when I heard it. There, under the boards.");
-case 92:S(16,"I pricked my thumb stitching him up. Look at his lip. That's my blood. I wiped it off twice.");
+case 92:S(16,"We found him at the south quay. I pricked my thumb sewing his shroud. See his lip? That's my blood. I wiped it off twice.");
 case 93:S(16,"Veyran needs a tracker. Here's your pass. Go down through the pub, then west to the castle. June, bolt the door behind me. I'll wait till I hear it.");
 case 16:S(16,"Head west to the castle. Veyran's in the lower court, just left of the stairs. Blue coat.");
 case 17:

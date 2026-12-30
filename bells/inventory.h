@@ -162,10 +162,10 @@ static void heroPreview(int tryId,int smith){
   else if(!readyItem(tryId))equipItem(tryId);
  }
  U buf[168*146];U *dest=targetPixels;
- int px=21,py=188+2*sin(now*2);
+ int px=21,py=188;
  for(int j=0;j<146;j++)for(int i=0;i<168;i++)buf[j*168+i]=dest[(py+2*j)*W+px+i*2];
  rw=168;rh=146;targetPixels=buf;
- body(0,84,128,previewDir,(int)(now*1.3)%2,0);
+ body(0,84,128,previewDir,0,0);
  g=actual;rw=W;rh=H;targetPixels=dest;
  for(int i=0;i<168*146;i++)buf[i]|=0xff000000u;
  sprite((Img){168,146,buf},px,py,336,292,0,0,168,146,0,0);
