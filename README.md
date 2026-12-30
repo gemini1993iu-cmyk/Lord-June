@@ -1,22 +1,22 @@
 # The Legend of Lord June
 
-## The Soul Tithe · Build 6.3.3
+## The Soul Tithe · Build 6.3.4
 
-[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.3-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD633.md) · [Controls](bells/README.md#controls)
+[**Download the Music Room and game launcher**](https://github.com/gemini1993iu-cmyk/Lord-June/raw/refs/heads/main/bells/release/Lord-June-6.3.4-Launcher.zip) · [Scene guide and build notes](bells/notes/BUILD634.md) · [Controls](bells/README.md#controls)
 
-![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin633.webp)
+![Perrin looks for a familiar face at the Brass Hart](bells/tools/art/perrin634.webp)
 
-[Watch the dialogue reel](bells/release/June-6.3.3.mp4?raw=true) · 26 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD632.md)
+[Watch the dialogue reel](bells/release/June-6.3.4.mp4?raw=true) · 26 seconds, silent · [See all 85 speakers beside their sprites](bells/tools/art/company630.webp) · [Previous build](bells/notes/BUILD633.md)
 
-### Listening to Perrin
+### A familiar face
 
-Leave the first answer unselected. June draws a breath, his hood follows the rise of his shoulders and his fingers stay against his chin. Listen to Joren in the street, then watch June as the conversation passes back to him.
+At the Brass Hart, let June listen to Perrin. On the street, ask Joren what became of the money. Look at the folds in June’s hood and the shadows around his eyes in both conversations.
 
-| Listening | Answering |
+| Listening to the drover | Giving his answer |
 | --- | --- |
-| ![June listens to Joren](bells/tools/art/listen633.webp) | ![June answers Joren](bells/tools/art/reply633.webp) |
+| ![June listens to Joren](bells/tools/art/listen634.webp) | ![June answers Joren](bells/tools/art/reply634.webp) |
 
-[Compare the framing in both builds](bells/notes/BUILD633.md) · [See the eight original gestures](bells/notes/BUILD632.md)
+[Compare June’s portraits in both builds](bells/notes/BUILD634.md) · [Previous camera and breathing changes](bells/notes/BUILD633.md)
 
 ### The porter’s coat
 
@@ -50,7 +50,7 @@ Ten creatures hunt only in Lorkarada. Open the cave chart with **J**, then press
 
 ### Play on Windows
 
-Extract the ZIP, then open **Lord-June-6.3.3.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
+Extract the ZIP, then open **Lord-June-6.3.4.html** in Edge or Chrome. Choose **Download for Windows** for the original score. The launcher needs internet access to assemble and check the game. The unsigned Windows x64 game plays offline.
 
 Select **Music room** to change the score. **Opening & scenes** lets you set a theme for the 66-second prologue and choose music for individual scenes. In **Playlist**, add songs in the order you want and preview the transitions. Auto mix defaults to four seconds.
 

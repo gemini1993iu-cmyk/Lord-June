@@ -335,7 +335,7 @@ static void film(){
  sprite(cover,0,0,W,H,0,0,cover.w,cover.h,0,0);
  fog(69,491,0x06141c,246,0);rect(0,560,W,88,0x06141c);
  title(3,576,248,"The Legend of",CREAM);title(5,576,324,"Lord June",CREAM);
- center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.3.3",GOLD);
+ center(2,576,425,"The Soul Tithe",GOLD);text(0,32,606,"Build 6.3.4",GOLD);
  rule(576,394,239);
  if(confirmDeep){
   center(2,576,490,"Replace Continue with Chapter II?",CREAM);

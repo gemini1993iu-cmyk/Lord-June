@@ -4,14 +4,14 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from download_page import movies, out, release, tools
-exe="Lord-June-Build-6.3.3.exe"
+exe="Lord-June-Build-6.3.4.exe"
 
 folder = out / 'downloads'
 routes = {'/':folder/'index.html', '/index.html':folder/'index.html'}
 routes.update({'/music':folder/'index.html', '/music/':folder/'index.html',
                '/download/Music-Room.html':out/'Music-Room.html'})
-routes['/watch/June-6.3.3.mp4']=release/'June-6.3.3.mp4'
-routes['/download/June-6.3.3.mp4']=release/'June-6.3.3.mp4'
+routes['/watch/June-6.3.4.mp4']=release/'June-6.3.4.mp4'
+routes['/download/June-6.3.4.mp4']=release/'June-6.3.4.mp4'
 for name in [exe,'Lord-June-Windows.zip']:
     routes['/download/'+name] = folder/name
 for name,*_ in movies:

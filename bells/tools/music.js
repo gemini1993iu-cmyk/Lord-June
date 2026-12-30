@@ -261,7 +261,7 @@ async function stock(file){
   const local=Array.from($('base').files).find(f=>f.name===part.file&&f.size===part.bytes);
   report('Checking the artwork… '+(which+1)+' / '+updates.length);
   const source=local||await fetchPart(part.url);
-  if(!local&&!source.ok)throw Error('The 6.3.3 game data is unavailable.');
+  if(!local&&!source.ok)throw Error('The 6.3.4 game data is unavailable.');
   blocks.push(await checked(new Uint8Array(await source.arrayBuffer()),part.sha256,part.bytes));
  }
  blocks.push(decode(info.data));
